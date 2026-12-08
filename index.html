@@ -24,12 +24,18 @@ table{width:100%;border-collapse:collapse;font-size:14px}td{padding:8px 4px;bord
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
 .sheet{position:fixed;left:12px;right:12px;bottom:calc(70px + env(safe-area-inset-bottom,0px));background:var(--card);border:2px solid #ffc400;border-radius:14px;padding:14px;z-index:9}
 .row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.x{flex:0;background:none!important;color:var(--mut)!important;padding:4px}
-[hidden]{display:none!important}#ov{position:fixed;inset:0;background:#000d;z-index:20;display:flex;align-items:center;justify-content:center}#ov img{max-width:96%;max-height:96%}</style></head><body>
-<header><img src="icon-192.png" alt="FC청호"><div><h1>청주청호FC</h1><small id="who">연결 중…</small></div><button id="lg" class="sec" style="margin-left:auto;color:#ffc400;border-color:#ffc400">총무</button></header>
+[hidden]{display:none!important}#ov{position:fixed;inset:0;background:#000d;z-index:20;display:flex;align-items:center;justify-content:center}#ov img{max-width:96%;max-height:96%}body{padding-bottom:28px}
+header{flex-wrap:wrap;gap:10px 12px;padding:12px 14px 12px}header img{height:40px}header h1{font-size:18px}
+header nav{position:static;order:3;width:100%;display:flex;gap:8px;background:none;border:0;padding:0}
+header nav button{flex:1;font-size:17px;font-weight:600;padding:12px 0;border-radius:12px;background:rgba(255,255,255,.14)!important;color:#fff!important}
+header nav button.on{background:#ffc400!important;color:#0b2a6f!important}
+.card{border:0;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+</style></head><body>
+<header><img src="icon-192.png" alt="FC청호"><div><h1>청주청호FC</h1><small id="who">연결 중…</small></div><button id="lg" class="sec" style="margin-left:auto;color:#ffc400;border-color:#ffc400">총무</button><nav><button data-t="n" class="on">공지</button><button data-t="l">회비</button><button data-t="p">사진</button></nav></header>
 <main id="m"></main>
 <div id="ov" hidden><img alt=""></div>
 <div id="inst" class="sheet" hidden></div>
-<nav><button data-t="n" class="on">📣 공지</button><button data-t="l">💰 회비</button><button data-t="p">📷 사진첩</button></nav>
+
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,signInAnonymously,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
