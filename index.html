@@ -1,32 +1,102 @@
-<!doctype html>
-<html lang="ko">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f7f5ef">
-<meta name="description" content="청주 교동초등학교 41회 동창회. 함께한 시간과 다시 만날 오늘을 이어갑니다.">
-<title>교동초등학교 41회 동창회</title>
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>청주청호FC</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.ico"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b2a6f">
 <style>
-:root{--ink:#24362f;--muted:#737b70;--cream:#f7f5ef;--green:#627c68;--line:rgba(36,54,47,.14)}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--cream);color:var(--ink);font-family:"Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased}a{color:inherit;text-decoration:none}.wrap{width:min(1120px,calc(100% - 48px));margin:auto}
-header{height:84px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.brand{font-size:15px;font-weight:700;letter-spacing:.02em}.brand small{display:block;margin-top:5px;color:var(--muted);font-size:10px;letter-spacing:.16em;font-weight:500}.nav{display:flex;gap:30px;font-size:13px;color:#4d5b52}.nav a:hover{color:var(--green)}
-.hero{position:relative;min-height:580px;margin:26px auto 0;overflow:hidden;border-radius:5px;background:#506657 url('assets/class-photo.jpg') center 44%/cover no-repeat;color:white;display:flex;align-items:flex-end}.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,37,29,.05) 5%,rgba(20,37,29,.2) 38%,rgba(20,37,29,.82) 100%)}.hero-copy{position:relative;max-width:660px;padding:0 0 66px 70px}.eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;opacity:.84}.hero h1{font-family:"Nanum Myeongjo","Batang",serif;font-size:clamp(36px,6vw,65px);font-weight:400;letter-spacing:-.055em;line-height:1.28;margin:18px 0}.hero p{font-family:"Nanum Myeongjo","Batang",serif;font-size:17px;line-height:1.9;margin:0;color:rgba(255,255,255,.88)}.hero-link{display:inline-flex;margin-top:28px;padding:12px 18px;border:1px solid rgba(255,255,255,.7);font-size:12px;transition:.2s}.hero-link:hover{background:white;color:var(--ink)}
-.intro{display:grid;grid-template-columns:1.05fr .95fr;gap:72px;padding:110px 7% 98px;align-items:center}.kicker{font-size:10px;letter-spacing:.2em;color:var(--green);text-transform:uppercase}.intro h2,.section-head h2{font-family:"Nanum Myeongjo","Batang",serif;font-size:34px;font-weight:400;letter-spacing:-.05em;line-height:1.45;margin:17px 0}.intro p{color:var(--muted);font-size:14px;line-height:2.1;margin:0}.intro-note{border-left:1px solid var(--line);padding:5px 0 5px 35px;font-family:"Nanum Myeongjo","Batang",serif;font-size:20px;line-height:1.9;color:#536459}
-.memories{padding:74px 0 92px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.section-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:28px}.section-head h2{margin:10px 0 0}.section-head a{font-size:12px;color:var(--muted);padding-bottom:6px}.gallery{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:16px}.memory{height:230px;position:relative;overflow:hidden;background:#d5d4ca}.memory:first-child{height:290px;grid-row:span 2}.memory img{width:100%;height:100%;object-fit:cover;transition:transform .5s}.memory:hover img{transform:scale(1.035)}.memory span{position:absolute;inset:auto 0 0;padding:44px 18px 16px;color:white;font-size:12px;background:linear-gradient(transparent,rgba(20,30,25,.58))}
-.links{padding:82px 0 96px}.links-head{text-align:center;margin-bottom:36px}.links-head h2{font-family:"Nanum Myeongjo","Batang",serif;font-size:32px;font-weight:400;margin:12px 0}.links-head p{font-size:13px;color:var(--muted)}.cards{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.card{padding:28px 28px 30px;border-right:1px solid var(--line);transition:background .2s}.card:last-child{border:0}.card:hover{background:rgba(98,124,104,.07)}.card .num{font-family:Georgia,serif;color:#9aa798;font-size:12px}.card h3{font-family:"Nanum Myeongjo","Batang",serif;font-size:21px;font-weight:400;margin:20px 0 9px}.card p{font-size:12px;color:var(--muted);line-height:1.8;min-height:42px}.card .arrow{display:block;margin-top:18px;color:var(--green);font-size:19px}
-footer{padding:27px 0 36px;border-top:1px solid var(--line);font-size:11px;color:#858a81;display:flex;justify-content:space-between}.foot-brand{color:#49594e;font-weight:600}
-@media(max-width:700px){.wrap{width:min(100% - 32px,560px)}header{height:72px}.nav{gap:14px;font-size:11px}.nav a:nth-child(3){display:none}.hero{min-height:510px;margin-top:16px;background-position:48% center}.hero-copy{padding:0 26px 40px}.hero p{font-size:15px}.intro{grid-template-columns:1fr;gap:30px;padding:68px 4%}.intro h2{font-size:29px}.intro-note{font-size:17px;padding-left:20px}.memories{padding:58px 0 64px}.gallery{grid-template-columns:1fr 1fr;gap:10px}.memory,.memory:first-child{height:180px;grid-row:auto}.memory:first-child{grid-column:span 2;height:230px}.cards{grid-template-columns:1fr}.card{border-right:0;border-bottom:1px solid var(--line);padding:22px 8px}.card:last-child{border-bottom:0}.card p{min-height:0}.links{padding:62px 0}.links-head h2{font-size:28px}footer{gap:12px;line-height:1.7;flex-direction:column}}
-</style>
-</head>
-<body>
-<header class="wrap"><a class="brand" href="./">교동초등학교 41회 동창회<small>GYODONG ELEMENTARY · CLASS OF 41</small></a><nav class="nav" aria-label="주요 메뉴"><a href="#about">우리 이야기</a><a href="#memory">추억 앨범</a><a href="#community">동창회 소식</a></nav></header>
-<main>
-<section class="hero wrap" aria-label="동창회 사진과 환영 인사"><div class="hero-copy"><div class="eyebrow">A place to meet again</div><h1>오래된 우정은<br>오늘도 자라고 있습니다</h1><p>함께 걷던 교정의 길에서 시작된 인연,<br>그 시간의 따뜻함을 다시 나눕니다.</p><a class="hero-link" href="#community">우리의 이야기 만나기&nbsp; ↗</a></div></section>
-<section class="intro wrap" id="about"><div><div class="kicker">A bond that remains</div><h2>그때의 우리와<br>지금의 우리가 만나는 곳</h2><p>청주 교동초등학교 41회 동창회 홈페이지에 오신 것을 환영합니다.<br>졸업 후 흐른 시간만큼 더 깊어진 안부와 추억을 이곳에 모았습니다.<br>잠시 머물며 친구들의 소식을 만나 보세요.</p></div><div class="intro-note">“다시 만나면 어제처럼 웃을 수 있는 친구들.<br>우리의 인연이 오래도록 이어지길 바랍니다.”</div></section>
-<section class="memories" id="memory"><div class="wrap"><div class="section-head"><div><div class="kicker">A little time capsule</div><h2>사진 속에 머문 우리</h2></div><a href="#memory">앨범 더 보기 &nbsp;↗</a></div><div class="gallery"><a class="memory" href="assets/class-photo.jpg"><img src="assets/class-photo.jpg" alt="교동초등학교 41회 친구들"><span>함께했던 그날의 얼굴들</span></a><a class="memory" href="assets/gathering.jpg"><img src="assets/gathering.jpg" alt="동창회 모임 사진" loading="lazy"><span>반가운 만남의 순간</span></a><a class="memory" href="assets/friends.jpg"><img src="assets/friends.jpg" alt="친구들과 함께한 추억" loading="lazy"><span>웃음이 가득했던 하루</span></a><a class="memory" href="assets/hike.jpg"><img src="assets/hike.jpg" alt="친구들과 함께한 산행" loading="lazy"><span>함께 걸었던 길</span></a><a class="memory" href="assets/landscape.jpg"><img src="assets/landscape.jpg" alt="함께 바라본 풍경" loading="lazy"><span>오래 간직하고 싶은 풍경</span></a></div></div></section>
-<section class="links wrap" id="community"><div class="links-head"><div class="kicker">Stay connected</div><h2>안부를 나누고, 추억을 더하고</h2><p>친구들과 함께한 순간을 돌아보고, 옛 홈페이지 자료도 확인해 보세요.</p></div><div class="cards"><a class="card" href="#legacy"><span class="num">01 / NOTICE</span><h3>옛 동창회 게시판</h3><p>기존 게시판은 ASP 서버가 필요해 GitHub Pages에서 열리지 않습니다.</p><span class="arrow">↗</span></a><a class="card" href="#legacy"><span class="num">02 / LETTERS</span><h3>기록 보관 안내</h3><p>옛 게시글과 회원 기능은 원본 자료에 보관되어 있습니다.</p><span class="arrow">↗</span></a><a class="card" href="#memory"><span class="num">03 / ALBUM</span><h3>추억 사진</h3><p>사진을 누르면 원본 크기로 볼 수 있습니다.</p><span class="arrow">↗</span></a></div><p id="legacy" style="text-align:center;color:#858a81;font-size:11px;margin:28px 0 0">옛 게시판, 로그인, 회원 관리 기능은 ASP 서버가 필요합니다.</p></section>
-</main>
-<footer class="wrap"><span class="foot-brand">교동초등학교 41회 동창회</span><span>우리의 시간과 우정이 오래 이어지기를</span></footer>
-</body></html>
-
-
+:root{--bg:#f6f7fb;--card:#fff;--tx:#14213d;--mut:#6b7280;--pri:#0b2a6f;--acc:#ffc400;--bd:#e5e7eb;--red:#d62839;--grn:#1b8a5a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1224;--card:#161d36;--tx:#eef1fa;--mut:#9aa3bd;--bd:#26304f;--pri:#ffc400}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;padding-bottom:76px}
+header{background:#0b2a6f;color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+header img{height:46px}header h1{font-size:19px;margin:0}header small{color:#ffc400;display:block;font-size:12px}
+main{max-width:640px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.card.new{border-left:5px solid var(--red)}.card h3{margin:0 0 4px;font-size:16px}.mut{color:var(--mut);font-size:13px}
+.badge{background:var(--red);color:#fff;border-radius:99px;font-size:11px;padding:2px 8px;margin-left:6px}
+button,input,textarea,select{font:inherit}button{border:0;border-radius:10px;padding:9px 14px;background:var(--pri);color:#fff;cursor:pointer}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) button{color:#0d1224}}
+button.sec{background:transparent;color:var(--mut);border:1px solid var(--bd)}button.ok{background:var(--grn);color:#fff}
+input,textarea,select{width:100%;padding:9px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);margin:4px 0}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--bd);display:flex;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;background:none;color:var(--mut);border-radius:0;padding:12px 0;font-size:13px}nav button.on{color:var(--pri);font-weight:700}
+.sum{display:flex;gap:8px;margin-bottom:12px}.sum div{flex:1;background:#0b2a6f;color:#fff;border-radius:12px;padding:10px;text-align:center;font-size:12px}.sum b{display:block;font-size:17px;color:#ffc400}
+table{width:100%;border-collapse:collapse;font-size:14px}td{padding:8px 4px;border-bottom:1px solid var(--bd)}.in{color:var(--grn)}.out{color:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
+.sheet{position:fixed;left:12px;right:12px;bottom:calc(70px + env(safe-area-inset-bottom,0px));background:var(--card);border:2px solid #ffc400;border-radius:14px;padding:14px;z-index:9}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.x{flex:0;background:none!important;color:var(--mut)!important;padding:4px}
+[hidden]{display:none!important}#ov{position:fixed;inset:0;background:#000d;z-index:20;display:flex;align-items:center;justify-content:center}#ov img{max-width:96%;max-height:96%}</style></head><body>
+<header><img src="icon-192.png" alt="FC청호"><div><h1>청주청호FC</h1><small id="who">연결 중…</small></div><button id="lg" class="sec" style="margin-left:auto;color:#ffc400;border-color:#ffc400">총무</button></header>
+<main id="m"></main>
+<div id="ov" hidden><img alt=""></div>
+<div id="inst" class="sheet" hidden></div>
+<nav><button data-t="n" class="on">📣 공지</button><button data-t="l">💰 회비</button><button data-t="p">📷 사진첩</button></nav>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInAnonymously,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,doc,setDoc,deleteDoc,query,orderBy,limit,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {cfg} from "./firebase-config.js";
+const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
+const $=s=>document.querySelector(s),H=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const won=n=>Number(n).toLocaleString('ko-KR')+'원',uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const S={tab:'n',notices:[],ledger:[],photos:[],admin:false,perm:'Notification'in window?Notification.permission:'denied',read:new Set(JSON.parse(ls.g('reads')||'[]')),ready:false};
+const unread=()=>S.notices.filter(n=>!S.read.has(n.id));
+function render(){
+ const m=$('#m'),u=unread();let h='';
+ if(!S.ready){m.innerHTML='<div class="card">불러오는 중…</div>';return}
+ if(S.tab==='n'){
+  if(u.length)h+=`<div class="card" style="background:#fff7d6;color:#14213d">🔔 확인하지 않은 공지 <b>${u.length}건</b> — 앱이 열려 있는 동안 확인할 때까지 1시간마다 알려드려요.</div>`;
+  if(S.perm==='default')h+='<div class="card"><button id="np">알림 켜기</button> <span class="mut">공지 알림을 받으려면 허용해 주세요</span></div>';
+  if(S.admin)h+=`<div class="card"><b>새 공지 / 일정 올리기</b><input id="nt" placeholder="제목 (예: 12/14 정기 경기)"><input id="nd" type="datetime-local"><input id="nl" placeholder="장소"><textarea id="nb" rows="3" placeholder="내용"></textarea><button id="na">등록</button></div>`;
+  h+=S.notices.map(n=>`<div class="card ${S.read.has(n.id)?'':'new'}"><h3>${H(n.title)}${S.read.has(n.id)?'':'<span class="badge">NEW</span>'}</h3>${n.date?`<div>📅 ${H(n.date.replace('T',' '))}${n.place?' · 📍 '+H(n.place):''}</div>`:''}<p style="white-space:pre-wrap">${H(n.body)}</p><div class="row"><span class="mut">${new Date(n.createdAt).toLocaleDateString('ko-KR')}</span>${S.read.has(n.id)?'':`<button class="ok" data-r="${n.id}">확인했어요</button>`}${S.admin?`<button class="sec x" data-d="notices/${n.id}">🗑</button>`:''}</div></div>`).join('')||'<p class="mut">등록된 공지가 없습니다.</p>';
+ }else if(S.tab==='l'){
+  const i=S.ledger.filter(x=>x.type==='in').reduce((a,x)=>a+x.amount,0),o=S.ledger.filter(x=>x.type==='out').reduce((a,x)=>a+x.amount,0);
+  h+=`<div class="sum"><div>수입<b>${won(i)}</b></div><div>지출<b>${won(o)}</b></div><div>잔액<b>${won(i-o)}</b></div></div>`;
+  if(S.admin)h+=`<div class="card"><b>출납 기록</b><input id="ld" type="date"><input id="ls" placeholder="내역 (예: 12월 회비 - 김OO)"><div class="row"><select id="lt"><option value="in">수입</option><option value="out">지출</option></select><input id="la" type="number" placeholder="금액"></div><button id="lb">추가</button></div>`;
+  h+=`<div class="card"><table>${S.ledger.map(x=>`<tr><td class="mut">${H(x.date)}</td><td>${H(x.desc)}</td><td class="${x.type}" style="text-align:right">${x.type==='in'?'+':'-'}${won(x.amount)}</td>${S.admin?`<td><button class="sec x" data-d="ledger/${x.id}">🗑</button></td>`:''}</tr>`).join('')||'<tr><td class="mut">기록이 없습니다.</td></tr>'}</table></div>`;
+ }else{
+  h+=`<div class="card"><input id="pc" placeholder="사진 설명 (선택)"><input id="pf" type="file" accept="image/*" multiple><div class="mut" id="ps"></div></div><div class="grid">${S.photos.map(p=>`<div style="position:relative"><img data-big="${p.id}" loading="lazy" src="${p.img}" alt="${H(p.caption)}">${S.admin?`<button class="x" data-d="photos/${p.id}" style="position:absolute;right:2px;top:2px;background:#000a!important;color:#fff!important">🗑</button>`:''}</div>`).join('')}</div>`;
+ }
+ m.innerHTML=h;
+}
+document.addEventListener('click',async e=>{
+ const big=e.target.closest('[data-big]');if(big){$('#ov img').src=big.src;$('#ov').hidden=false;return}
+ if(e.target.closest('#ov')){$('#ov').hidden=true;return}
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.t){S.tab=t.dataset.t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b===t));return render()}
+ try{
+ if(t.id==='lg'){if(S.admin){await signOut(auth)}else{const em=prompt('총무 이메일');if(!em)return;const pw=prompt('비밀번호');if(!pw)return;await signInWithEmailAndPassword(auth,em,pw)}}
+ else if(t.dataset.r){S.read.add(t.dataset.r);ls.s('reads',JSON.stringify([...S.read]));render()}
+ else if(t.dataset.d){if(t.dataset.c!=='1'){t.dataset.c='1';t.textContent='삭제?';return}const[c,i]=t.dataset.d.split('/');await deleteDoc(doc(db,c,i))}
+ else if(t.id==='na'){const title=$('#nt').value.trim();if(!title)return;const id=uid();await setDoc(doc(db,'notices',id),{title,date:$('#nd').value,place:$('#nl').value,body:$('#nb').value,createdAt:Date.now()})}
+ else if(t.id==='lb'){const a=Number($('#la').value);if(!a)return;const id=uid();await setDoc(doc(db,'ledger',id),{date:$('#ld').value||new Date().toISOString().slice(0,10),desc:$('#ls').value,type:$('#lt').value,amount:a,createdAt:Date.now()})}
+ else if(t.id==='np'){S.perm=await Notification.requestPermission();render();ping(true)}
+ else if(t.id==='ib'){S.dp.prompt();S.dp=null;$('#inst').hidden=true}
+ else if(t.id==='ic'){$('#inst').hidden=true}
+ }catch(err){alert('처리하지 못했어요: '+(err.message||err))}
+});
+const shrink=f=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const r=Math.min(1,900/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*r;c.height=i.height*r;c.getContext('2d').drawImage(i,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.7))};i.onerror=no;i.src=URL.createObjectURL(f)});
+document.addEventListener('change',async e=>{
+ if(e.target.id!=='pf')return;const st=$('#ps'),fs=[...e.target.files];let n=0;
+ for(const f of fs){try{st.textContent=`올리는 중 ${++n}/${fs.length}`;const id=uid();await setDoc(doc(db,'photos',id),{img:await shrink(f),caption:$('#pc').value,createdAt:Date.now()})}catch(err){st.textContent='실패: '+(err.message||err);return}}
+ st.textContent='완료!';
+});
+async function notify(title,body){try{const r=await navigator.serviceWorker.ready;await r.showNotification(title,{body,icon:'icon-192.png',tag:'fc-unread'})}catch(e){try{new Notification(title,{body,icon:'icon-192.png'})}catch(_){}}}
+function ping(first){
+ const u=unread();if(!u.length||S.perm!=='granted')return;
+ if(first||Date.now()-Number(ls.g('lastPing')||0)>=3600000){ls.s('lastPing',Date.now());notify('청주청호FC 새 공지 '+u.length+'건',u[0].title+' — 확인해 주세요')}
+}
+setInterval(()=>{ping(false);document.title=unread().length?`(${unread().length}) 청주청호FC`:'청주청호FC'},60000);
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();S.dp=e;if(!ls.g('seen')){ls.s('seen','1');$('#inst').hidden=false;$('#inst').innerHTML='<b>⚽ 앱으로 설치하기</b><p class="mut">홈 화면에 추가하면 앱처럼 바로 열려요.</p><div class="row"><button id="ib">설치</button><button id="ic" class="sec">나중에</button></div>'}});
+if(/iphone|ipad/i.test(navigator.userAgent)&&!navigator.standalone&&!ls.g('seen')){ls.s('seen','1');$('#inst').hidden=false;$('#inst').innerHTML='<b>⚽ 앱으로 설치하기</b><p class="mut">Safari 하단 공유(⬆️) → <b>홈 화면에 추가</b>를 눌러 주세요.</p><button id="ic" class="sec">닫기</button>'}
+let subbed=false;
+const sub=(c,k,o,n)=>onSnapshot(query(collection(db,c),orderBy(o,'desc'),...(n?[limit(n)]:[])),s=>{S[k]=s.docs.map(d=>({id:d.id,...d.data()}));S.ready=true;render();if(k==='notices')ping(false)},err=>{$('#m').innerHTML='<div class="card">데이터를 불러오지 못했어요: '+H(err.message)+'</div>'});
+onAuthStateChanged(auth,u=>{
+ if(!u){signInAnonymously(auth).catch(e=>{$('#m').innerHTML='<div class="card">접속 실패: '+H(e.message)+'</div>'});return}
+ S.admin=!u.isAnonymous;$('#who').textContent=S.admin?'총무(관리자)':'회원';$('#lg').textContent=S.admin?'로그아웃':'총무';
+ if(!subbed){subbed=true;sub('notices','notices','createdAt');sub('ledger','ledger','createdAt');sub('photos','photos','createdAt',60)}
+ render();
+});
+render();
+</script></body></html>
