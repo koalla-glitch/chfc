@@ -45,16 +45,18 @@ const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
 const $=s=>document.querySelector(s),H=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const won=n=>Number(n).toLocaleString('ko-KR')+'원',uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const S={tab:'n',notices:[],ledger:[],photos:[],admin:false,perm:'Notification'in window?Notification.permission:'denied',read:new Set(JSON.parse(ls.g('reads')||'[]')),ready:false};
+const S={tab:'n',notices:[],ledger:[],photos:[],admin:false,rsvp:[],uid:null,perm:'Notification'in window?Notification.permission:'denied',read:new Set(JSON.parse(ls.g('reads')||'[]')),ready:false};
 const unread=()=>S.notices.filter(n=>!S.read.has(n.id));
+const fmt=d=>{const x=new Date(d);if(isNaN(x))return H(d);const k=x.getDay(),c=k===0?'#d62839':k===6?'#4c8dff':'inherit',p=v=>String(v).padStart(2,'0');return `${x.getMonth()+1}월 ${x.getDate()}일 <b style="color:${c};font-size:1.15em">(${'일월화수목금토'[k]})</b> ${p(x.getHours())}:${p(x.getMinutes())}`};
+const rsvpBox=n=>{const r=S.rsvp.filter(x=>x.noticeId===n.id),y=r.filter(x=>x.status==='yes').length,no=r.filter(x=>x.status==='no').length,me=(S.rsvp.find(x=>x.id===n.id+'_'+S.uid)||{}).status;return `<div class="row" style="margin:10px 0"><button class="${me==='yes'?'ok':'sec'}" data-v="${n.id}|yes">참석 ${y}명</button><button class="${me==='no'?'':'sec'}" data-v="${n.id}|no"${me==='no'?' style="background:var(--red)"':''}>불참 ${no}명</button></div>`};
 function render(){
  const m=$('#m'),u=unread();let h='';
  if(!S.ready){m.innerHTML='<div class="card">불러오는 중…</div>';return}
  if(S.tab==='n'){
   if(u.length)h+=`<div class="card" style="background:#fff7d6;color:#14213d">🔔 확인하지 않은 공지 <b>${u.length}건</b> — 앱이 열려 있는 동안 확인할 때까지 1시간마다 알려드려요.</div>`;
   if(S.perm==='default')h+='<div class="card"><button id="np">알림 켜기</button> <span class="mut">공지 알림을 받으려면 허용해 주세요</span></div>';
-  if(S.admin)h+=`<div class="card"><b>새 공지 / 일정 올리기</b><input id="nt" placeholder="제목 (예: 12/14 정기 경기)"><input id="nd" type="datetime-local"><input id="nl" placeholder="장소"><textarea id="nb" rows="3" placeholder="내용"></textarea><button id="na">등록</button></div>`;
-  h+=S.notices.map(n=>`<div class="card ${S.read.has(n.id)?'':'new'}"><h3>${H(n.title)}${S.read.has(n.id)?'':'<span class="badge">NEW</span>'}</h3>${n.date?`<div>📅 ${H(n.date.replace('T',' '))}${n.place?' · 📍 '+H(n.place):''}</div>`:''}<p style="white-space:pre-wrap">${H(n.body)}</p><div class="row"><span class="mut">${new Date(n.createdAt).toLocaleDateString('ko-KR')}</span>${S.read.has(n.id)?'':`<button class="ok" data-r="${n.id}">확인했어요</button>`}${S.admin?`<button class="sec x" data-d="notices/${n.id}">🗑</button>`:''}</div></div>`).join('')||'<p class="mut">등록된 공지가 없습니다.</p>';
+  if(S.admin)h+=`<div class="card"><b>새 공지 / 일정 올리기</b><input id="nt" placeholder="제목 (예: 12/14 정기 경기)"><input id="nd" type="datetime-local"><input id="nl" placeholder="장소"><textarea id="nb" rows="3" placeholder="내용"></textarea><label class="mut" style="display:flex;gap:8px;align-items:center;margin:6px 0"><input id="nr" type="checkbox" checked style="width:auto;margin:0">참석/불참 받기</label><button id="na">등록</button></div>`;
+  h+=S.notices.map(n=>`<div class="card ${S.read.has(n.id)?'':'new'}"><h3>${H(n.title)}${S.read.has(n.id)?'':'<span class="badge">NEW</span>'}</h3>${n.date?`<div style="font-size:16px">📅 ${fmt(n.date)}${n.place?' · 📍 '+H(n.place):''}</div>`:''}<p style="white-space:pre-wrap">${H(n.body)}</p>${n.rsvp===false?'':rsvpBox(n)}<div class="row"><span class="mut">${new Date(n.createdAt).toLocaleDateString('ko-KR')}</span>${S.read.has(n.id)?'':`<button class="ok" data-r="${n.id}">확인했어요</button>`}${S.admin?`<button class="sec x" data-d="notices/${n.id}">🗑</button>`:''}</div></div>`).join('')||'<p class="mut">등록된 공지가 없습니다.</p>';
  }else if(S.tab==='l'){
   const i=S.ledger.filter(x=>x.type==='in').reduce((a,x)=>a+x.amount,0),o=S.ledger.filter(x=>x.type==='out').reduce((a,x)=>a+x.amount,0);
   h+=`<div class="sum"><div>수입<b>${won(i)}</b></div><div>지출<b>${won(o)}</b></div><div>잔액<b>${won(i-o)}</b></div></div>`;
@@ -72,9 +74,10 @@ document.addEventListener('click',async e=>{
  if(t.dataset.t){S.tab=t.dataset.t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b===t));return render()}
  try{
  if(t.id==='lg'){if(S.admin){await signOut(auth)}else{const em=prompt('총무 이메일');if(!em)return;const pw=prompt('비밀번호');if(!pw)return;await signInWithEmailAndPassword(auth,em,pw)}}
+ else if(t.dataset.v){const[nid,st]=t.dataset.v.split('|'),id=nid+'_'+S.uid,me=S.rsvp.find(x=>x.id===id);if(me&&me.status===st)await deleteDoc(doc(db,'rsvp',id));else await setDoc(doc(db,'rsvp',id),{noticeId:nid,uid:S.uid,status:st,createdAt:Date.now()})}
  else if(t.dataset.r){S.read.add(t.dataset.r);ls.s('reads',JSON.stringify([...S.read]));render()}
  else if(t.dataset.d){if(t.dataset.c!=='1'){t.dataset.c='1';t.textContent='삭제?';return}const[c,i]=t.dataset.d.split('/');await deleteDoc(doc(db,c,i))}
- else if(t.id==='na'){const title=$('#nt').value.trim();if(!title)return;const id=uid();await setDoc(doc(db,'notices',id),{title,date:$('#nd').value,place:$('#nl').value,body:$('#nb').value,createdAt:Date.now()})}
+ else if(t.id==='na'){const title=$('#nt').value.trim();if(!title)return;const id=uid();await setDoc(doc(db,'notices',id),{title,date:$('#nd').value,place:$('#nl').value,body:$('#nb').value,rsvp:$('#nr').checked,createdAt:Date.now()})}
  else if(t.id==='lb'){const a=Number($('#la').value);if(!a)return;const id=uid();await setDoc(doc(db,'ledger',id),{date:$('#ld').value||new Date().toISOString().slice(0,10),desc:$('#ls').value,type:$('#lt').value,amount:a,createdAt:Date.now()})}
  else if(t.id==='np'){S.perm=await Notification.requestPermission();render();ping(true)}
  else if(t.id==='ib'){S.dp.prompt();S.dp=null;$('#inst').hidden=true}
@@ -100,8 +103,8 @@ let subbed=false;
 const sub=(c,k,o,n)=>onSnapshot(query(collection(db,c),orderBy(o,'desc'),...(n?[limit(n)]:[])),s=>{S[k]=s.docs.map(d=>({id:d.id,...d.data()}));S.ready=true;render();if(k==='notices')ping(false)},err=>{$('#m').innerHTML='<div class="card">데이터를 불러오지 못했어요: '+H(err.message)+'</div>'});
 onAuthStateChanged(auth,u=>{
  if(!u){signInAnonymously(auth).catch(e=>{$('#m').innerHTML='<div class="card">접속 실패: '+H(e.message)+'</div>'});return}
- S.admin=!u.isAnonymous;$('#who').textContent=S.admin?'총무(관리자)':'회원';$('#lg').textContent=S.admin?'로그아웃':'총무';
- if(!subbed){subbed=true;sub('notices','notices','createdAt');sub('ledger','ledger','createdAt');sub('photos','photos','createdAt',60)}
+ S.uid=u.uid;S.admin=!u.isAnonymous;$('#who').textContent=S.admin?'총무(관리자)':'회원';$('#lg').textContent=S.admin?'로그아웃':'총무';
+ if(!subbed){subbed=true;sub('notices','notices','createdAt');sub('ledger','ledger','createdAt');sub('photos','photos','createdAt',60);sub('rsvp','rsvp','createdAt')}
  render();
 });
 render();
