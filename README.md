@@ -18,11 +18,17 @@ service cloud.firestore {
     match /ledger/{id}  { allow read: if request.auth != null; allow write: if isAdmin(); }
     match /photos/{id}  {
       allow read: if request.auth != null;
-      allow create: if request.auth != null && request.resource.size() < 900000;
+      allow create: if request.auth != null && request.resource.data.img.size() < 950000;
       allow delete: if isAdmin();
     }
     match /members/{id}    { allow read: if request.auth != null; allow write: if isAdmin(); }
     match /memberKeys/{id} { allow read, write: if isAdmin(); }
+    match /events/{id}     { allow read: if request.auth != null; allow write: if isAdmin(); }
+    match /eventFiles/{id} {
+      allow read: if request.auth != null;
+      allow create, update: if isAdmin() && request.resource.data.data.size() < 990000;
+      allow delete: if isAdmin();
+    }
     match /links/{uid} {
       allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
       allow create, update: if request.auth != null && request.auth.uid == uid
@@ -53,6 +59,10 @@ service cloud.firestore {
 - 사진은 900px로 줄여 저장해 무료 요금제 안에서 쓰도록 했습니다. 무료 한도(저장 1GiB)가 차면 오래된 사진을 삭제하세요.
 
 ## 회원 명단과 본인 확인
-- 총무: 공지 탭 맨 아래 "회원 명단 관리"에 엑셀의 이름/전화번호 두 칸을 붙여넣고 "등록/갱신" (전화번호는 뒷 4자리만 저장)
+- 총무: 총무 로그인 후 위쪽에 나타나는 "회원" 메뉴(명단 확인, 뒷 4자리 확인, 삭제)에서 엑셀의 이름/전화번호/연령대(40대·50대·60대) 칸을 붙여넣고 (연령대는 명단에서 바로 바꿀 수도 있음) "등록/갱신" (전화번호는 뒷 4자리만 저장)
 - 회원: 처음 접속할 때 공지 탭 위쪽에서 이름 선택 + 뒷 4자리 입력, 한 번만 하면 그 폰이 기억
 - 참석/불참을 누르면 이름으로 기록되고, 공지의 "참석·불참 명단 보기"에서 이름 목록 확인 (총무는 미응답자도 표시)
+
+## 대회일정
+- 총무: "대회일정" 메뉴에서 대회 날짜, 대회명, 주최를 입력하고 상세 일정 문서를 1개 첨부 (700KB 이하, PDF·사진·한글·워드·엑셀 등). 큰 파일은 구글드라이브 등의 링크를 붙여넣기
+- 회원: 대회 카드의 "상세 일정 문서 보기"를 누르면 PDF·사진은 새 창에서 열리고, 그 외 문서는 내려받기
