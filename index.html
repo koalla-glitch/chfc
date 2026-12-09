@@ -33,7 +33,7 @@ header nav button.on{background:#ffc400!important;color:#0b2a6f!important}
 header nav{gap:6px}header nav button{font-size:15px;padding:12px 0}.lk{display:inline-block;margin:8px 0 0 8px;padding:9px 14px;border-radius:10px;border:1px solid var(--bd);color:var(--tx);text-decoration:none}#ov{flex-direction:column;gap:8px}#ov img{max-height:82%}#oc{color:#fff;font-size:15px;padding:0 16px;text-align:center}#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:40px;background:#000d;color:#fff;padding:10px 18px;border-radius:99px;z-index:30;font-size:14px;white-space:nowrap}</style></head><body>
 <header><img src="icon-192.png" alt="FC청호"><div><h1>청주청호FC</h1><small id="who">연결 중…</small></div><button id="lg" class="sec" style="margin-left:auto;color:#ffc400;border-color:#ffc400">사무국장</button><nav><button data-t="n" class="on">공지</button><button data-t="e">대회일정</button><button data-t="l">회비</button><button data-t="p">사진</button><button data-t="m" id="tm" hidden>회원</button></nav></header>
 <main id="m"></main>
-<div class="mut" style="text-align:center;font-size:11px;padding:8px">앱 버전 13 <button id="dg" class="sec" style="padding:3px 10px;font-size:11px;margin-left:6px">연결 점검</button></div>
+<div class="mut" style="text-align:center;font-size:11px;padding:8px">앱 버전 14 <button id="dg" class="sec" style="padding:3px 10px;font-size:11px;margin-left:6px">연결 점검</button></div>
 <div id="toast" hidden></div>
 <div id="ov" hidden><img alt=""><div id="oc"></div></div>
 <div id="inst" class="sheet" hidden></div>
@@ -71,6 +71,13 @@ const eventsView=()=>{let h='';
   h+=`<div class="card ${nx&&nx.id===e.id?'new':''}"${past?' style="opacity:.6"':''}><div class="row"><div style="font-size:16px">${fmtDay(e.date)}</div><span class="badge" style="margin:0;flex:none;background:${past?'#888':'var(--red)'}">${dd}</span></div><h3 style="margin:6px 0 2px;font-size:18px">${H(e.name)}</h3><div class="mut">주최 · ${H(e.host||'-')}</div>${e.hasFile?`<button style="margin-top:8px" data-ef="${e.id}">📄 상세 일정 문서 보기</button>`:''}${e.link&&/^https?:\/\//i.test(e.link)?`<a class="lk" href="${H(e.link)}" target="_blank" rel="noopener">🔗 문서 링크 열기</a>`:''}${S.admin?`<button class="sec x" data-d="events/${e.id}" style="float:right">🗑</button>`:''}</div>`}
  return h+(L.length?'':'<p class="mut">등록된 대회가 없습니다.</p>')};
 async function diag(){const out=[];for(const c of ['notices','ledger','photos','albums','albumPhotos','receipts','events','eventFiles','members','rsvp','links']){try{await getDoc(doc(db,c,c==='links'?S.uid:'_diag'));out.push(c+': 정상')}catch(e){out.push(c+': '+(e.code==='permission-denied'?'거부됨 (규칙 없음)':(e.code||'오류')))}}alert('규칙 점검 결과\n'+out.join('\n')+'\n\n"거부됨"이 있으면 Firestore 규칙을 최신 파일로 다시 게시해 주세요.')}
+const UA=navigator.userAgent,isIOS=/iphone|ipad|ipod/i.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),isKakao=/KAKAOTALK/i.test(UA),isStandalone=!!navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+const instCard=()=>{if(isStandalone)return '';const hid=Number(ls.g('hideInst')||0);if(hid&&Date.now()-hid<3*864e5)return '';
+ const box=(title,body,btn)=>`<div class="card" style="border:2px solid #ffc400"><b style="font-size:16px">📲 ${title}</b>${body}<div class="row" style="margin-top:8px">${btn}<button class="sec" data-hi="1">나중에</button></div></div>`;
+ if(isKakao)return box('앱처럼 쓰려면 브라우저로 열어 주세요','<p style="margin:6px 0;line-height:1.6">카카오톡 안에서는 앱을 설치할 수 없어요.<br>화면의 <b>⋯</b> 버튼 → <b>다른 브라우저로 열기</b>를 눌러 주세요. (아이폰은 <b>Safari</b>)</p>','');
+ if(isIOS)return box('아이폰은 홈 화면에 추가해서 쓰세요','<ol style="margin:6px 0 6px 18px;padding:0;line-height:1.7"><li><b>Safari</b>로 이 화면을 엽니다 (카카오톡 안이면 Safari로 열기)</li><li>아래 가운데 <b>공유 버튼(⬆️)</b>을 누릅니다</li><li>메뉴를 올려서 <b>홈 화면에 추가</b>를 누릅니다</li><li>오른쪽 위 <b>추가</b>를 누르면 끝!</li></ol><div class="mut">홈 화면 앱으로 써야 공지 알림을 받을 수 있고, 본인 확인 기록도 지워지지 않아요.</div>','');
+ if(S.dp)return box('앱으로 설치하기','<p style="margin:6px 0">홈 화면에 추가하면 앱처럼 바로 열려요.</p>','<button data-ia="1">설치</button>');
+ return ''};
 const capH=c=>c?`<div class="mut" style="font-size:12px;line-height:1.3;margin-top:3px;word-break:break-all">${H(c)}</div>`:'';
 const upCard=()=>`<div class="card"><b>사진 올리기</b><div class="mut" style="margin-top:8px">1. 파일 선택 (최대 20장 · 첫 번째 사진이 대표사진)</div><input id="pf" type="file" accept="image/*" multiple><div class="mut">2. 사진 설명 (선택)</div><input id="pc" placeholder="예: 12월 정기대회"><div class="mut">3. 확인</div><button id="pu" style="width:100%;margin-top:4px">확인 (올리기)</button><div class="mut" id="ps" style="margin-top:6px">${H(S.ps||'')}</div></div>`;
 const photoHome=()=>upCard()+`<div class="grid">${S.albums.map(a=>`<div><div style="position:relative"><img data-open="${a.id}" loading="lazy" src="${a.thumb}" alt="${H(a.caption)}"><span class="badge" style="position:absolute;right:4px;bottom:4px;margin:0;background:#000b">${a.count}장</span></div>${capH(a.caption)}</div>`).join('')}${S.photos.map(p=>`<div><div style="position:relative"><img data-big="${p.id}" loading="lazy" src="${p.img}" alt="${H(p.caption)}">${S.admin?`<button class="x" data-d="photos/${p.id}" style="position:absolute;right:2px;top:2px;background:#000a!important;color:#fff!important">🗑</button>`:''}</div>${capH(p.caption)}</div>`).join('')}</div>`+(S.albums.length||S.photos.length?'':'<p class="mut">아직 사진이 없습니다.</p>');
@@ -85,6 +92,7 @@ function render(){
  const m=$('#m'),u=unread();let h='';const fis=['ef','pf','lf'].map(i=>document.getElementById(i)),keep={},op=[...m.querySelectorAll('details')].map(d=>d.open);m.querySelectorAll('[id]').forEach(el=>{if(el.type==='file')return;if('value'in el)keep[el.id]=el.type==='checkbox'?el.checked:el.value});
  if(!S.ready){m.innerHTML='<div class="card">불러오는 중…</div>';return}
  if(S.tab==='n'){
+  h+=instCard();
   if(u.length)h+=`<div class="card" style="background:#fff7d6;color:#14213d">🔔 확인하지 않은 공지 <b>${u.length}건</b> — 앱이 열려 있는 동안 확인할 때까지 1시간마다 알려드려요.</div>`;
   if(!S.me)h+=idCard();
   if(S.perm==='default')h+='<div class="card"><button id="np">알림 켜기</button> <span class="mut">공지 알림을 받으려면 허용해 주세요</span></div>';
@@ -133,6 +141,8 @@ document.addEventListener('click',async e=>{
  else if(t.id==='pb'){history.back()}
  else if(t.dataset.da){if(t.dataset.c!=='1'){t.dataset.c='1';t.textContent='정말 삭제?';return}const id=t.dataset.da,s=await getDocs(query(collection(db,'albumPhotos'),where('albumId','==',id)));for(const d of s.docs)await deleteDoc(d.ref);await deleteDoc(doc(db,'albums',id));history.back()}
  else if(t.dataset.rc){if(S.rcOpen===t.dataset.rc){S.rcOpen=null;render();return}const rid=t.dataset.rc;S.rcOpen=rid;S.rcp=[];render();const s=await getDocs(query(collection(db,'receipts'),where('ledgerId','==',rid)));if(S.rcOpen===rid){S.rcp=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.order-b.order);render()}}
+ else if(t.dataset.hi){ls.s('hideInst',Date.now());render()}
+ else if(t.dataset.ia){if(S.dp){S.dp.prompt();S.dp=null}render()}
  else if(t.id==='dg'){await diag()}
  else if(t.id==='mb'){const id=$('#mn').value,l4=$('#m4').value.trim(),ms=$('#ms');if(!id||!/^\d{4}$/.test(l4)){ms.textContent='이름과 뒷 4자리 숫자를 입력해 주세요';return}
   try{await setDoc(doc(db,'links',S.uid),{memberId:id,last4:l4});const mm=S.members.find(x=>x.id===id);S.me={id,name:mm.name,l4};ls.s('me',JSON.stringify(S.me));render()}catch(e){ms.textContent='뒷 4자리가 맞지 않아요. 다시 확인해 주세요'}}
@@ -172,8 +182,7 @@ function ping(first){
 }
 setInterval(()=>{ping(false);document.title=unread().length?`(${unread().length}) 청주청호FC`:'청주청호FC'},60000);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();S.dp=e;if(!ls.g('seen')){ls.s('seen','1');$('#inst').hidden=false;$('#inst').innerHTML='<b>⚽ 앱으로 설치하기</b><p class="mut">홈 화면에 추가하면 앱처럼 바로 열려요.</p><div class="row"><button id="ib">설치</button><button id="ic" class="sec">나중에</button></div>'}});
-if(/iphone|ipad/i.test(navigator.userAgent)&&!navigator.standalone&&!ls.g('seen')){ls.s('seen','1');$('#inst').hidden=false;$('#inst').innerHTML='<b>⚽ 앱으로 설치하기</b><p class="mut">Safari 하단 공유(⬆️) → <b>홈 화면에 추가</b>를 눌러 주세요.</p><button id="ic" class="sec">닫기</button>'}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();S.dp=e;render();if(!ls.g('seen')){ls.s('seen','1');$('#inst').hidden=false;$('#inst').innerHTML='<b>⚽ 앱으로 설치하기</b><p class="mut">홈 화면에 추가하면 앱처럼 바로 열려요.</p><div class="row"><button id="ib">설치</button><button id="ic" class="sec">나중에</button></div>'}});
 let subbed=false,keyUnsub=null;
 const ensureLink=async force=>{if(!S.me||!S.me.l4||!S.uid)return false;try{if(!force){const s=await getDoc(doc(db,'links',S.uid));if(s.exists())return true}await setDoc(doc(db,'links',S.uid),{memberId:S.me.id,last4:S.me.l4});return true}catch(e){return false}};
 const sub=(c,k,o,n)=>onSnapshot(query(collection(db,c),orderBy(o,'desc'),...(n?[limit(n)]:[])),s=>{S[k]=s.docs.map(d=>({id:d.id,...d.data()}));S.ready=true;render();if(k==='notices')ping(false)},err=>{$('#m').innerHTML='<div class="card">데이터를 불러오지 못했어요: '+H(err.message)+'</div>'});
