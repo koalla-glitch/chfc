@@ -30,10 +30,10 @@ header nav{position:static;order:3;width:100%;display:flex;gap:8px;background:no
 header nav button{flex:1;font-size:17px;font-weight:600;padding:12px 0;border-radius:12px;background:rgba(255,255,255,.14)!important;color:#fff!important}
 header nav button.on{background:#ffc400!important;color:#0b2a6f!important}
 .card{border:0;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-header nav{gap:6px}header nav button{font-size:15px;padding:12px 0}.lk{display:inline-block;margin:8px 0 0 8px;padding:9px 14px;border-radius:10px;border:1px solid var(--bd);color:var(--tx);text-decoration:none}#ov{flex-direction:column;gap:8px}#ov img{max-height:82%}#oc{color:#fff;font-size:15px;padding:0 16px;text-align:center}#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:40px;background:#000d;color:#fff;padding:10px 18px;border-radius:99px;z-index:30;font-size:14px;white-space:nowrap}.card.past{background:rgba(120,120,120,.13);opacity:.78}</style></head><body>
-<header><img src="icon-192.png" alt="FC청호"><div><h1>청주청호FC</h1><small id="who">연결 중…</small></div><button id="lg" class="sec" style="margin-left:auto;color:#ffc400;border-color:#ffc400">사무국장</button><nav><button data-t="n" class="on">공지</button><button data-t="e">대회일정</button><button data-t="l">회비</button><button data-t="p">사진</button><button data-t="m" id="tm" hidden>회원</button></nav></header>
+header nav{gap:6px}header nav button{font-size:15px;padding:12px 0}.lk{display:inline-block;margin:8px 0 0 8px;padding:9px 14px;border-radius:10px;border:1px solid var(--bd);color:var(--tx);text-decoration:none}#ov{flex-direction:column;gap:8px}#ov img{max-height:82%}#oc{color:#fff;font-size:15px;padding:0 16px;text-align:center}#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:40px;background:#000d;color:#fff;padding:10px 18px;border-radius:99px;z-index:30;font-size:14px;white-space:nowrap}.card.past{background:rgba(120,120,120,.13);opacity:.78}header nav{gap:4px}header nav button{font-size:14px;padding:12px 0;white-space:nowrap;min-width:0}header nav.six button{font-size:12.5px}</style></head><body>
+<header><img src="icon-192.png" alt="FC청호"><div><h1>청주청호FC</h1><small id="who">연결 중…</small></div><button id="lg" class="sec" style="margin-left:auto;color:#ffc400;border-color:#ffc400">사무국장</button><nav><button data-t="b" class="on">공지사항</button><button data-t="n">연습일정</button><button data-t="e">대회일정</button><button data-t="l">회비</button><button data-t="p">사진</button><button data-t="m" id="tm" hidden>회원</button></nav></header>
 <main id="m"></main>
-<div class="mut" style="text-align:center;font-size:11px;padding:8px">앱 버전 21 <button id="dg" class="sec" style="padding:3px 10px;font-size:11px;margin-left:6px">연결 점검</button></div>
+<div class="mut" style="text-align:center;font-size:11px;padding:8px">앱 버전 22 <button id="dg" class="sec" style="padding:3px 10px;font-size:11px;margin-left:6px">연결 점검</button></div>
 <div id="toast" hidden></div>
 <div id="ov" hidden><img alt=""><div id="oc"></div></div>
 <div id="inst" class="sheet" hidden></div>
@@ -47,10 +47,11 @@ const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
 const $=s=>document.querySelector(s),H=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const won=n=>Number(n).toLocaleString('ko-KR')+'원',uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const S={tab:'n',notices:[],ledger:[],photos:[],admin:false,rsvp:[],members:[],events:[],albums:[],album:null,ap:[],editN:null,editE:null,noKeep:false,rcOpen:null,rcp:[],lt:'in',lm:'',keys:{},me:JSON.parse(ls.g('me')||'null'),uid:null,perm:'Notification'in window?Notification.permission:'denied',read:new Set(JSON.parse(ls.g('reads')||'[]')),ready:false};
+const S={tab:'b',board:[],openB:{},editB:null,notices:[],ledger:[],photos:[],admin:false,rsvp:[],members:[],events:[],albums:[],album:null,ap:[],editN:null,editE:null,noKeep:false,rcOpen:null,rcp:[],lt:'in',lm:'',keys:{},me:JSON.parse(ls.g('me')||'null'),uid:null,perm:'Notification'in window?Notification.permission:'denied',read:new Set(JSON.parse(ls.g('reads')||'[]')),ready:false};
 const rk=n=>n.id+(n.rev?'#'+n.rev:'');
-const unread=()=>S.notices.filter(n=>!S.read.has(rk(n)));
-const sync=()=>{if(S.tab==='m'&&!S.admin)S.tab='n';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.tab))};
+const unreadN=()=>S.notices.filter(n=>!S.read.has(rk(n)));
+const unread=()=>[...unreadN(),...unreadB()];
+const sync=()=>{if(S.tab==='m'&&!S.admin)S.tab='b';const nv=document.querySelector('nav');if(nv)nv.classList.toggle('six',!!S.admin);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.tab))};
 const toast=m=>{const e=$('#toast');e.textContent=m;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{e.hidden=true},2000)};
 const setPs=s=>{S.ps=s;const e=$('#ps');if(e)e.textContent=s};
 const setLm=s=>{S.lm=s;const e=$('#lm');if(e)e.textContent=s};
@@ -71,7 +72,7 @@ const eventsView=()=>{let h='';
  for(const e of L){const yr=String(e.date).slice(0,4),dd=dday(e.date),past=dd==='종료';if(yr!==y){y=yr;h+=`<h3 style="margin:16px 4px 8px">${H(yr)}년</h3>`}
   h+=`<div class="card${past?' past':''}"${past?'':` style="border-left:6px solid ${barOf(S.events,e.id)}"`}><div class="row"><div style="font-size:16px">${fmtDay(e.date)}</div><span class="badge" style="margin:0;flex:none;background:${past?'#888':'var(--red)'}">${dd}</span></div><h3 style="margin:6px 0 2px;font-size:18px">${H(e.name)}</h3><div class="mut">주최 · ${H(e.host||'-')}</div>${e.hasFile?`<button style="margin-top:8px" data-ef="${e.id}">📄 상세 일정 문서 보기</button>`:''}${e.link&&/^https?:\/\//i.test(e.link)?`<a class="lk" href="${H(e.link)}" target="_blank" rel="noopener">🔗 문서 링크 열기</a>`:''}${S.admin?`<button class="sec x" data-d="events/${e.id}" style="float:right">🗑</button><button class="sec x" data-ee="${e.id}" style="float:right">✏️</button>`:''}</div>`}
  return h+(L.length?'':'<p class="mut">등록된 대회가 없습니다.</p>')};
-async function diag(){const out=[];for(const c of ['notices','ledger','photos','albums','albumPhotos','receipts','events','eventFiles','members','rsvp','links']){try{await getDoc(doc(db,c,c==='links'?S.uid:'_diag'));out.push(c+': 정상')}catch(e){out.push(c+': '+(e.code==='permission-denied'?'거부됨 (규칙 없음)':(e.code||'오류')))}}alert('규칙 점검 결과\n'+out.join('\n')+'\n\n"거부됨"이 있으면 Firestore 규칙을 최신 파일로 다시 게시해 주세요.')}
+async function diag(){const out=[];for(const c of ['notices','ledger','photos','albums','board','albumPhotos','receipts','events','eventFiles','members','rsvp','links']){try{await getDoc(doc(db,c,c==='links'?S.uid:'_diag'));out.push(c+': 정상')}catch(e){out.push(c+': '+(e.code==='permission-denied'?'거부됨 (규칙 없음)':(e.code||'오류')))}}alert('규칙 점검 결과\n'+out.join('\n')+'\n\n"거부됨"이 있으면 Firestore 규칙을 최신 파일로 다시 게시해 주세요.')}
 const UA=navigator.userAgent,isIOS=/iphone|ipad|ipod/i.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),isKakao=/KAKAOTALK/i.test(UA),isStandalone=!!navigator.standalone||matchMedia('(display-mode: standalone)').matches;
 const instCard=()=>{if(isStandalone)return '';const hid=Number(ls.g('hideInst')||0);if(hid&&Date.now()-hid<3*864e5)return '';
  const box=(title,body,btn)=>`<div class="card" style="border:2px solid #ffc400"><b style="font-size:16px">📲 ${title}</b>${body}<div class="row" style="margin-top:8px">${btn}<button class="sec" data-hi="1">나중에</button></div></div>`;
@@ -79,13 +80,21 @@ const instCard=()=>{if(isStandalone)return '';const hid=Number(ls.g('hideInst')|
  if(isIOS)return box('아이폰은 홈 화면에 추가해서 쓰세요','<ol style="margin:6px 0 6px 18px;padding:0;line-height:1.7"><li><b>Safari</b>로 이 화면을 엽니다 (카카오톡 안이면 Safari로 열기)</li><li>아래 가운데 <b>공유 버튼(⬆️)</b>을 누릅니다</li><li>메뉴를 올려서 <b>홈 화면에 추가</b>를 누릅니다</li><li>오른쪽 위 <b>추가</b>를 누르면 끝!</li></ol><div class="mut">홈 화면 앱으로 써야 공지 알림을 받을 수 있고, 본인 확인 기록도 지워지지 않아요.</div>','');
  if(S.dp)return box('앱으로 설치하기','<p style="margin:6px 0">홈 화면에 추가하면 앱처럼 바로 열려요.</p>','<button data-ia="1">설치</button>');
  return ''};
-const noticeForm=()=>{const e=S.editN&&S.notices.find(n=>n.id===S.editN)||null,v=k=>e?H(e[k]||''):'';const lb='class="mut" style="display:flex;gap:8px;align-items:center;margin:6px 0"';return `<div class="card"${e?' style="border:2px solid #ffc400"':''}><b>${e?'공지 수정':'새 공지 / 일정 올리기'}</b><input id="nt" placeholder="제목 (예: 12/14 정기 경기)" value="${v('title')}"><input id="nd" type="datetime-local" value="${v('date')}"><input id="nl" placeholder="장소" value="${v('place')}"><textarea id="nb" rows="3" placeholder="내용">${v('body')}</textarea><label ${lb}><input id="nr" type="checkbox"${!e||e.rsvp!==false?' checked':''} style="width:auto;margin:0">참석/불참 받기</label>${e?`<label ${lb}><input id="nrn" type="checkbox" style="width:auto;margin:0">수정 내용을 회원에게 다시 알림 (확인 표시 초기화)</label>`:''}<div class="row"><button id="na">${e?'저장':'등록'}</button>${e?'<button id="nc" class="sec">취소</button>':''}</div></div>`};
+const noticeForm=()=>{const e=S.editN&&S.notices.find(n=>n.id===S.editN)||null,v=k=>e?H(e[k]||''):'';const lb='class="mut" style="display:flex;gap:8px;align-items:center;margin:6px 0"';return `<div class="card"${e?' style="border:2px solid #ffc400"':''}><b>${e?'연습일정 수정':'새 연습일정 올리기'}</b><input id="nt" placeholder="제목 (예: 12/14 정기 경기)" value="${v('title')}"><input id="nd" type="datetime-local" value="${v('date')}"><input id="nl" placeholder="장소" value="${v('place')}"><textarea id="nb" rows="3" placeholder="내용">${v('body')}</textarea><label ${lb}><input id="nr" type="checkbox"${!e||e.rsvp!==false?' checked':''} style="width:auto;margin:0">참석/불참 받기</label>${e?`<label ${lb}><input id="nrn" type="checkbox" style="width:auto;margin:0">수정 내용을 회원에게 다시 알림 (확인 표시 초기화)</label>`:''}<div class="row"><button id="na">${e?'저장':'등록'}</button>${e?'<button id="nc" class="sec">취소</button>':''}</div></div>`};
 const eventForm=()=>{const e=S.editE&&S.events.find(x=>x.id===S.editE)||null,v=k=>e?H(e[k]||''):'';return `<div class="card"${e?' style="border:2px solid #ffc400"':''}><b>${e?'대회 수정':'대회 등록 (사무국장)'}</b><input id="ed" type="date" value="${v('date')}"><input id="en" placeholder="대회명" value="${v('name')}"><input id="eh" placeholder="주최" value="${v('host')}"><label class="mut">상세 일정 문서 ${e&&e.hasFile?'— 현재 첨부: '+H(e.fileName)+' (새 파일을 고르면 교체)':'첨부'} (PDF·사진·문서, 700KB 이하)</label><input id="ef" type="file" accept=".pdf,.hwp,.hwpx,.doc,.docx,.xls,.xlsx,.ppt,.pptx,image/*">${e&&e.hasFile?'<label class="mut" style="display:flex;gap:8px;align-items:center;margin:6px 0"><input id="edl" type="checkbox" style="width:auto;margin:0">현재 첨부 문서 삭제</label>':''}<input id="el" placeholder="또는 문서 링크 (큰 파일은 구글드라이브 등 링크 붙여넣기)" value="${v('link')}"><div class="row"><button id="ea">${e?'저장':'등록'}</button>${e?'<button id="ec" class="sec">취소</button>':''}</div><div class="mut" id="es"></div></div>`};
 const PAL=['#e63946','#f77f00','#e9b800','#2a9d8f','#1d7bd8','#7b2cbf','#e83e8c','#43aa8b','#8d6e63','#00a6c8'];
 const barOf=(arr,id)=>{const a=[...arr].sort((x,y)=>(x.createdAt||0)-(y.createdAt||0)),i=a.findIndex(x=>x.id===id);return PAL[(i<0?0:i)%PAL.length]};
 const nbar=n=>n.date&&new Date(n.date)>=new Date()?` style="border-left:6px solid ${barOf(S.notices,n.id)}"`:'';
 const sortedNotices=()=>{const now=new Date(),key=n=>{const d=n.date?new Date(n.date):null;return d&&!isNaN(d)?+d:(n.createdAt||0)};return [...S.notices].sort((a,b)=>key(b)-key(a)).map(n=>({...n,_g:n.date&&new Date(n.date)<now?'p':'u'}))};
 const grpH=()=>'';
+const permCard=()=>S.perm==='default'?'<div class="card"><button id="np">알림 켜기</button> <span class="mut">공지 알림을 받으려면 허용해 주세요</span></div>':'';
+const fmtD=ts=>{const d=new Date(ts||0);return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`};
+const bk=p=>'b:'+p.id+(p.rev?'#'+p.rev:'');
+const unreadB=()=>S.board.filter(p=>!S.read.has(bk(p)));
+const sortedBoard=()=>[...S.board].sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||(b.createdAt||0)-(a.createdAt||0));
+const boardForm=()=>{const e=S.editB&&S.board.find(p=>p.id===S.editB)||null,v=k=>e?H(e[k]||''):'';const lb='class="mut" style="display:flex;gap:8px;align-items:center;margin:6px 0"';return `<div class="card"${e?' style="border:2px solid #ffc400"':''}><b>${e?'공지사항 수정':'공지사항 쓰기'}</b><input id="bt" placeholder="제목" value="${v('title')}"><textarea id="bb" rows="4" placeholder="내용">${v('body')}</textarea><label ${lb}><input id="bp" type="checkbox"${e&&e.pinned?' checked':''} style="width:auto;margin:0">📌 상단 고정</label>${e?`<label ${lb}><input id="brn" type="checkbox" style="width:auto;margin:0">수정 내용을 회원에게 다시 알림 (확인 표시 초기화)</label>`:''}<div class="row"><button id="bs">${e?'저장':'등록'}</button>${e?'<button id="bc" class="sec">취소</button>':''}</div></div>`};
+const boardView=()=>{let h=instCard()+permCard()+(S.admin?boardForm():'');const ub=unreadB().length;if(ub)h+=`<div class="card" style="background:#fff7d6;color:#14213d">🔔 확인하지 않은 공지사항 <b>${ub}건</b> — 제목을 눌러 확인해 주세요.</div>`;
+ h+=`<div class="card" style="padding:0;overflow:hidden">${sortedBoard().map(p=>{const open=S.openB[p.id],nw=!S.read.has(bk(p));return `<div style="border-bottom:1px solid var(--bd)${p.pinned?';background:rgba(255,196,0,.14)':''}"><div data-bt="${p.id}" style="display:flex;gap:10px;align-items:center;padding:14px;cursor:pointer"><div style="flex:1;min-width:0;font-weight:600;font-size:16px;word-break:break-all">${p.pinned?'📌 ':''}${H(p.title)}${nw?'<span class="badge">NEW</span>':''}</div><div class="mut" style="flex:none;font-size:13px">${fmtD(p.createdAt)}</div></div>${open?`<div style="padding:0 14px 14px"><div style="white-space:pre-wrap;line-height:1.6;word-break:break-word">${H(p.body)}</div>${p.updatedAt?'<div class="mut" style="margin-top:6px;font-size:12px">수정됨</div>':''}${S.admin?`<div class="row" style="margin-top:10px"><button class="sec" data-bpin="${p.id}">${p.pinned?'📌 고정 해제':'📌 상단 고정'}</button><button class="sec" data-bed="${p.id}">✏️ 수정</button><button class="sec" data-d="board/${p.id}">🗑 삭제</button></div>`:''}</div>`:''}</div>`}).join('')||'<div class="mut" style="padding:14px">등록된 공지사항이 없습니다.</div>'}</div>`;return h};
 const capH=c=>c?`<div class="mut" style="font-size:12px;line-height:1.3;margin-top:3px;word-break:break-all">${H(c)}</div>`:'';
 const upCard=()=>`<div class="card"><b>사진 올리기</b><div class="mut" style="margin-top:8px">1. 파일 선택 (최대 20장 · 첫 번째 사진이 대표사진)</div><input id="pf" type="file" accept="image/*" multiple><div class="mut">2. 사진 설명 (선택)</div><input id="pc" placeholder="예: 12월 정기대회"><div class="mut">3. 확인</div><button id="pu" style="width:100%;margin-top:4px">확인 (올리기)</button><div class="mut" id="ps" style="margin-top:6px">${H(S.ps||'')}</div></div>`;
 const photoHome=()=>upCard()+`<div class="grid">${S.albums.map(a=>`<div><div style="position:relative"><img data-open="${a.id}" loading="lazy" src="${a.thumb}" alt="${H(a.caption)}"><span class="badge" style="position:absolute;right:4px;bottom:4px;margin:0;background:#000b">${a.count}장</span></div>${capH(a.caption)}</div>`).join('')}${S.photos.map(p=>`<div><div style="position:relative"><img data-big="${p.id}" loading="lazy" src="${p.img}" alt="${H(p.caption)}">${S.admin?`<button class="x" data-d="photos/${p.id}" style="position:absolute;right:2px;top:2px;background:#000a!important;color:#fff!important">🗑</button>`:''}</div>${capH(p.caption)}</div>`).join('')}</div>`+(S.albums.length||S.photos.length?'':'<p class="mut">아직 사진이 없습니다.</p>');
@@ -97,15 +106,16 @@ const sec=(title,list)=>list.length?`<div style="margin:12px 0 4px"><b>${title}<
 const L=byName();
 return `<div class="card"><b>회원 명단</b> <span class="mut">총 ${L.length}명 · ${AG.map(g=>g+'대 '+L.filter(m=>m.age===g).length).join(' · ')}</span>${AG.map(g=>sec(g+'대',L.filter(m=>m.age===g))).join('')}${sec('연령대 미지정',L.filter(m=>!AG.includes(m.age)))}${L.length?'':'<p class="mut">등록된 회원이 없습니다.</p>'}</div><div class="card"><b>회원 추가 / 갱신</b><p class="mut" style="margin:4px 0">엑셀에서 이름, 전화번호, 연령대(40대/50대/60대) 세 칸을 복사해 붙여넣으세요. 전화번호는 뒷 4자리만 저장되고, 같은 이름은 갱신됩니다. 연령대 칸이 없는 줄은 아래 기본값(또는 기존 값)을 씁니다. 동명이인은 이름을 구분해 주세요(예: 김철수A).</p><select id="rg"><option value="">기본 연령대: 미지정</option>${AG.map(g=>`<option value="${g}">기본 연령대: ${g}대</option>`).join('')}</select><textarea id="rt" rows="5" placeholder="홍길동 010-1234-5678 50대"></textarea><button id="ri">등록/갱신</button></div>`};
 function render(){
- const m=$('#m'),u=unread();let h='';const fis=['ef','pf','lf'].map(i=>document.getElementById(i)),keep={},op=[...m.querySelectorAll('details')].map(d=>d.open);m.querySelectorAll('[id]').forEach(el=>{if(el.type==='file')return;if('value'in el)keep[el.id]=el.type==='checkbox'?el.checked:el.value});if(S.noKeep){for(const k in keep)delete keep[k];fis.fill(null);S.noKeep=false}
+ const m=$('#m'),u=unreadN();let h='';const fis=['ef','pf','lf'].map(i=>document.getElementById(i)),keep={},op=[...m.querySelectorAll('details')].map(d=>d.open);m.querySelectorAll('[id]').forEach(el=>{if(el.type==='file')return;if('value'in el)keep[el.id]=el.type==='checkbox'?el.checked:el.value});if(S.noKeep){for(const k in keep)delete keep[k];fis.fill(null);S.noKeep=false}
  if(!S.ready){m.innerHTML='<div class="card">불러오는 중…</div>';return}
- if(S.tab==='n'){
-  h+=instCard();
-  if(u.length)h+=`<div class="card" style="background:#fff7d6;color:#14213d">🔔 확인하지 않은 공지 <b>${u.length}건</b> — 앱이 열려 있는 동안 확인할 때까지 1시간마다 알려드려요.</div>`;
+ if(S.tab==='b'){
+  h+=boardView();
+ }else if(S.tab==='n'){
+  if(u.length)h+=`<div class="card" style="background:#fff7d6;color:#14213d">🔔 확인하지 않은 연습일정 <b>${u.length}건</b> — 앱이 열려 있는 동안 확인할 때까지 1시간마다 알려드려요.</div>`;
   if(!S.me)h+=idCard();
   if(S.perm==='default')h+='<div class="card"><button id="np">알림 켜기</button> <span class="mut">공지 알림을 받으려면 허용해 주세요</span></div>';
   if(S.admin)h+=noticeForm();
-  h+=sortedNotices().map((n,i,a)=>grpH(n,i,a)+`<div class="card${n._g==='p'?' past':''}"${nbar(n)}><h3>${H(n.title)}${S.read.has(rk(n))?'':'<span class="badge">NEW</span>'}</h3>${n.date?`<div style="font-size:16px">📅 ${fmt(n.date)}${n.place?' · 📍 '+H(n.place):''}</div>`:''}<p style="white-space:pre-wrap">${H(n.body)}</p>${n.rsvp===false?'':rsvpBox(n)}<div class="row"><span class="mut">${new Date(n.createdAt).toLocaleDateString('ko-KR')}${n.updatedAt?' · 수정됨':''}</span>${S.read.has(rk(n))?'':`<button class="ok" data-r="${rk(n)}">확인했어요</button>`}${S.admin?`<button class="sec x" data-en="${n.id}">✏️</button><button class="sec x" data-d="notices/${n.id}">🗑</button>`:''}</div></div>`).join('')||'<p class="mut">등록된 공지가 없습니다.</p>';
+  h+=sortedNotices().map((n,i,a)=>grpH(n,i,a)+`<div class="card${n._g==='p'?' past':''}"${nbar(n)}><h3>${H(n.title)}${S.read.has(rk(n))?'':'<span class="badge">NEW</span>'}</h3>${n.date?`<div style="font-size:16px">📅 ${fmt(n.date)}${n.place?' · 📍 '+H(n.place):''}</div>`:''}<p style="white-space:pre-wrap">${H(n.body)}</p>${n.rsvp===false?'':rsvpBox(n)}<div class="row"><span class="mut">${new Date(n.createdAt).toLocaleDateString('ko-KR')}${n.updatedAt?' · 수정됨':''}</span>${S.read.has(rk(n))?'':`<button class="ok" data-r="${rk(n)}">확인했어요</button>`}${S.admin?`<button class="sec x" data-en="${n.id}">✏️</button><button class="sec x" data-d="notices/${n.id}">🗑</button>`:''}</div></div>`).join('')||'<p class="mut">등록된 연습일정이 없습니다.</p>';
  }else if(S.tab==='l'){
   const i=S.ledger.filter(x=>x.type==='in').reduce((a,x)=>a+x.amount,0),o=S.ledger.filter(x=>x.type==='out').reduce((a,x)=>a+x.amount,0);
   h+=`<div class="sum"><div>수입<b>${won(i)}</b></div><div>지출<b>${won(o)}</b></div><div>잔액<b>${won(i-o)}</b></div></div>`;
@@ -123,6 +133,7 @@ function render(){
  ['ef','pf','lf'].forEach((i,k)=>{const nf=document.getElementById(i),f=fis[k];if(f&&nf&&f.files.length)nf.replaceWith(f)});
 }
 document.addEventListener('click',async e=>{
+ const bt=e.target.closest('[data-bt]');if(bt){const id=bt.dataset.bt,p=S.board.find(x=>x.id===id);S.openB[id]=!S.openB[id];if(S.openB[id]&&p&&!S.read.has(bk(p))){S.read.add(bk(p));ls.s('reads',JSON.stringify([...S.read]))}render();return}
  const opn=e.target.closest('[data-open]');if(opn){openAlbum(opn.dataset.open);return}
  const big=e.target.closest('[data-big]');if(big){const pp=S.album?S.albums.find(x=>x.id===S.album):S.photos.find(x=>x.id===big.dataset.big);$('#oc').textContent=pp&&pp.caption||'';$('#ov img').src=big.src;$('#ov').hidden=false;history.pushState({tab:S.tab,album:S.album||null,ov:1},'');return}
  if(e.target.closest('#ov')){history.back();return}
@@ -160,6 +171,12 @@ document.addEventListener('click',async e=>{
   await deleteDoc(doc(db,'albumPhotos',pid));S.ap=S.ap.filter(x=>x.id!==pid);
   const a=S.albums.find(x=>x.id===aid);if(a){const d={caption:a.caption||'',count:S.ap.length,thumb:a.thumb,createdAt:a.createdAt};try{await setDoc(doc(db,'albums',aid),d)}catch(e){if(e.code==='permission-denied'){await deleteDoc(doc(db,'albums',aid));await setDoc(doc(db,'albums',aid),d)}else throw e}}
   render()}
+ else if(t.id==='bs'){const title=$('#bt').value.trim();if(!title)return;const old=S.editB&&S.board.find(x=>x.id===S.editB),id=old?old.id:uid(),renot=!!($('#brn')&&$('#brn').checked);
+  const data={title,body:$('#bb').value,pinned:$('#bp').checked,createdAt:old?old.createdAt:Date.now(),rev:old?(old.rev||0)+(renot?1:0):0};if(old)data.updatedAt=Date.now();
+  await setDoc(doc(db,'board',id),data);S.editB=null;S.noKeep=true;render()}
+ else if(t.id==='bc'){S.editB=null;S.noKeep=true;render()}
+ else if(t.dataset.bed){S.editB=t.dataset.bed;S.noKeep=true;render();scrollTo(0,0)}
+ else if(t.dataset.bpin){const p=S.board.find(x=>x.id===t.dataset.bpin);if(p)await setDoc(doc(db,'board',p.id),{pinned:!p.pinned},{merge:true})}
  else if(t.dataset.hi){ls.s('hideInst',Date.now());render()}
  else if(t.dataset.ia){if(S.dp){S.dp.prompt();S.dp=null}render()}
  else if(t.id==='dg'){await diag()}
@@ -210,19 +227,19 @@ const ensureLink=async force=>{if(!S.me||!S.me.l4||!S.uid)return false;try{if(!f
 const sub=(c,k,o,n)=>subs.push(onSnapshot(query(collection(db,c),orderBy(o,'desc'),...(n?[limit(n)]:[])),s=>{S[k]=s.docs.map(d=>({id:d.id,...d.data()}));S.ready=true;render();if(k==='notices')ping(false)},err=>{if(S.switching||!auth.currentUser)return;$('#m').innerHTML='<div class="card">데이터를 불러오지 못했어요: '+H(err.message)+'</div>'}));
 onAuthStateChanged(auth,u=>{
  if(!u){S.switching=true;subs.splice(0).forEach(f=>f());subbed=false;if(keyUnsub){keyUnsub();keyUnsub=null}S.keys={};signInAnonymously(auth).catch(e=>{$('#m').innerHTML='<div class="card">접속 실패: '+H(e.message)+'</div>'});return}
- S.switching=false;S.uid=u.uid;ensureLink(false);S.admin=!u.isAnonymous;$('#tm').hidden=!S.admin;if(S.admin&&!keyUnsub)keyUnsub=onSnapshot(collection(db,'memberKeys'),s=>{S.keys={};s.docs.forEach(d=>{S.keys[d.id]=d.data().last4});render()},()=>{});if(!S.admin){if(keyUnsub){keyUnsub();keyUnsub=null}S.keys={};if(S.tab==='m'){S.tab='n';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==='n'))}}$('#who').textContent=S.admin?'사무국장(관리자)':'회원';$('#lg').textContent=S.admin?'로그아웃':'사무국장';
- if(!subbed){subbed=true;sub('notices','notices','createdAt');sub('ledger','ledger','createdAt');sub('photos','photos','createdAt',60);sub('albums','albums','createdAt',60);sub('rsvp','rsvp','createdAt');sub('members','members','createdAt');sub('events','events','createdAt')}
+ S.switching=false;S.uid=u.uid;ensureLink(false);S.admin=!u.isAnonymous;$('#tm').hidden=!S.admin;document.querySelector('nav').classList.toggle('six',S.admin);if(S.admin&&!keyUnsub)keyUnsub=onSnapshot(collection(db,'memberKeys'),s=>{S.keys={};s.docs.forEach(d=>{S.keys[d.id]=d.data().last4});render()},()=>{});if(!S.admin){if(keyUnsub){keyUnsub();keyUnsub=null}S.keys={};if(S.tab==='m'){S.tab='b';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==='b'))}}$('#who').textContent=S.admin?'사무국장(관리자)':'회원';$('#lg').textContent=S.admin?'로그아웃':'사무국장';
+ if(!subbed){subbed=true;sub('notices','notices','createdAt');sub('ledger','ledger','createdAt');sub('photos','photos','createdAt',60);sub('albums','albums','createdAt',60);sub('board','board','createdAt');sub('rsvp','rsvp','createdAt');sub('members','members','createdAt');sub('events','events','createdAt')}
  render();
 });
-(()=>{const hs=history.state;if(hs&&hs.tab!==undefined){S.tab=hs.tab||'n';history.replaceState({tab:S.tab,album:null},'')}else{history.replaceState({root:1},'');history.pushState({tab:'n',album:null},'')}})();
+(()=>{const hs=history.state;if(hs&&hs.tab!==undefined){S.tab=hs.tab||'b';history.replaceState({tab:S.tab,album:null},'')}else{history.replaceState({root:1},'');history.pushState({tab:'b',album:null},'')}})();
 let lastBack=0;
 addEventListener('popstate',e=>{const s=e.state||{};
  if(!$('#ov').hidden){$('#ov').hidden=true;return}
  if(s.root||s.tab===undefined){
-  if(S.tab!=='n'||S.album){S.tab='n';S.album=null;history.pushState({tab:'n',album:null},'');sync();render();return}
+  if(S.tab!=='b'||S.album){S.tab='b';S.album=null;history.pushState({tab:'b',album:null},'');sync();render();return}
   if(Date.now()-lastBack<2000){history.back();return}
-  lastBack=Date.now();toast('한 번 더 누르면 앱이 종료돼요');history.pushState({tab:'n',album:null},'');return}
- S.tab=s.tab||'n';S.album=null;sync();
+  lastBack=Date.now();toast('한 번 더 누르면 앱이 종료돼요');history.pushState({tab:'b',album:null},'');return}
+ S.tab=s.tab||'b';S.album=null;sync();
  if(s.album)openAlbum(s.album,true);else render()});
 sync();render();
 </script></body></html>
