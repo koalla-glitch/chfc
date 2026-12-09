@@ -45,18 +45,27 @@ const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
 const $=s=>document.querySelector(s),H=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const won=n=>Number(n).toLocaleString('ko-KR')+'원',uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const S={tab:'n',notices:[],ledger:[],photos:[],admin:false,rsvp:[],uid:null,perm:'Notification'in window?Notification.permission:'denied',read:new Set(JSON.parse(ls.g('reads')||'[]')),ready:false};
+const S={tab:'n',notices:[],ledger:[],photos:[],admin:false,rsvp:[],members:[],me:JSON.parse(ls.g('me')||'null'),uid:null,perm:'Notification'in window?Notification.permission:'denied',read:new Set(JSON.parse(ls.g('reads')||'[]')),ready:false};
 const unread=()=>S.notices.filter(n=>!S.read.has(n.id));
 const fmt=d=>{const x=new Date(d);if(isNaN(x))return H(d);const k=x.getDay(),c=k===0?'#d62839':k===6?'#4c8dff':'inherit',p=v=>String(v).padStart(2,'0');return `${x.getMonth()+1}월 ${x.getDate()}일 <b style="color:${c};font-size:1.15em">(${'일월화수목금토'[k]})</b> ${p(x.getHours())}:${p(x.getMinutes())}`};
-const rsvpBox=n=>{const r=S.rsvp.filter(x=>x.noticeId===n.id),y=r.filter(x=>x.status==='yes').length,no=r.filter(x=>x.status==='no').length,me=(S.rsvp.find(x=>x.id===n.id+'_'+S.uid)||{}).status;return `<div class="row" style="margin:10px 0"><button class="${me==='yes'?'ok':'sec'}" data-v="${n.id}|yes">참석 ${y}명</button><button class="${me==='no'?'':'sec'}" data-v="${n.id}|no"${me==='no'?' style="background:var(--red)"':''}>불참 ${no}명</button></div>`};
+const nm=id=>(S.members.find(m=>m.id===id)||{}).name||'(삭제된 회원)';
+const rsvpBox=n=>{const r=S.rsvp.filter(x=>x.noticeId===n.id&&x.memberId),ys=r.filter(x=>x.status==='yes'),ns=r.filter(x=>x.status==='no'),me=S.me&&(r.find(x=>x.memberId===S.me.id)||{}).status,L=a=>a.map(x=>H(nm(x.memberId))).join(', ')||'-';
+let h=`<div class="row" style="margin:10px 0"><button class="${me==='yes'?'ok':'sec'}" data-v="${n.id}|yes">참석 ${ys.length}명</button><button class="${me==='no'?'':'sec'}" data-v="${n.id}|no"${me==='no'?' style="background:var(--red)"':''}>불참 ${ns.length}명</button></div><details><summary class="mut">참석·불참 명단 보기</summary><div style="font-size:14px;line-height:1.7"><b style="color:var(--grn)">참석</b> ${L(ys)}<br><b style="color:var(--red)">불참</b> ${L(ns)}`;
+if(S.admin){const done=new Set(r.map(x=>x.memberId));h+=`<br><b>미응답</b> ${S.members.filter(m=>!done.has(m.id)).map(m=>H(m.name)).join(', ')||'-'}`}
+return h+'</div></details>'};
+const byName=()=>[...S.members].sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+const idCard=()=>`<div class="card" style="border:2px solid #ffc400"><b>처음 한 번 본인 확인</b><p class="mut" style="margin:4px 0">내 이름을 고르고 전화번호 뒷 4자리를 입력해 주세요.</p>${S.members.length?`<select id="mn"><option value="">이름 선택</option>${byName().map(m=>`<option value="${m.id}">${H(m.name)}</option>`).join('')}</select><input id="m4" inputmode="numeric" maxlength="4" placeholder="전화번호 뒷 4자리"><button id="mb">확인</button><div class="mut" id="ms"></div>`:'<p class="mut">등록된 회원 명단이 없습니다. 총무에게 문의해 주세요.</p>'}</div>`;
+const rosterCard=()=>`<details class="card"><summary><b>회원 명단 관리 (총무)</b> <span class="mut">${S.members.length}명</span></summary><p class="mut">엑셀에서 이름과 전화번호 두 칸을 복사해 붙여넣으세요. 전화번호는 뒷 4자리만 저장되고, 같은 이름은 갱신됩니다. 동명이인은 이름을 구분해 주세요(예: 김철수A).</p><textarea id="rt" rows="5" placeholder="홍길동 010-1234-5678"></textarea><button id="ri">등록/갱신</button><table style="margin-top:8px">${byName().map(m=>`<tr><td>${H(m.name)}</td><td style="text-align:right"><button class="sec x" data-d="members/${m.id}">🗑</button></td></tr>`).join('')}</table></details>`;
 function render(){
- const m=$('#m'),u=unread();let h='';
+ const m=$('#m'),u=unread();let h='';const keep={},op=[...m.querySelectorAll('details')].map(d=>d.open);m.querySelectorAll('[id]').forEach(el=>{if(el.type==='file')return;if('value'in el)keep[el.id]=el.type==='checkbox'?el.checked:el.value});
  if(!S.ready){m.innerHTML='<div class="card">불러오는 중…</div>';return}
  if(S.tab==='n'){
   if(u.length)h+=`<div class="card" style="background:#fff7d6;color:#14213d">🔔 확인하지 않은 공지 <b>${u.length}건</b> — 앱이 열려 있는 동안 확인할 때까지 1시간마다 알려드려요.</div>`;
+  if(!S.me)h+=idCard();
   if(S.perm==='default')h+='<div class="card"><button id="np">알림 켜기</button> <span class="mut">공지 알림을 받으려면 허용해 주세요</span></div>';
   if(S.admin)h+=`<div class="card"><b>새 공지 / 일정 올리기</b><input id="nt" placeholder="제목 (예: 12/14 정기 경기)"><input id="nd" type="datetime-local"><input id="nl" placeholder="장소"><textarea id="nb" rows="3" placeholder="내용"></textarea><label class="mut" style="display:flex;gap:8px;align-items:center;margin:6px 0"><input id="nr" type="checkbox" checked style="width:auto;margin:0">참석/불참 받기</label><button id="na">등록</button></div>`;
   h+=S.notices.map(n=>`<div class="card ${S.read.has(n.id)?'':'new'}"><h3>${H(n.title)}${S.read.has(n.id)?'':'<span class="badge">NEW</span>'}</h3>${n.date?`<div style="font-size:16px">📅 ${fmt(n.date)}${n.place?' · 📍 '+H(n.place):''}</div>`:''}<p style="white-space:pre-wrap">${H(n.body)}</p>${n.rsvp===false?'':rsvpBox(n)}<div class="row"><span class="mut">${new Date(n.createdAt).toLocaleDateString('ko-KR')}</span>${S.read.has(n.id)?'':`<button class="ok" data-r="${n.id}">확인했어요</button>`}${S.admin?`<button class="sec x" data-d="notices/${n.id}">🗑</button>`:''}</div></div>`).join('')||'<p class="mut">등록된 공지가 없습니다.</p>';
+  if(S.admin)h+=rosterCard();
  }else if(S.tab==='l'){
   const i=S.ledger.filter(x=>x.type==='in').reduce((a,x)=>a+x.amount,0),o=S.ledger.filter(x=>x.type==='out').reduce((a,x)=>a+x.amount,0);
   h+=`<div class="sum"><div>수입<b>${won(i)}</b></div><div>지출<b>${won(o)}</b></div><div>잔액<b>${won(i-o)}</b></div></div>`;
@@ -66,6 +75,7 @@ function render(){
   h+=`<div class="card"><input id="pc" placeholder="사진 설명 (선택)"><input id="pf" type="file" accept="image/*" multiple><div class="mut" id="ps"></div></div><div class="grid">${S.photos.map(p=>`<div style="position:relative"><img data-big="${p.id}" loading="lazy" src="${p.img}" alt="${H(p.caption)}">${S.admin?`<button class="x" data-d="photos/${p.id}" style="position:absolute;right:2px;top:2px;background:#000a!important;color:#fff!important">🗑</button>`:''}</div>`).join('')}</div>`;
  }
  m.innerHTML=h;
+ m.querySelectorAll('details').forEach((d,i)=>{if(op[i])d.open=true});for(const k in keep){const el=document.getElementById(k);if(el){if(el.type==='checkbox')el.checked=keep[k];else el.value=keep[k]}}
 }
 document.addEventListener('click',async e=>{
  const big=e.target.closest('[data-big]');if(big){$('#ov img').src=big.src;$('#ov').hidden=false;return}
@@ -74,9 +84,12 @@ document.addEventListener('click',async e=>{
  if(t.dataset.t){S.tab=t.dataset.t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b===t));return render()}
  try{
  if(t.id==='lg'){if(S.admin){await signOut(auth)}else{const em=prompt('총무 이메일');if(!em)return;const pw=prompt('비밀번호');if(!pw)return;await signInWithEmailAndPassword(auth,em,pw)}}
- else if(t.dataset.v){const[nid,st]=t.dataset.v.split('|'),id=nid+'_'+S.uid,me=S.rsvp.find(x=>x.id===id);if(me&&me.status===st)await deleteDoc(doc(db,'rsvp',id));else await setDoc(doc(db,'rsvp',id),{noticeId:nid,uid:S.uid,status:st,createdAt:Date.now()})}
+ else if(t.id==='mb'){const id=$('#mn').value,l4=$('#m4').value.trim(),ms=$('#ms');if(!id||!/^\d{4}$/.test(l4)){ms.textContent='이름과 뒷 4자리 숫자를 입력해 주세요';return}
+  try{await setDoc(doc(db,'links',S.uid),{memberId:id,last4:l4});const mm=S.members.find(x=>x.id===id);S.me={id,name:mm.name};ls.s('me',JSON.stringify(S.me));render()}catch(e){ms.textContent='뒷 4자리가 맞지 않아요. 다시 확인해 주세요'}}
+ else if(t.id==='ri'){let n=0;for(const line of $('#rt').value.split('\n')){let p=line.split(/[\t,]/);if(p.length<2)p=line.trim().split(/\s+/);const name=(p[0]||'').trim(),d=(p[1]||'').replace(/\D/g,'');if(!name||d.length<4)continue;const ex=S.members.find(m=>m.name===name),id=ex?ex.id:uid();await setDoc(doc(db,'members',id),{name,createdAt:ex?ex.createdAt:Date.now()});await setDoc(doc(db,'memberKeys',id),{last4:d.slice(-4)});n++}$('#rt').value='';alert(n+'명 등록/갱신했어요')}
+ else if(t.dataset.v){if(!S.me){alert('먼저 위쪽에서 본인 확인(이름 선택 + 뒷 4자리)을 해 주세요');scrollTo(0,0);return}const[nid,st]=t.dataset.v.split('|'),id=nid+'_'+S.me.id,me=S.rsvp.find(x=>x.id===id);if(me&&me.status===st)await deleteDoc(doc(db,'rsvp',id));else await setDoc(doc(db,'rsvp',id),{noticeId:nid,memberId:S.me.id,status:st,createdAt:Date.now()})}
  else if(t.dataset.r){S.read.add(t.dataset.r);ls.s('reads',JSON.stringify([...S.read]));render()}
- else if(t.dataset.d){if(t.dataset.c!=='1'){t.dataset.c='1';t.textContent='삭제?';return}const[c,i]=t.dataset.d.split('/');await deleteDoc(doc(db,c,i))}
+ else if(t.dataset.d){if(t.dataset.c!=='1'){t.dataset.c='1';t.textContent='삭제?';return}const[c,i]=t.dataset.d.split('/');if(c==='members')await deleteDoc(doc(db,'memberKeys',i));await deleteDoc(doc(db,c,i))}
  else if(t.id==='na'){const title=$('#nt').value.trim();if(!title)return;const id=uid();await setDoc(doc(db,'notices',id),{title,date:$('#nd').value,place:$('#nl').value,body:$('#nb').value,rsvp:$('#nr').checked,createdAt:Date.now()})}
  else if(t.id==='lb'){const a=Number($('#la').value);if(!a)return;const id=uid();await setDoc(doc(db,'ledger',id),{date:$('#ld').value||new Date().toISOString().slice(0,10),desc:$('#ls').value,type:$('#lt').value,amount:a,createdAt:Date.now()})}
  else if(t.id==='np'){S.perm=await Notification.requestPermission();render();ping(true)}
@@ -104,7 +117,7 @@ const sub=(c,k,o,n)=>onSnapshot(query(collection(db,c),orderBy(o,'desc'),...(n?[
 onAuthStateChanged(auth,u=>{
  if(!u){signInAnonymously(auth).catch(e=>{$('#m').innerHTML='<div class="card">접속 실패: '+H(e.message)+'</div>'});return}
  S.uid=u.uid;S.admin=!u.isAnonymous;$('#who').textContent=S.admin?'총무(관리자)':'회원';$('#lg').textContent=S.admin?'로그아웃':'총무';
- if(!subbed){subbed=true;sub('notices','notices','createdAt');sub('ledger','ledger','createdAt');sub('photos','photos','createdAt',60);sub('rsvp','rsvp','createdAt')}
+ if(!subbed){subbed=true;sub('notices','notices','createdAt');sub('ledger','ledger','createdAt');sub('photos','photos','createdAt',60);sub('rsvp','rsvp','createdAt');sub('members','members','createdAt')}
  render();
 });
 render();

@@ -12,12 +12,28 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /notices/{id} { allow read: if request.auth != null; allow write: if request.auth.token.email == '총무@이메일'; }
-    match /ledger/{id}  { allow read: if request.auth != null; allow write: if request.auth.token.email == '총무@이메일'; }
+    function isAdmin() { return request.auth != null && request.auth.token.get('email', '') == '총무@이메일'; }
+    function myMember() { return get(/databases/$(database)/documents/links/$(request.auth.uid)).data.memberId; }
+    match /notices/{id} { allow read: if request.auth != null; allow write: if isAdmin(); }
+    match /ledger/{id}  { allow read: if request.auth != null; allow write: if isAdmin(); }
     match /photos/{id}  {
       allow read: if request.auth != null;
       allow create: if request.auth != null && request.resource.size() < 900000;
-      allow delete: if request.auth.token.email == '총무@이메일';
+      allow delete: if isAdmin();
+    }
+    match /members/{id}    { allow read: if request.auth != null; allow write: if isAdmin(); }
+    match /memberKeys/{id} { allow read, write: if isAdmin(); }
+    match /links/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && get(/databases/$(database)/documents/memberKeys/$(request.resource.data.memberId)).data.last4 == request.resource.data.last4;
+    }
+    match /rsvp/{id} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null
+        && id == request.resource.data.noticeId + '_' + request.resource.data.memberId
+        && (isAdmin() || request.resource.data.memberId == myMember());
+      allow delete: if request.auth != null && (isAdmin() || resource.data.memberId == myMember());
     }
   }
 }
@@ -35,3 +51,8 @@ service cloud.firestore {
 - 회원: 접속만 하면 공지, 회비, 사진 열람, 사진 올리기 가능
 - 알림: 앱이 열려 있는 동안 미확인 공지를 1시간마다 알림 (처음 한 번 "알림 켜기" 허용 필요)
 - 사진은 900px로 줄여 저장해 무료 요금제 안에서 쓰도록 했습니다. 무료 한도(저장 1GiB)가 차면 오래된 사진을 삭제하세요.
+
+## 회원 명단과 본인 확인
+- 총무: 공지 탭 맨 아래 "회원 명단 관리"에 엑셀의 이름/전화번호 두 칸을 붙여넣고 "등록/갱신" (전화번호는 뒷 4자리만 저장)
+- 회원: 처음 접속할 때 공지 탭 위쪽에서 이름 선택 + 뒷 4자리 입력, 한 번만 하면 그 폰이 기억
+- 참석/불참을 누르면 이름으로 기록되고, 공지의 "참석·불참 명단 보기"에서 이름 목록 확인 (총무는 미응답자도 표시)
