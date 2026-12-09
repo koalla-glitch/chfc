@@ -31,7 +31,7 @@ header nav button{flex:1;font-size:17px;font-weight:600;padding:12px 0;border-ra
 header nav button.on{background:#ffc400!important;color:#0b2a6f!important}
 .card{border:0;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 header nav{gap:6px}header nav button{font-size:15px;padding:12px 0}.lk{display:inline-block;margin:8px 0 0 8px;padding:9px 14px;border-radius:10px;border:1px solid var(--bd);color:var(--tx);text-decoration:none}</style></head><body>
-<header><img src="icon-192.png" alt="FC청호"><div><h1>청주청호FC</h1><small id="who">연결 중…</small></div><button id="lg" class="sec" style="margin-left:auto;color:#ffc400;border-color:#ffc400">총무</button><nav><button data-t="n" class="on">공지</button><button data-t="e">대회일정</button><button data-t="l">회비</button><button data-t="p">사진</button><button data-t="m" id="tm" hidden>회원</button></nav></header>
+<header><img src="icon-192.png" alt="FC청호"><div><h1>청주청호FC</h1><small id="who">연결 중…</small></div><button id="lg" class="sec" style="margin-left:auto;color:#ffc400;border-color:#ffc400">사무국장</button><nav><button data-t="n" class="on">공지</button><button data-t="e">대회일정</button><button data-t="l">회비</button><button data-t="p">사진</button><button data-t="m" id="tm" hidden>회원</button></nav></header>
 <main id="m"></main>
 <div class="mut" style="text-align:center;font-size:11px;padding:8px">앱 버전 7</div>
 <div id="ov" hidden><img alt=""></div>
@@ -59,13 +59,13 @@ return h+'</div></details>'};
 const fmtDay=d=>{const x=new Date(d+'T00:00');if(isNaN(x))return H(d);const k=x.getDay(),c=k===0?'#d62839':k===6?'#4c8dff':'inherit';return `${x.getFullYear()}년 ${x.getMonth()+1}월 ${x.getDate()}일 <b style="color:${c}">(${'일월화수목금토'[k]})</b>`};
 const dday=d=>{const t0=new Date();t0.setHours(0,0,0,0);const n=Math.round((new Date(d+'T00:00')-t0)/864e5);return n===0?'오늘':n>0?'D-'+n:'종료'};
 const eventsView=()=>{let h='';
- if(S.admin)h+=`<div class="card"><b>대회 등록 (총무)</b><input id="ed" type="date"><input id="en" placeholder="대회명"><input id="eh" placeholder="주최"><label class="mut">상세 일정 문서 첨부 (PDF·사진·문서, 700KB 이하)</label><input id="ef" type="file" accept=".pdf,.hwp,.hwpx,.doc,.docx,.xls,.xlsx,.ppt,.pptx,image/*"><input id="el" placeholder="또는 문서 링크 (큰 파일은 구글드라이브 등 링크 붙여넣기)"><button id="ea">등록</button><div class="mut" id="es"></div></div>`;
+ if(S.admin)h+=`<div class="card"><b>대회 등록 (사무국장)</b><input id="ed" type="date"><input id="en" placeholder="대회명"><input id="eh" placeholder="주최"><label class="mut">상세 일정 문서 첨부 (PDF·사진·문서, 700KB 이하)</label><input id="ef" type="file" accept=".pdf,.hwp,.hwpx,.doc,.docx,.xls,.xlsx,.ppt,.pptx,image/*"><input id="el" placeholder="또는 문서 링크 (큰 파일은 구글드라이브 등 링크 붙여넣기)"><button id="ea">등록</button><div class="mut" id="es"></div></div>`;
  const L=[...S.events].sort((a,b)=>String(a.date).localeCompare(String(b.date))),nx=L.find(e=>dday(e.date)!=='종료');let y='';
  for(const e of L){const yr=String(e.date).slice(0,4),dd=dday(e.date),past=dd==='종료';if(yr!==y){y=yr;h+=`<h3 style="margin:16px 4px 8px">${H(yr)}년</h3>`}
   h+=`<div class="card ${nx&&nx.id===e.id?'new':''}"${past?' style="opacity:.6"':''}><div class="row"><div style="font-size:16px">${fmtDay(e.date)}</div><span class="badge" style="margin:0;flex:none;background:${past?'#888':'var(--red)'}">${dd}</span></div><h3 style="margin:6px 0 2px;font-size:18px">${H(e.name)}</h3><div class="mut">주최 · ${H(e.host||'-')}</div>${e.hasFile?`<button style="margin-top:8px" data-ef="${e.id}">📄 상세 일정 문서 보기</button>`:''}${e.link&&/^https?:\/\//i.test(e.link)?`<a class="lk" href="${H(e.link)}" target="_blank" rel="noopener">🔗 문서 링크 열기</a>`:''}${S.admin?`<button class="sec x" data-d="events/${e.id}" style="float:right">🗑</button>`:''}</div>`}
  return h+(L.length?'':'<p class="mut">등록된 대회가 없습니다.</p>')};
 const byName=()=>[...S.members].sort((a,b)=>a.name.localeCompare(b.name,'ko'));
-const idCard=()=>`<div class="card" style="border:2px solid #ffc400"><b>처음 한 번 본인 확인</b><p class="mut" style="margin:4px 0">내 이름을 고르고 전화번호 뒷 4자리를 입력해 주세요.</p>${S.members.length?`<select id="mn"><option value="">이름 선택</option>${byName().map(m=>`<option value="${m.id}">${H(m.name)}${m.age?' ('+m.age+'대)':''}</option>`).join('')}</select><input id="m4" inputmode="numeric" maxlength="4" placeholder="전화번호 뒷 4자리"><button id="mb">확인</button><div class="mut" id="ms"></div>`:'<p class="mut">등록된 회원 명단이 없습니다. 총무에게 문의해 주세요.</p>'}</div>`;
+const idCard=()=>`<div class="card" style="border:2px solid #ffc400"><b>처음 한 번 본인 확인</b><p class="mut" style="margin:4px 0">내 이름을 고르고 전화번호 뒷 4자리를 입력해 주세요.</p>${S.members.length?`<select id="mn"><option value="">이름 선택</option>${byName().map(m=>`<option value="${m.id}">${H(m.name)}${m.age?' ('+m.age+'대)':''}</option>`).join('')}</select><input id="m4" inputmode="numeric" maxlength="4" placeholder="전화번호 뒷 4자리"><button id="mb">확인</button><div class="mut" id="ms"></div>`:'<p class="mut">등록된 회원 명단이 없습니다. 사무국장에게 문의해 주세요.</p>'}</div>`;
 const rosterCard=()=>{const sel=(id,v)=>`<select data-age="${id}" style="width:auto;margin:0;padding:4px"><option value="">미지정</option>${AG.map(g=>`<option value="${g}"${v===g?' selected':''}>${g}대</option>`).join('')}</select>`;
 const sec=(title,list)=>list.length?`<div style="margin:12px 0 4px"><b>${title}</b> <span class="mut">${list.length}명</span></div><table>${list.map(m=>`<tr><td>${H(m.name)}</td><td class="mut">${S.keys[m.id]?'····'+H(S.keys[m.id]):''}</td><td>${sel(m.id,m.age)}</td><td style="text-align:right"><button class="sec x" data-d="members/${m.id}">🗑</button></td></tr>`).join('')}</table>`:'';
 const L=byName();
@@ -101,7 +101,7 @@ document.addEventListener('click',async e=>{
  const t=e.target.closest('button');if(!t)return;
  if(t.dataset.t){S.tab=t.dataset.t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b===t));return render()}
  try{
- if(t.id==='lg'){if(S.admin){await signOut(auth)}else{const em=prompt('총무 이메일');if(!em)return;const pw=prompt('비밀번호');if(!pw)return;await signInWithEmailAndPassword(auth,em,pw)}}
+ if(t.id==='lg'){if(S.admin){await signOut(auth)}else{const em=prompt('사무국장 이메일');if(!em)return;const pw=prompt('비밀번호');if(!pw)return;await signInWithEmailAndPassword(auth,em,pw)}}
  else if(t.id==='ea'){const es=$('#es'),date=$('#ed').value,name=$('#en').value.trim(),host=$('#eh').value.trim(),f=$('#ef').files[0];let link=$('#el').value.trim();if(!date||!name){es.textContent='대회 날짜와 대회명을 입력해 주세요';return}
   if(link&&!/^https?:\/\//i.test(link))link='https://'+link;
   const id=uid();let file=null;
@@ -121,7 +121,7 @@ document.addEventListener('click',async e=>{
    if(!S.me.l4){ls.s('me','null');S.me=null;render();alert('본인 확인이 풀렸어요. 위쪽에서 이름과 뒷 4자리를 다시 확인해 주세요.');return}
    if(await ensureLink(true)){try{await go();return}catch(e2){}}
    let lk='확인불가';try{lk=(await getDoc(doc(db,'links',S.uid))).exists()?'있음':'없음'}catch(x){lk='읽기 거부'}
-   alert('참석 응답이 거부됐어요.\n진단: 총무로그인='+(S.admin?'예':'아니오')+', 본인연결기록='+lk+'\n이 내용을 알려 주세요.');return}}
+   alert('참석 응답이 거부됐어요.\n진단: 사무국장 로그인='+(S.admin?'예':'아니오')+', 본인연결기록='+lk+'\n이 내용을 알려 주세요.');return}}
  else if(t.dataset.r){S.read.add(t.dataset.r);ls.s('reads',JSON.stringify([...S.read]));render()}
  else if(t.dataset.d){if(t.dataset.c!=='1'){t.dataset.c='1';t.textContent='삭제?';return}const[c,i]=t.dataset.d.split('/');if(c==='members')await deleteDoc(doc(db,'memberKeys',i));if(c==='events')await deleteDoc(doc(db,'eventFiles',i));await deleteDoc(doc(db,c,i))}
  else if(t.id==='na'){const title=$('#nt').value.trim();if(!title)return;const id=uid();await setDoc(doc(db,'notices',id),{title,date:$('#nd').value,place:$('#nl').value,body:$('#nb').value,rsvp:$('#nr').checked,createdAt:Date.now()})}
@@ -152,7 +152,7 @@ const ensureLink=async force=>{if(!S.me||!S.me.l4||!S.uid)return false;try{if(!f
 const sub=(c,k,o,n)=>onSnapshot(query(collection(db,c),orderBy(o,'desc'),...(n?[limit(n)]:[])),s=>{S[k]=s.docs.map(d=>({id:d.id,...d.data()}));S.ready=true;render();if(k==='notices')ping(false)},err=>{$('#m').innerHTML='<div class="card">데이터를 불러오지 못했어요: '+H(err.message)+'</div>'});
 onAuthStateChanged(auth,u=>{
  if(!u){signInAnonymously(auth).catch(e=>{$('#m').innerHTML='<div class="card">접속 실패: '+H(e.message)+'</div>'});return}
- S.uid=u.uid;ensureLink(false);S.admin=!u.isAnonymous;$('#tm').hidden=!S.admin;if(S.admin&&!keyUnsub)keyUnsub=onSnapshot(collection(db,'memberKeys'),s=>{S.keys={};s.docs.forEach(d=>{S.keys[d.id]=d.data().last4});render()},()=>{});if(!S.admin){if(keyUnsub){keyUnsub();keyUnsub=null}S.keys={};if(S.tab==='m'){S.tab='n';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==='n'))}}$('#who').textContent=S.admin?'총무(관리자)':'회원';$('#lg').textContent=S.admin?'로그아웃':'총무';
+ S.uid=u.uid;ensureLink(false);S.admin=!u.isAnonymous;$('#tm').hidden=!S.admin;if(S.admin&&!keyUnsub)keyUnsub=onSnapshot(collection(db,'memberKeys'),s=>{S.keys={};s.docs.forEach(d=>{S.keys[d.id]=d.data().last4});render()},()=>{});if(!S.admin){if(keyUnsub){keyUnsub();keyUnsub=null}S.keys={};if(S.tab==='m'){S.tab='n';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==='n'))}}$('#who').textContent=S.admin?'사무국장(관리자)':'회원';$('#lg').textContent=S.admin?'로그아웃':'사무국장';
  if(!subbed){subbed=true;sub('notices','notices','createdAt');sub('ledger','ledger','createdAt');sub('photos','photos','createdAt',60);sub('rsvp','rsvp','createdAt');sub('members','members','createdAt');sub('events','events','createdAt')}
  render();
 });
