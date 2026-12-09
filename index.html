@@ -33,7 +33,7 @@ header nav button.on{background:#ffc400!important;color:#0b2a6f!important}
 header nav{gap:6px}header nav button{font-size:15px;padding:12px 0}.lk{display:inline-block;margin:8px 0 0 8px;padding:9px 14px;border-radius:10px;border:1px solid var(--bd);color:var(--tx);text-decoration:none}#ov{flex-direction:column;gap:8px}#ov img{max-height:82%}#oc{color:#fff;font-size:15px;padding:0 16px;text-align:center}#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:40px;background:#000d;color:#fff;padding:10px 18px;border-radius:99px;z-index:30;font-size:14px;white-space:nowrap}</style></head><body>
 <header><img src="icon-192.png" alt="FC청호"><div><h1>청주청호FC</h1><small id="who">연결 중…</small></div><button id="lg" class="sec" style="margin-left:auto;color:#ffc400;border-color:#ffc400">사무국장</button><nav><button data-t="n" class="on">공지</button><button data-t="e">대회일정</button><button data-t="l">회비</button><button data-t="p">사진</button><button data-t="m" id="tm" hidden>회원</button></nav></header>
 <main id="m"></main>
-<div class="mut" style="text-align:center;font-size:11px;padding:8px">앱 버전 14 <button id="dg" class="sec" style="padding:3px 10px;font-size:11px;margin-left:6px">연결 점검</button></div>
+<div class="mut" style="text-align:center;font-size:11px;padding:8px">앱 버전 15 <button id="dg" class="sec" style="padding:3px 10px;font-size:11px;margin-left:6px">연결 점검</button></div>
 <div id="toast" hidden></div>
 <div id="ov" hidden><img alt=""><div id="oc"></div></div>
 <div id="inst" class="sheet" hidden></div>
@@ -121,7 +121,7 @@ document.addEventListener('click',async e=>{
  const t=e.target.closest('button');if(!t)return;
  if(t.dataset.t){S.tab=t.dataset.t;S.album=null;history.replaceState({tab:S.tab,album:null},'');sync();return render()}
  try{
- if(t.id==='lg'){if(S.admin){await signOut(auth)}else{const em=prompt('사무국장 이메일');if(!em)return;const pw=prompt('비밀번호');if(!pw)return;await signInWithEmailAndPassword(auth,em,pw)}}
+ if(t.id==='lg'){if(S.admin){S.switching=true;await signOut(auth)}else{const em=prompt('사무국장 이메일');if(!em)return;const pw=prompt('비밀번호');if(!pw)return;await signInWithEmailAndPassword(auth,em,pw)}}
  else if(t.id==='ea'){const es=$('#es'),date=$('#ed').value,name=$('#en').value.trim(),host=$('#eh').value.trim(),f=$('#ef').files[0];let link=$('#el').value.trim();if(!date||!name){es.textContent='대회 날짜와 대회명을 입력해 주세요';return}
   if(link&&!/^https?:\/\//i.test(link))link='https://'+link;
   const id=uid();let file=null;
@@ -183,12 +183,12 @@ function ping(first){
 setInterval(()=>{ping(false);document.title=unread().length?`(${unread().length}) 청주청호FC`:'청주청호FC'},60000);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();S.dp=e;render();if(!ls.g('seen')){ls.s('seen','1');$('#inst').hidden=false;$('#inst').innerHTML='<b>⚽ 앱으로 설치하기</b><p class="mut">홈 화면에 추가하면 앱처럼 바로 열려요.</p><div class="row"><button id="ib">설치</button><button id="ic" class="sec">나중에</button></div>'}});
-let subbed=false,keyUnsub=null;
+let subbed=false,keyUnsub=null;const subs=[];
 const ensureLink=async force=>{if(!S.me||!S.me.l4||!S.uid)return false;try{if(!force){const s=await getDoc(doc(db,'links',S.uid));if(s.exists())return true}await setDoc(doc(db,'links',S.uid),{memberId:S.me.id,last4:S.me.l4});return true}catch(e){return false}};
-const sub=(c,k,o,n)=>onSnapshot(query(collection(db,c),orderBy(o,'desc'),...(n?[limit(n)]:[])),s=>{S[k]=s.docs.map(d=>({id:d.id,...d.data()}));S.ready=true;render();if(k==='notices')ping(false)},err=>{$('#m').innerHTML='<div class="card">데이터를 불러오지 못했어요: '+H(err.message)+'</div>'});
+const sub=(c,k,o,n)=>subs.push(onSnapshot(query(collection(db,c),orderBy(o,'desc'),...(n?[limit(n)]:[])),s=>{S[k]=s.docs.map(d=>({id:d.id,...d.data()}));S.ready=true;render();if(k==='notices')ping(false)},err=>{if(S.switching||!auth.currentUser)return;$('#m').innerHTML='<div class="card">데이터를 불러오지 못했어요: '+H(err.message)+'</div>'}));
 onAuthStateChanged(auth,u=>{
- if(!u){signInAnonymously(auth).catch(e=>{$('#m').innerHTML='<div class="card">접속 실패: '+H(e.message)+'</div>'});return}
- S.uid=u.uid;ensureLink(false);S.admin=!u.isAnonymous;$('#tm').hidden=!S.admin;if(S.admin&&!keyUnsub)keyUnsub=onSnapshot(collection(db,'memberKeys'),s=>{S.keys={};s.docs.forEach(d=>{S.keys[d.id]=d.data().last4});render()},()=>{});if(!S.admin){if(keyUnsub){keyUnsub();keyUnsub=null}S.keys={};if(S.tab==='m'){S.tab='n';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==='n'))}}$('#who').textContent=S.admin?'사무국장(관리자)':'회원';$('#lg').textContent=S.admin?'로그아웃':'사무국장';
+ if(!u){S.switching=true;subs.splice(0).forEach(f=>f());subbed=false;if(keyUnsub){keyUnsub();keyUnsub=null}S.keys={};signInAnonymously(auth).catch(e=>{$('#m').innerHTML='<div class="card">접속 실패: '+H(e.message)+'</div>'});return}
+ S.switching=false;S.uid=u.uid;ensureLink(false);S.admin=!u.isAnonymous;$('#tm').hidden=!S.admin;if(S.admin&&!keyUnsub)keyUnsub=onSnapshot(collection(db,'memberKeys'),s=>{S.keys={};s.docs.forEach(d=>{S.keys[d.id]=d.data().last4});render()},()=>{});if(!S.admin){if(keyUnsub){keyUnsub();keyUnsub=null}S.keys={};if(S.tab==='m'){S.tab='n';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==='n'))}}$('#who').textContent=S.admin?'사무국장(관리자)':'회원';$('#lg').textContent=S.admin?'로그아웃':'사무국장';
  if(!subbed){subbed=true;sub('notices','notices','createdAt');sub('ledger','ledger','createdAt');sub('photos','photos','createdAt',60);sub('albums','albums','createdAt',60);sub('rsvp','rsvp','createdAt');sub('members','members','createdAt');sub('events','events','createdAt')}
  render();
 });
