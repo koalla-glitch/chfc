@@ -30,10 +30,11 @@ header nav{position:static;order:3;width:100%;display:flex;gap:8px;background:no
 header nav button{flex:1;font-size:17px;font-weight:600;padding:12px 0;border-radius:12px;background:rgba(255,255,255,.14)!important;color:#fff!important}
 header nav button.on{background:#ffc400!important;color:#0b2a6f!important}
 .card{border:0;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-header nav{gap:6px}header nav button{font-size:15px;padding:12px 0}.lk{display:inline-block;margin:8px 0 0 8px;padding:9px 14px;border-radius:10px;border:1px solid var(--bd);color:var(--tx);text-decoration:none}#ov{flex-direction:column;gap:8px}#ov img{max-height:82%}#oc{color:#fff;font-size:15px;padding:0 16px;text-align:center}</style></head><body>
+header nav{gap:6px}header nav button{font-size:15px;padding:12px 0}.lk{display:inline-block;margin:8px 0 0 8px;padding:9px 14px;border-radius:10px;border:1px solid var(--bd);color:var(--tx);text-decoration:none}#ov{flex-direction:column;gap:8px}#ov img{max-height:82%}#oc{color:#fff;font-size:15px;padding:0 16px;text-align:center}#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:40px;background:#000d;color:#fff;padding:10px 18px;border-radius:99px;z-index:30;font-size:14px;white-space:nowrap}</style></head><body>
 <header><img src="icon-192.png" alt="FC청호"><div><h1>청주청호FC</h1><small id="who">연결 중…</small></div><button id="lg" class="sec" style="margin-left:auto;color:#ffc400;border-color:#ffc400">사무국장</button><nav><button data-t="n" class="on">공지</button><button data-t="e">대회일정</button><button data-t="l">회비</button><button data-t="p">사진</button><button data-t="m" id="tm" hidden>회원</button></nav></header>
 <main id="m"></main>
-<div class="mut" style="text-align:center;font-size:11px;padding:8px">앱 버전 10 <button id="dg" class="sec" style="padding:3px 10px;font-size:11px;margin-left:6px">연결 점검</button></div>
+<div class="mut" style="text-align:center;font-size:11px;padding:8px">앱 버전 11 <button id="dg" class="sec" style="padding:3px 10px;font-size:11px;margin-left:6px">연결 점검</button></div>
+<div id="toast" hidden></div>
 <div id="ov" hidden><img alt=""><div id="oc"></div></div>
 <div id="inst" class="sheet" hidden></div>
 
@@ -48,8 +49,10 @@ const ls={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v
 const won=n=>Number(n).toLocaleString('ko-KR')+'원',uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const S={tab:'n',notices:[],ledger:[],photos:[],admin:false,rsvp:[],members:[],events:[],albums:[],album:null,ap:[],keys:{},me:JSON.parse(ls.g('me')||'null'),uid:null,perm:'Notification'in window?Notification.permission:'denied',read:new Set(JSON.parse(ls.g('reads')||'[]')),ready:false};
 const unread=()=>S.notices.filter(n=>!S.read.has(n.id));
+const sync=()=>{if(S.tab==='m'&&!S.admin)S.tab='n';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.tab))};
+const toast=m=>{const e=$('#toast');e.textContent=m;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{e.hidden=true},2000)};
 const setPs=s=>{S.ps=s;const e=$('#ps');if(e)e.textContent=s};
-const openAlbum=async id=>{S.album=id;S.ap=[];render();scrollTo(0,0);try{const s=await getDocs(query(collection(db,'albumPhotos'),where('albumId','==',id)));S.ap=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.order-b.order)}catch(e){alert('사진을 불러오지 못했어요: '+(e.message||e))}render()};
+const openAlbum=async(id,fromPop)=>{if(!fromPop)history.pushState({tab:'p',album:id},'');S.album=id;S.ap=[];render();scrollTo(0,0);try{const s=await getDocs(query(collection(db,'albumPhotos'),where('albumId','==',id)));S.ap=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.order-b.order)}catch(e){alert('사진을 불러오지 못했어요: '+(e.message||e))}render()};
 const fmt=d=>{const x=new Date(d);if(isNaN(x))return H(d);const k=x.getDay(),c=k===0?'#d62839':k===6?'#4c8dff':'inherit',p=v=>String(v).padStart(2,'0');return `${x.getMonth()+1}월 ${x.getDate()}일 <b style="color:${c};font-size:1.15em">(${'일월화수목금토'[k]})</b> ${p(x.getHours())}:${p(x.getMinutes())}`};
 const nm=id=>(S.members.find(m=>m.id===id)||{}).name||'(삭제된 회원)';
 const AG=['40','50','60'],ageOf=id=>(S.members.find(m=>m.id===id)||{}).age;
@@ -104,10 +107,10 @@ function render(){
 }
 document.addEventListener('click',async e=>{
  const opn=e.target.closest('[data-open]');if(opn){openAlbum(opn.dataset.open);return}
- const big=e.target.closest('[data-big]');if(big){const pp=S.album?S.albums.find(x=>x.id===S.album):S.photos.find(x=>x.id===big.dataset.big);$('#oc').textContent=pp&&pp.caption||'';$('#ov img').src=big.src;$('#ov').hidden=false;return}
- if(e.target.closest('#ov')){$('#ov').hidden=true;return}
+ const big=e.target.closest('[data-big]');if(big){const pp=S.album?S.albums.find(x=>x.id===S.album):S.photos.find(x=>x.id===big.dataset.big);$('#oc').textContent=pp&&pp.caption||'';$('#ov img').src=big.src;$('#ov').hidden=false;history.pushState({tab:S.tab,album:S.album||null,ov:1},'');return}
+ if(e.target.closest('#ov')){history.back();return}
  const t=e.target.closest('button');if(!t)return;
- if(t.dataset.t){S.tab=t.dataset.t;S.album=null;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b===t));return render()}
+ if(t.dataset.t){S.tab=t.dataset.t;S.album=null;history.replaceState({tab:S.tab,album:null},'');sync();return render()}
  try{
  if(t.id==='lg'){if(S.admin){await signOut(auth)}else{const em=prompt('사무국장 이메일');if(!em)return;const pw=prompt('비밀번호');if(!pw)return;await signInWithEmailAndPassword(auth,em,pw)}}
  else if(t.id==='ea'){const es=$('#es'),date=$('#ed').value,name=$('#en').value.trim(),host=$('#eh').value.trim(),f=$('#ef').files[0];let link=$('#el').value.trim();if(!date||!name){es.textContent='대회 날짜와 대회명을 입력해 주세요';return}
@@ -126,8 +129,8 @@ document.addEventListener('click',async e=>{
    await setDoc(doc(db,'albums',aid),{caption:cap,count:fs.length,thumb:await shrink(fs[0],420,.65),createdAt:Date.now()});
    setPs('완료! '+fs.length+'장을 한 묶음으로 올렸어요');$('#pf').value='';$('#pc').value=''}catch(err){setPs(err.code==='permission-denied'?'권한이 거부됐어요. Firestore 규칙에 사진 묶음 규칙(albums, albumPhotos)이 게시됐는지 확인해 주세요. 맨 아래 "연결 점검"으로 확인할 수 있어요.':'실패: '+(err.message||err))}
   t.disabled=false}
- else if(t.id==='pb'){S.album=null;S.ap=[];render()}
- else if(t.dataset.da){if(t.dataset.c!=='1'){t.dataset.c='1';t.textContent='정말 삭제?';return}const id=t.dataset.da,s=await getDocs(query(collection(db,'albumPhotos'),where('albumId','==',id)));for(const d of s.docs)await deleteDoc(d.ref);await deleteDoc(doc(db,'albums',id));S.album=null;S.ap=[];render()}
+ else if(t.id==='pb'){history.back()}
+ else if(t.dataset.da){if(t.dataset.c!=='1'){t.dataset.c='1';t.textContent='정말 삭제?';return}const id=t.dataset.da,s=await getDocs(query(collection(db,'albumPhotos'),where('albumId','==',id)));for(const d of s.docs)await deleteDoc(d.ref);await deleteDoc(doc(db,'albums',id));history.back()}
  else if(t.id==='dg'){await diag()}
  else if(t.id==='mb'){const id=$('#mn').value,l4=$('#m4').value.trim(),ms=$('#ms');if(!id||!/^\d{4}$/.test(l4)){ms.textContent='이름과 뒷 4자리 숫자를 입력해 주세요';return}
   try{await setDoc(doc(db,'links',S.uid),{memberId:id,last4:l4});const mm=S.members.find(x=>x.id===id);S.me={id,name:mm.name,l4};ls.s('me',JSON.stringify(S.me));render()}catch(e){ms.textContent='뒷 4자리가 맞지 않아요. 다시 확인해 주세요'}}
@@ -168,5 +171,15 @@ onAuthStateChanged(auth,u=>{
  if(!subbed){subbed=true;sub('notices','notices','createdAt');sub('ledger','ledger','createdAt');sub('photos','photos','createdAt',60);sub('albums','albums','createdAt',60);sub('rsvp','rsvp','createdAt');sub('members','members','createdAt');sub('events','events','createdAt')}
  render();
 });
-render();
+(()=>{const hs=history.state;if(hs&&hs.tab!==undefined){S.tab=hs.tab||'n';history.replaceState({tab:S.tab,album:null},'')}else{history.replaceState({root:1},'');history.pushState({tab:'n',album:null},'')}})();
+let lastBack=0;
+addEventListener('popstate',e=>{const s=e.state||{};
+ if(!$('#ov').hidden){$('#ov').hidden=true;return}
+ if(s.root||s.tab===undefined){
+  if(S.tab!=='n'||S.album){S.tab='n';S.album=null;history.pushState({tab:'n',album:null},'');sync();render();return}
+  if(Date.now()-lastBack<2000){history.back();return}
+  lastBack=Date.now();toast('한 번 더 누르면 앱이 종료돼요');history.pushState({tab:'n',album:null},'');return}
+ S.tab=s.tab||'n';S.album=null;sync();
+ if(s.album)openAlbum(s.album,true);else render()});
+sync();render();
 </script></body></html>
