@@ -33,6 +33,7 @@ header nav button.on{background:#ffc400!important;color:#0b2a6f!important}
 header nav{gap:6px}header nav button{font-size:15px;padding:12px 0}.lk{display:inline-block;margin:8px 0 0 8px;padding:9px 14px;border-radius:10px;border:1px solid var(--bd);color:var(--tx);text-decoration:none}</style></head><body>
 <header><img src="icon-192.png" alt="FC청호"><div><h1>청주청호FC</h1><small id="who">연결 중…</small></div><button id="lg" class="sec" style="margin-left:auto;color:#ffc400;border-color:#ffc400">총무</button><nav><button data-t="n" class="on">공지</button><button data-t="e">대회일정</button><button data-t="l">회비</button><button data-t="p">사진</button><button data-t="m" id="tm" hidden>회원</button></nav></header>
 <main id="m"></main>
+<div class="mut" style="text-align:center;font-size:11px;padding:8px">앱 버전 7</div>
 <div id="ov" hidden><img alt=""></div>
 <div id="inst" class="sheet" hidden></div>
 
@@ -113,9 +114,14 @@ document.addEventListener('click',async e=>{
  else if(t.dataset.ef){const w=window.open('','_blank');try{const s=await getDoc(doc(db,'eventFiles',t.dataset.ef));if(!s.exists())throw new Error('문서를 찾을 수 없어요');const d=s.data(),bin=atob(d.data),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);const url=URL.createObjectURL(new Blob([u8],{type:d.type||'application/octet-stream'}));
    if(/pdf|image/.test(d.type)){if(w)w.location=url;else location.href=url}else{if(w)w.close();const a=document.createElement('a');a.href=url;a.download=d.name||'문서';document.body.append(a);a.click();a.remove()}}catch(err){if(w)w.close();throw err}}
  else if(t.id==='mb'){const id=$('#mn').value,l4=$('#m4').value.trim(),ms=$('#ms');if(!id||!/^\d{4}$/.test(l4)){ms.textContent='이름과 뒷 4자리 숫자를 입력해 주세요';return}
-  try{await setDoc(doc(db,'links',S.uid),{memberId:id,last4:l4});const mm=S.members.find(x=>x.id===id);S.me={id,name:mm.name};ls.s('me',JSON.stringify(S.me));render()}catch(e){ms.textContent='뒷 4자리가 맞지 않아요. 다시 확인해 주세요'}}
+  try{await setDoc(doc(db,'links',S.uid),{memberId:id,last4:l4});const mm=S.members.find(x=>x.id===id);S.me={id,name:mm.name,l4};ls.s('me',JSON.stringify(S.me));render()}catch(e){ms.textContent='뒷 4자리가 맞지 않아요. 다시 확인해 주세요'}}
  else if(t.id==='ri'){let n=0;for(const line of $('#rt').value.split('\n')){let p=line.split(/[\t,]/);if(p.length<2)p=line.trim().split(/\s+/);const name=(p[0]||'').trim(),d=(p[1]||'').replace(/\D/g,'');if(!name||d.length<4)continue;const ex=S.members.find(m=>m.name===name),id=ex?ex.id:uid(),ag=((p[2]||'').match(/[456]0/)||[])[0]||(ex&&ex.age)||$('#rg').value||'';await setDoc(doc(db,'members',id),{name,age:ag,createdAt:ex?ex.createdAt:Date.now()});await setDoc(doc(db,'memberKeys',id),{last4:d.slice(-4)});n++}$('#rt').value='';alert(n+'명 등록/갱신했어요')}
- else if(t.dataset.v){if(!S.me){alert('먼저 위쪽에서 본인 확인(이름 선택 + 뒷 4자리)을 해 주세요');scrollTo(0,0);return}const[nid,st]=t.dataset.v.split('|'),id=nid+'_'+S.me.id,me=S.rsvp.find(x=>x.id===id);if(me&&me.status===st)await deleteDoc(doc(db,'rsvp',id));else await setDoc(doc(db,'rsvp',id),{noticeId:nid,memberId:S.me.id,status:st,createdAt:Date.now()})}
+ else if(t.dataset.v){if(!S.me){alert('먼저 위쪽에서 본인 확인(이름 선택 + 뒷 4자리)을 해 주세요');scrollTo(0,0);return}const[nid,st]=t.dataset.v.split('|'),id=nid+'_'+S.me.id,me=S.rsvp.find(x=>x.id===id),go=()=>(me&&me.status===st)?deleteDoc(doc(db,'rsvp',id)):setDoc(doc(db,'rsvp',id),{noticeId:nid,memberId:S.me.id,status:st,createdAt:Date.now()});
+  try{await go()}catch(e){if(e.code!=='permission-denied')throw e;
+   if(!S.me.l4){ls.s('me','null');S.me=null;render();alert('본인 확인이 풀렸어요. 위쪽에서 이름과 뒷 4자리를 다시 확인해 주세요.');return}
+   if(await ensureLink(true)){try{await go();return}catch(e2){}}
+   let lk='확인불가';try{lk=(await getDoc(doc(db,'links',S.uid))).exists()?'있음':'없음'}catch(x){lk='읽기 거부'}
+   alert('참석 응답이 거부됐어요.\n진단: 총무로그인='+(S.admin?'예':'아니오')+', 본인연결기록='+lk+'\n이 내용을 알려 주세요.');return}}
  else if(t.dataset.r){S.read.add(t.dataset.r);ls.s('reads',JSON.stringify([...S.read]));render()}
  else if(t.dataset.d){if(t.dataset.c!=='1'){t.dataset.c='1';t.textContent='삭제?';return}const[c,i]=t.dataset.d.split('/');if(c==='members')await deleteDoc(doc(db,'memberKeys',i));if(c==='events')await deleteDoc(doc(db,'eventFiles',i));await deleteDoc(doc(db,c,i))}
  else if(t.id==='na'){const title=$('#nt').value.trim();if(!title)return;const id=uid();await setDoc(doc(db,'notices',id),{title,date:$('#nd').value,place:$('#nl').value,body:$('#nb').value,rsvp:$('#nr').checked,createdAt:Date.now()})}
@@ -142,10 +148,11 @@ if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch((
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();S.dp=e;if(!ls.g('seen')){ls.s('seen','1');$('#inst').hidden=false;$('#inst').innerHTML='<b>⚽ 앱으로 설치하기</b><p class="mut">홈 화면에 추가하면 앱처럼 바로 열려요.</p><div class="row"><button id="ib">설치</button><button id="ic" class="sec">나중에</button></div>'}});
 if(/iphone|ipad/i.test(navigator.userAgent)&&!navigator.standalone&&!ls.g('seen')){ls.s('seen','1');$('#inst').hidden=false;$('#inst').innerHTML='<b>⚽ 앱으로 설치하기</b><p class="mut">Safari 하단 공유(⬆️) → <b>홈 화면에 추가</b>를 눌러 주세요.</p><button id="ic" class="sec">닫기</button>'}
 let subbed=false,keyUnsub=null;
+const ensureLink=async force=>{if(!S.me||!S.me.l4||!S.uid)return false;try{if(!force){const s=await getDoc(doc(db,'links',S.uid));if(s.exists())return true}await setDoc(doc(db,'links',S.uid),{memberId:S.me.id,last4:S.me.l4});return true}catch(e){return false}};
 const sub=(c,k,o,n)=>onSnapshot(query(collection(db,c),orderBy(o,'desc'),...(n?[limit(n)]:[])),s=>{S[k]=s.docs.map(d=>({id:d.id,...d.data()}));S.ready=true;render();if(k==='notices')ping(false)},err=>{$('#m').innerHTML='<div class="card">데이터를 불러오지 못했어요: '+H(err.message)+'</div>'});
 onAuthStateChanged(auth,u=>{
  if(!u){signInAnonymously(auth).catch(e=>{$('#m').innerHTML='<div class="card">접속 실패: '+H(e.message)+'</div>'});return}
- S.uid=u.uid;S.admin=!u.isAnonymous;$('#tm').hidden=!S.admin;if(S.admin&&!keyUnsub)keyUnsub=onSnapshot(collection(db,'memberKeys'),s=>{S.keys={};s.docs.forEach(d=>{S.keys[d.id]=d.data().last4});render()},()=>{});if(!S.admin){if(keyUnsub){keyUnsub();keyUnsub=null}S.keys={};if(S.tab==='m'){S.tab='n';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==='n'))}}$('#who').textContent=S.admin?'총무(관리자)':'회원';$('#lg').textContent=S.admin?'로그아웃':'총무';
+ S.uid=u.uid;ensureLink(false);S.admin=!u.isAnonymous;$('#tm').hidden=!S.admin;if(S.admin&&!keyUnsub)keyUnsub=onSnapshot(collection(db,'memberKeys'),s=>{S.keys={};s.docs.forEach(d=>{S.keys[d.id]=d.data().last4});render()},()=>{});if(!S.admin){if(keyUnsub){keyUnsub();keyUnsub=null}S.keys={};if(S.tab==='m'){S.tab='n';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==='n'))}}$('#who').textContent=S.admin?'총무(관리자)':'회원';$('#lg').textContent=S.admin?'로그아웃':'총무';
  if(!subbed){subbed=true;sub('notices','notices','createdAt');sub('ledger','ledger','createdAt');sub('photos','photos','createdAt',60);sub('rsvp','rsvp','createdAt');sub('members','members','createdAt');sub('events','events','createdAt')}
  render();
 });
