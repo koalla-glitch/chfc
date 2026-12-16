@@ -2,6 +2,7 @@
 # 윈도우 작업 스케줄러의 "청호FC 협회 공지 수집" 작업이 실행한다(수집 전용 폴더 C:\청호FC\assoc-bot 에서).
 # 기록: 같은 폴더의 tools\assoc-local.log (최근 300줄만 유지)
 $ErrorActionPreference = 'Continue'
+[Console]::OutputEncoding = [Text.Encoding]::UTF8   # node가 내는 한글 기록이 깨지지 않게
 $repo = Split-Path -Parent $PSScriptRoot
 $log = Join-Path $PSScriptRoot 'assoc-local.log'
 function Write-Log($m) { "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') $m" | Out-File -Append -Encoding utf8 $log }
