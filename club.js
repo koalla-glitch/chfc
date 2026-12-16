@@ -21,6 +21,9 @@ export const CLUB = {
   idDomain: "@id.cheongho.invalid",
   // 회원 명단 엑셀 파일 이름
   memberFile: "청호FC회원명단.xlsx",
+  // 협회 공지 가져오기 (관리자 전용 '협회' 칸). 없애려면 이 줄을 assoc: null 로
+  // feed 파일은 GitHub 예약 작업(.github/workflows/assoc-feed.yml)이 하루 한 번 만든다
+  assoc: { name: "청주시축구협회", feed: "assoc.json" },
   // 소개와 회칙 위에 나오는 표어 [글자, 색]
   values: [["친목", "#e63946"], ["우정", "#f77f00"], ["건강", "#2a9d8f"], ["단결", "#1d7bd8"]],
 
