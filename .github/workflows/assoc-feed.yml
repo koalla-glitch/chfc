@@ -1,9 +1,11 @@
-# 협회 공지 수집: 하루 한 번(한국 시간 아침 7시) 협회 공지 목록을 읽어 assoc.json을 갱신한다.
-# 새 글이 있을 때만 커밋한다. GitHub 저장소 > Actions 탭에서 "Run workflow"로 바로 돌릴 수도 있다.
+# 협회 공지 수집 (수동 실행용)
+# 협회 사이트가 GitHub 서버 접속에는 로봇 확인 페이지를 보내서 여기서는 목록을 못 읽는다.
+# 그래서 매일 수집은 사용자 컴퓨터의 작업 스케줄러("청호FC 협회 공지 수집", tools/assoc-local.ps1)가 한다.
+# 협회가 접속을 허용하거나 RSS를 열어 주면 아래 schedule을 다시 켜면 된다.
 name: 협회 공지 수집
 on:
-  schedule:
-    - cron: '0 22 * * *'
+  # schedule:
+  #   - cron: '0 22 * * *'
   workflow_dispatch:
 permissions:
   contents: write
