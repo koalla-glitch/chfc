@@ -86,6 +86,21 @@ service cloud.firestore {
       allow create, update: if request.auth != null && request.auth.uid == uid
         && get(/databases/$(database)/documents/memberKeys/$(request.resource.data.memberId)).data.last4 == request.resource.data.last4;
     }
+    // 채팅방: 전화번호 뒷 4자리로 본인 확인된 회원과 관리자만 읽고 쓰기. 대화는 지우기 전까지 계속 남음
+    match /chat/{id} {
+      allow read: if canSee();
+      allow create: if canSee()
+        && request.resource.data.keys().hasOnly(['text', 'uid', 'memberId', 'name', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500
+        && request.resource.data.createdAt is number
+        && request.resource.data.name is string && request.resource.data.name.size() <= 30
+        && (isAdmin()
+          || (request.resource.data.memberId == myMember()
+            && request.resource.data.name == get(/databases/$(database)/documents/names/$(myMember())).data.name));
+      allow delete: if isAdmin() || (isMember() && resource.data.uid == request.auth.uid);
+    }
     match /rsvp/{id} {
       allow read: if canSee();
       allow create, update: if request.auth != null
