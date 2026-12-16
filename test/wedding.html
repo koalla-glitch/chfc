@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>결혼을 축하합니다 (테스트)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#fff5f7">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff5f7;color:#3d2b30;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.7}
+.wrap{max-width:440px;margin:0 auto;padding:20px 18px 40px}
+.test{display:inline-block;background:#3d2b30;color:#fff;font-size:12px;padding:3px 10px;border-radius:99px}
+.card{background:#fff;border-radius:20px;box-shadow:0 6px 24px rgba(214,90,120,.12);padding:28px 22px;margin-top:14px;text-align:center}
+.top{background:linear-gradient(160deg,#ffe0e8,#fff3d6);}
+h1{font-size:25px;margin:10px 0 4px;color:#c2185b;letter-spacing:-.5px}
+.names{font-size:21px;font-weight:800;margin:14px 0 2px}
+.names span{color:#e91e63;margin:0 8px}
+.sub{color:#8a6b73;font-size:14px}
+.info{text-align:left;margin:0;padding:0;list-style:none}
+.info li{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #f6e1e6}
+.info li:last-child{border:0}
+.info b{flex:none;width:44px;color:#c2185b}
+.msg{font-size:15px;white-space:pre-line}
+.btn{display:block;margin-top:16px;padding:14px;border-radius:14px;background:#0b2a6f;color:#fff;text-decoration:none;font-weight:700}
+.foot{text-align:center;font-size:12px;color:#a58a91;margin-top:18px}
+</style></head><body>
+<div class="wrap">
+ <div style="text-align:center"><span class="test">청호FC 경조사 테스트용 페이지</span></div>
+
+ <div class="card top">
+  <svg viewBox="0 0 24 28" width="96" height="112" role="img" aria-label="축하 화환" id="wr"></svg>
+  <h1>결혼을 축하합니다</h1>
+  <div class="sub" style="margin-top:12px">홍길동 회원 장남</div>
+  <div class="names" style="margin-top:2px">홍민준<span>♥</span>김서연</div>
+  <div class="sub">두 사람의 새로운 출발을 축복해 주세요</div>
+ </div>
+
+ <div class="card">
+  <ul class="info">
+   <li><b>일시</b><span>2027년 1월 9일 (토) 낮 12시 30분</span></li>
+   <li><b>장소</b><span>청주 ○○웨딩홀 3층 그랜드홀<br><small class="sub">(테스트용 가상 장소)</small></span></li>
+   <li><b>연락</b><span>혼주 홍길동 회원</span></li>
+  </ul>
+ </div>
+
+ <div class="card">
+  <div class="msg">서로 아끼고 사랑하며
+ 행복한 가정을 이루길 바랍니다.
+
+청호FC 회원 일동이
+진심으로 축하합니다. 🎉</div>
+  <a class="btn" href="../">청호FC 앱으로 돌아가기</a>
+ </div>
+
+ <div class="foot">이 페이지는 경조사 URL 붙이기 기능을 시험하기 위한 예시입니다.<br>등장하는 이름과 장소는 실제가 아닙니다.</div>
+</div>
+<script>
+// 앱의 경사 화환과 같은 그림
+(function(){var cols=['#ff4d6d','#ffc400','#ff8fab','#ff7b00','#c77dff'],c='';for(var i=0;i<10;i++){var g=i/10*Math.PI*2-Math.PI/2;c+='<circle cx="'+(12+7*Math.cos(g)).toFixed(2)+'" cy="'+(10+7*Math.sin(g)).toFixed(2)+'" r="3.1" fill="'+cols[i%5]+'" stroke="#fff" stroke-width=".6"/>'}
+document.getElementById('wr').innerHTML='<g stroke="#8d6e63" stroke-width="1" stroke-linecap="round"><line x1="12" y1="16" x2="6.5" y2="27.5"/><line x1="12" y1="16" x2="17.5" y2="27.5"/><line x1="12" y1="16" x2="12" y2="27.5"/></g><circle cx="12" cy="10" r="7" fill="none" stroke="#2a9d4f" stroke-width="3.2"/>'+c+'<path d="M11.2 14.2 8.2 24.2 9.8 23.4 10.8 25 12.8 14.8Z M12.8 14.2 15.8 24.2 14.2 23.4 13.2 25 11.2 14.8Z" fill="#e63946"/><circle cx="12" cy="14.6" r="1.6" fill="#e63946"/>'})();
+</script>
+</body></html>
