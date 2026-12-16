@@ -33,6 +33,7 @@ for (const row of rows) {
   const short = (row.match(/td_datetime">([^<]*)/) || [])[1] || '';
   found.push({ id, title, url, short: short.trim() });
 }
+if (!found.length) console.error('받은 페이지 ' + html.length + '자, 앞부분: ' + html.slice(0, 400).replace(/\s+/g, ' '));
 if (!found.length) throw new Error('목록에서 글을 하나도 찾지 못함: 협회 사이트 모양이 바뀌었는지 확인');
 
 const items = [];
