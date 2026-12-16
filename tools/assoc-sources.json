@@ -1,0 +1,18 @@
+[
+ {
+  "src": "cjfa",
+  "name": "청주시축구협회",
+  "tag": "청주협회",
+  "keyPrefix": "",
+  "list": "http://www.cjfa.co.kr/bbs/board.php?bo_table=notice",
+  "charset": "utf-8"
+ },
+ {
+  "src": "cbfa",
+  "name": "충청북도축구협회 (어르신대회)",
+  "tag": "충북협회",
+  "keyPrefix": "cbfa:",
+  "list": "http://www.cbfa.kr/VIS_bbs/board.php?bo_table=s3_1&sca=%BE%EE%B8%A3%BD%C5%B4%EB%C8%B8",
+  "charset": "euc-kr"
+ }
+]

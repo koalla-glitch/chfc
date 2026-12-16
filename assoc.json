@@ -1,96 +1,257 @@
 {
- "source": "http://www.cjfa.co.kr/bbs/board.php?bo_table=notice",
+ "sources": [
+  {
+   "src": "cjfa",
+   "name": "청주시축구협회",
+   "tag": "청주협회"
+  },
+  {
+   "src": "cbfa",
+   "name": "충청북도축구협회 (어르신대회)",
+   "tag": "충북협회"
+  }
+ ],
  "items": [
   {
+   "src": "cjfa",
+   "key": "65",
    "id": 65,
    "title": "2027년 청주시축구협회 기간제근로자 채용공고",
    "url": "http://www.cjfa.co.kr/bbs/board.php?bo_table=notice&wr_id=65",
    "date": "2026-12-07"
   },
   {
+   "src": "cbfa",
+   "key": "cbfa:174",
+   "id": 174,
+   "title": "<제21회 충청북도어르신생활체육대회 축구경기>대회규정 및 대진표 공지",
+   "url": "http://www.cbfa.kr/VIS_bbs/board.php?bo_table=s3_1&wr_id=174&sca=%BE%EE%B8%A3%BD%C5%B4%EB%C8%B8",
+   "date": "2026-04-02"
+  },
+  {
+   "src": "cjfa",
+   "key": "64",
    "id": 64,
    "title": "2026년 주요사업계획 추진일정(안) - (수정)",
    "url": "http://www.cjfa.co.kr/bbs/board.php?bo_table=notice&wr_id=64",
    "date": "2026-04-02"
   },
   {
+   "src": "cjfa",
+   "key": "63",
    "id": 63,
    "title": "2026년 주요사업계획 추진일정(안)",
    "url": "http://www.cjfa.co.kr/bbs/board.php?bo_table=notice&wr_id=63",
    "date": "2026-03-13"
   },
   {
+   "src": "cjfa",
+   "key": "62",
    "id": 62,
    "title": "용정축구공원 및 흥덕축구공원 대관예약 공지사항",
    "url": "http://www.cjfa.co.kr/bbs/board.php?bo_table=notice&wr_id=62",
    "date": "2026-02-09"
   },
   {
+   "src": "cjfa",
+   "key": "61",
    "id": 61,
    "title": "2026년 청주시축구협회 기간제 근로자 채용공고",
    "url": "http://www.cjfa.co.kr/bbs/board.php?bo_table=notice&wr_id=61",
    "date": "2026-01-16"
   },
   {
+   "src": "cjfa",
+   "key": "60",
    "id": 60,
    "title": "2026년 청주시축구혀뵈 기간제 근로자 채용공고 (3차)",
    "url": "http://www.cjfa.co.kr/bbs/board.php?bo_table=notice&wr_id=60",
    "date": "2026-01-09"
   },
   {
+   "src": "cjfa",
+   "key": "59",
    "id": 59,
    "title": "2026년 청주시축구협회 기간제 근로자 채용공고 (2차)",
    "url": "http://www.cjfa.co.kr/bbs/board.php?bo_table=notice&wr_id=59",
    "date": "2026-01-02"
   },
   {
+   "src": "cjfa",
+   "key": "58",
    "id": 58,
    "title": "2026년 청주시축구협회 기간제근로자 채용공고",
    "url": "http://www.cjfa.co.kr/bbs/board.php?bo_table=notice&wr_id=58",
    "date": "2025-12-18"
   },
   {
+   "src": "cbfa",
+   "key": "cbfa:154",
+   "id": 154,
+   "title": "제20회 충북어르신생활체육대회(축구경기) 대진표 공지",
+   "url": "http://www.cbfa.kr/VIS_bbs/board.php?bo_table=s3_1&wr_id=154&sca=%BE%EE%B8%A3%BD%C5%B4%EB%C8%B8",
+   "date": "2025-03-17"
+  },
+  {
+   "src": "cbfa",
+   "key": "cbfa:153",
+   "id": 153,
+   "title": "제20회 충북어르신생활체육대회(축구경기) 참가요강 및 대회규정 공지",
+   "url": "http://www.cbfa.kr/VIS_bbs/board.php?bo_table=s3_1&wr_id=153&sca=%BE%EE%B8%A3%BD%C5%B4%EB%C8%B8",
+   "date": "2025-03-10"
+  },
+  {
+   "src": "cbfa",
+   "key": "cbfa:126",
+   "id": 126,
+   "title": "제19회 충청북도어르신생활체육축구대회 결과 공지",
+   "url": "http://www.cbfa.kr/VIS_bbs/board.php?bo_table=s3_1&wr_id=126&sca=%BE%EE%B8%A3%BD%C5%B4%EB%C8%B8",
+   "date": "2024-04-15"
+  },
+  {
+   "src": "cbfa",
+   "key": "cbfa:120",
+   "id": 120,
+   "title": "제19회 충청북도어르신생활체육대회 축구 대회규정 공지",
+   "url": "http://www.cbfa.kr/VIS_bbs/board.php?bo_table=s3_1&wr_id=120&sca=%BE%EE%B8%A3%BD%C5%B4%EB%C8%B8",
+   "date": "2024-04-05"
+  },
+  {
+   "src": "cbfa",
+   "key": "cbfa:119",
+   "id": 119,
+   "title": "제19회 충청북도어르신생활체육대회 축구 대진표 공지",
+   "url": "http://www.cbfa.kr/VIS_bbs/board.php?bo_table=s3_1&wr_id=119&sca=%BE%EE%B8%A3%BD%C5%B4%EB%C8%B8",
+   "date": "2024-03-12"
+  },
+  {
+   "src": "cjfa",
+   "key": "51",
    "id": 51,
    "title": "제10회 청주시장기 생활체육 축구대회 치료비 보상 청구 안내",
    "url": "http://www.cjfa.co.kr/bbs/board.php?bo_table=notice&wr_id=51",
    "date": "2023-09-25"
   },
   {
+   "src": "cjfa",
+   "key": "49",
    "id": 49,
    "title": "청주시축구협회·청주시축구동호인클럽, 수해복구 성금 전달",
    "url": "http://www.cjfa.co.kr/bbs/board.php?bo_table=notice&wr_id=49",
    "date": "2023-08-18"
   },
   {
+   "src": "cjfa",
+   "key": "48",
    "id": 48,
-   "title": "올바른 분리배출 실천 선도단 발족식 &#034;청주시축구협회&#034; 동참",
+   "title": "올바른 분리배출 실천 선도단 발족식 \"청주시축구협회\" 동참",
    "url": "http://www.cjfa.co.kr/bbs/board.php?bo_table=notice&wr_id=48",
    "date": "2023-08-08"
   },
   {
+   "src": "cjfa",
+   "key": "47",
    "id": 47,
    "title": "청주시, 시민편의를 위한 체육시설 민간위탁 운영 협약체결",
    "url": "http://www.cjfa.co.kr/bbs/board.php?bo_table=notice&wr_id=47",
    "date": "2023-07-25"
   },
   {
+   "src": "cbfa",
+   "key": "cbfa:98",
+   "id": 98,
+   "title": "제18회 충북어르신생활체육대회 대회규정 공지",
+   "url": "http://www.cbfa.kr/VIS_bbs/board.php?bo_table=s3_1&wr_id=98&sca=%BE%EE%B8%A3%BD%C5%B4%EB%C8%B8",
+   "date": "2023-05-25"
+  },
+  {
+   "src": "cbfa",
+   "key": "cbfa:76",
+   "id": 76,
+   "title": "제17회 충북어르신생활체육대회 축구경기 결과 공지",
+   "url": "http://www.cbfa.kr/VIS_bbs/board.php?bo_table=s3_1&wr_id=76&sca=%BE%EE%B8%A3%BD%C5%B4%EB%C8%B8",
+   "date": "2022-06-20"
+  },
+  {
+   "src": "cbfa",
+   "key": "cbfa:75",
+   "id": 75,
+   "title": "제17회 충북어르신생활체육대회 규정 및 대진일정 공지",
+   "url": "http://www.cbfa.kr/VIS_bbs/board.php?bo_table=s3_1&wr_id=75&sca=%BE%EE%B8%A3%BD%C5%B4%EB%C8%B8",
+   "date": "2022-06-14"
+  },
+  {
+   "src": "cjfa",
+   "key": "42",
    "id": 42,
    "title": "청주시축구협회 2022년 시,도 주요사업계획 추진일정(안)",
    "url": "http://www.cjfa.co.kr/bbs/board.php?bo_table=notice&wr_id=42",
    "date": "2022-01-28"
   },
   {
+   "src": "cjfa",
+   "key": "40",
    "id": 40,
    "title": "2021 하반기 체육행사 추진 관련 협조 요청 공문",
    "url": "http://www.cjfa.co.kr/bbs/board.php?bo_table=notice&wr_id=40",
    "date": "2021-07-13"
   },
   {
+   "src": "cjfa",
+   "key": "39",
    "id": 39,
    "title": "충청북도 사회적 거리두기 1단계 행정명령",
    "url": "http://www.cjfa.co.kr/bbs/board.php?bo_table=notice&wr_id=39",
    "date": "2021-06-30"
+  },
+  {
+   "src": "cbfa",
+   "key": "cbfa:36",
+   "id": 36,
+   "title": "제14회 충북어르신생활체육대회-축구대진표 공지",
+   "url": "http://www.cbfa.kr/VIS_bbs/board.php?bo_table=s3_1&wr_id=36&sca=%BE%EE%B8%A3%BD%C5%B4%EB%C8%B8",
+   "date": "2019-03-28"
+  },
+  {
+   "src": "cbfa",
+   "key": "cbfa:34",
+   "id": 34,
+   "title": "<제14회 충북어르신생활체육대회> 대회규정 재공지",
+   "url": "http://www.cbfa.kr/VIS_bbs/board.php?bo_table=s3_1&wr_id=34&sca=%BE%EE%B8%A3%BD%C5%B4%EB%C8%B8",
+   "date": "2019-02-25"
+  },
+  {
+   "src": "cbfa",
+   "key": "cbfa:33",
+   "id": 33,
+   "title": "<제14회 충북어르신생활체육대회> 대회규정 공지",
+   "url": "http://www.cbfa.kr/VIS_bbs/board.php?bo_table=s3_1&wr_id=33&sca=%BE%EE%B8%A3%BD%C5%B4%EB%C8%B8",
+   "date": "2019-02-13"
+  },
+  {
+   "src": "cbfa",
+   "key": "cbfa:3",
+   "id": 3,
+   "title": "제13회 충북어르신대회 축구경기 결과",
+   "url": "http://www.cbfa.kr/VIS_bbs/board.php?bo_table=s3_1&wr_id=3&sca=%BE%EE%B8%A3%BD%C5%B4%EB%C8%B8",
+   "date": "2018-04-17"
+  },
+  {
+   "src": "cbfa",
+   "key": "cbfa:2",
+   "id": 2,
+   "title": "제13회 충북어르신대회 구장 변경",
+   "url": "http://www.cbfa.kr/VIS_bbs/board.php?bo_table=s3_1&wr_id=2&sca=%BE%EE%B8%A3%BD%C5%B4%EB%C8%B8",
+   "date": "2018-04-09"
+  },
+  {
+   "src": "cbfa",
+   "key": "cbfa:1",
+   "id": 1,
+   "title": "제13회 충북어르신대회 대진표 공지",
+   "url": "http://www.cbfa.kr/VIS_bbs/board.php?bo_table=s3_1&wr_id=1&sca=%BE%EE%B8%A3%BD%C5%B4%EB%C8%B8",
+   "date": "2018-03-27"
   }
  ],
- "updated": "2026-12-16T22:07:49.706Z"
+ "updated": "2026-12-16T22:35:32.956Z"
 }
