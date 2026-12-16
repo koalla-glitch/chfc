@@ -60,7 +60,7 @@ body.chat{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 <header><img src="icon-192.png" alt="FC청호"><div><h1>청주청호FC</h1><small id="who">연결 중…</small></div><button data-th="1" class="sec" title="화면 모드" style="margin-left:auto;color:#ffc400;border-color:#ffc400;padding:6px 10px">🌓</button><button id="chb" class="sec chb" style="color:#ffc400;border-color:#ffc400">채팅방<i id="chn" hidden></i></button><button id="lg" class="sec" style="color:#ffc400;border-color:#ffc400">사무국장</button><nav><button data-t="b" class="on">공지</button><button data-t="c">청호</button><button data-t="n">친선</button><button data-t="e">대회</button><button data-t="p">사진</button><button data-t="m" id="tm">회원</button><button data-t="l">회비</button></nav></header>
 <main id="m"></main>
 <div id="cbar" hidden><div class="in"><div id="emj" hidden><button type="button" data-em="😀">😀</button><button type="button" data-em="😂">😂</button><button type="button" data-em="🥰">🥰</button><button type="button" data-em="😍">😍</button><button type="button" data-em="😊">😊</button><button type="button" data-em="😉">😉</button><button type="button" data-em="😎">😎</button><button type="button" data-em="🤔">🤔</button><button type="button" data-em="😮">😮</button><button type="button" data-em="😢">😢</button><button type="button" data-em="😭">😭</button><button type="button" data-em="😡">😡</button><button type="button" data-em="👍">👍</button><button type="button" data-em="👏">👏</button><button type="button" data-em="🙏">🙏</button><button type="button" data-em="💪">💪</button><button type="button" data-em="❤️">❤️</button><button type="button" data-em="💙">💙</button><button type="button" data-em="🔥">🔥</button><button type="button" data-em="🎉">🎉</button><button type="button" data-em="⚽">⚽</button><button type="button" data-em="🏆">🏆</button><button type="button" data-em="🥇">🥇</button><button type="button" data-em="🍺">🍺</button></div><div class="row"><button type="button" class="eb" id="ceb" title="이모티콘">😊</button><textarea id="ct" maxlength="500" rows="1" placeholder="메시지를 입력하세요"></textarea><button type="button" class="sb" id="csend">전송</button></div></div></div>
-<div class="mut" style="text-align:center;font-size:11px;padding:8px">앱 버전 45 <button data-th="1" data-thl="1" class="sec" style="padding:3px 10px;font-size:11px;margin-left:6px">화면 모드: 자동</button> <button id="dg" class="sec" style="padding:3px 10px;font-size:11px;margin-left:6px">연결 점검</button></div>
+<div class="mut" style="text-align:center;font-size:11px;padding:8px">앱 버전 46 <button data-th="1" data-thl="1" class="sec" style="padding:3px 10px;font-size:11px;margin-left:6px">화면 모드: 자동</button> <button id="dg" class="sec" style="padding:3px 10px;font-size:11px;margin-left:6px">연결 점검</button></div>
 <div id="toast" hidden></div>
 <div id="lgm" hidden><form id="lgf" autocomplete="on"><b>관리자 로그인</b><div class="row" style="margin:8px 0"><button type="button" data-lm="mail" class="sec" style="flex:1">총괄 관리자<br>(이메일)</button><button type="button" data-lm="id" class="sec" style="flex:1">사무국장<br>(아이디)</button></div><input id="le" name="username" type="text" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="이메일" required><div style="position:relative"><input id="lp" name="password" type="password" autocomplete="current-password" placeholder="비밀번호" required style="padding-right:70px"><button type="button" id="lv" class="sec" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);padding:4px 10px;font-size:12px">보기</button></div><div id="lerr" style="color:var(--red);font-size:13px;min-height:18px;margin:4px 0"></div><div class="row"><button type="submit">로그인</button><button type="button" id="lx" class="sec">취소</button></div><div id="lhint" class="mut" style="font-size:12px;line-height:1.5;margin-top:8px"></div><button type="button" id="lr" class="sec" style="width:100%;margin-top:10px;font-size:13px">처음이거나 비밀번호를 잊었어요 (재설정 메일 받기)</button></form></div>
 <div id="ov" hidden><div id="obar"><button type="button" id="ob1">← 돌아가기</button><button type="button" id="ob2">✕ 닫기</button></div><img alt=""><div id="oc"></div></div>
@@ -297,8 +297,11 @@ const nearEnd=()=>innerHeight+scrollY>=document.documentElement.scrollHeight-160
 const scrollChatEnd=()=>requestAnimationFrame(()=>scrollTo(0,document.documentElement.scrollHeight));
 const markSeen=()=>{const l=S.chat[S.chat.length-1];if(l&&(l.createdAt||0)>S.chatSeen){S.chatSeen=l.createdAt;ls.s('chatSeen',String(S.chatSeen))}};
 const chatOk=()=>S.admin||meOk();
+// 글쓰기는 본인 확인(이름+뒷 4자리)한 실명으로만. 관리자도 본인 확인을 해야 실명으로 글을 쓸 수 있음
+const chatCanPost=()=>meOk()&&!!S.me.l4;
+const myChatName=()=>(S.names.find(n=>n.id===S.me.id)||{}).name||S.me.name||'';
 const padC=()=>{const cb=$('#cbar');document.body.style.paddingBottom=cb&&!cb.hidden?(cb.offsetHeight+14)+'px':''};
-const chatUI=()=>{const ck=S.tab==='k'&&chatOk(),cb=$('#cbar');if(cb)cb.hidden=!ck;document.body.classList.toggle('chat',ck);padC();
+const chatUI=()=>{const ck=S.tab==='k'&&chatCanPost(),cb=$('#cbar');if(cb)cb.hidden=!ck;document.body.classList.toggle('chat',ck);padC();
  const n=S.tab==='k'?0:S.chat.filter(c=>(c.createdAt||0)>S.chatSeen&&c.uid!==S.uid).length,b=$('#chn');if(b){b.hidden=!n;b.textContent=n>99?'99+':String(n)}
  const cbt=$('#chb');if(cbt)cbt.classList.toggle('on',S.tab==='k')};
 const subChat=()=>{if(chatUn)chatUn();chatUn=onSnapshot(query(collection(db,'chat'),orderBy('createdAt','desc'),limit(S.chatN)),sn=>{
@@ -309,18 +312,20 @@ const subChat=()=>{if(chatUn)chatUn();chatUn=onSnapshot(query(collection(db,'cha
 const chatView=()=>{if(!chatOk())return lockView('채팅방');
  let h=`<div class="card" style="padding:10px 13px;display:flex;align-items:center;gap:8px;margin-bottom:6px"><b style="font-size:16px">💬 청호FC 채팅방</b><span class="mut" style="font-size:12px;margin-left:auto">본인 확인된 회원만 참여</span></div>`;
  if(S.chatErr)h+=`<div class="card" style="color:var(--red)">${H(S.chatErr)}</div>`;
+ if(!chatCanPost())h+=`<div class="mut" style="font-size:13px;margin:4px 2px 6px;line-height:1.5">✍️ 채팅방 글은 본인 확인된 실명으로 올라가요. 글을 쓰려면 아래에서 내 이름을 고르고 전화번호 뒷 4자리로 본인 확인을 해 주세요.</div>${idCard()}`;
  if(S.chatMore)h+=`<div style="text-align:center;margin:8px 0"><button class="sec" id="cmore" style="font-size:13px;padding:6px 14px">이전 대화 더 보기</button></div>`;
  if(!S.chat.length&&!S.chatErr)h+='<p class="mut" style="text-align:center;margin:40px 0">아직 대화가 없어요. 첫 인사를 남겨 보세요 👋</p>';
  let day='',prev=null;
  for(const c of S.chat){const d=new Date(c.createdAt||0),dk=ymd(d);if(dk!==day){day=dk;h+=`<div class="cday"><span>${chatDay(d)}</span></div>`;prev=null}
-  const mine=c.uid===S.uid,cont=prev&&prev.uid===c.uid&&prev.name===c.name&&(c.createdAt-prev.createdAt)<180000,adm=c.memberId==='admin';
+  const mine=c.uid===S.uid,cont=prev&&prev.uid===c.uid&&prev.name===c.name&&(c.createdAt-prev.createdAt)<180000;
   const del=S.admin||mine?`<br><button type="button" class="del" data-cdel="${H(c.id)}">삭제</button>`:'';
-  h+=`<div class="cm${mine?' me':''}${cont?' cont':''}">${!mine&&!cont?`<div class="nmc">${adm?'⭐ ':''}${H(c.name||'회원')}</div>`:''}<div class="bw"><div class="bb${bigEm(c.text)?' big':''}">${H(c.text)}</div><span class="tm">${chatTm(d)}${del}</span></div></div>`;prev=c}
+  h+=`<div class="cm${mine?' me':''}${cont?' cont':''}">${!mine&&!cont?`<div class="nmc">${H(c.name||'회원')}</div>`:''}<div class="bw"><div class="bb${bigEm(c.text)?' big':''}">${H(c.text)}</div><span class="tm">${chatTm(d)}${del}</span></div></div>`;prev=c}
  return h};
 const sendChat=async()=>{const ta=$('#ct'),tx=ta.value.trim();if(!tx)return;
- if(!chatOk()){alert('먼저 본인 확인(이름 선택 + 전화번호 뒷 4자리)을 해 주세요');return}
- const u=auth.currentUser,name=S.admin?(isIdUser(u)?'사무국장':'총괄 관리자'):((S.names.find(n=>n.id===S.me.id)||{}).name||S.me.name||'회원');
- const data={text:tx.slice(0,500),uid:S.uid,memberId:S.admin?'admin':S.me.id,name,createdAt:Date.now()};
+ const name=chatCanPost()?myChatName():'';
+ if(!name){alert('먼저 본인 확인(이름 선택 + 전화번호 뒷 4자리)을 해 주세요');return}
+ if(S.admin&&S.chatLinked!==S.me.id){if(!(await ensureLink(true))){alert('본인 확인 정보를 연결하지 못했어요. 채팅방 위쪽에서 이름과 뒷 4자리로 다시 본인 확인을 해 주세요.');return}S.chatLinked=S.me.id}
+ const data={text:tx.slice(0,500),uid:S.uid,memberId:S.me.id,name,createdAt:Date.now()};
  ta.value='';ta.style.height='';S.chatJump=true;$('#emj').hidden=true;padC();
  try{await setDoc(doc(db,'chat',uid()),data)}catch(e){S.chatJump=false;ta.value=tx;alert(e.code==='permission-denied'?'메시지를 보낼 수 없어요. 본인 확인이 풀렸을 수 있으니 다시 확인해 주세요.':'보내지 못했어요: '+(e.message||e))}};
 const openChat=()=>{if(S.tab!=='k'){S.tab='k';S.album=null;history.pushState({tab:'k',album:null},'');sync()}render();scrollChatEnd();markSeen();chatUI()};
