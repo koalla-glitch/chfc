@@ -182,8 +182,10 @@ body.no-scroll{overflow:hidden}
 body.ro label.file-pick-label, body.ro #paste-json-btn, body.ro #reset-btn, body.ro #cloud-save-btn,
 body.ro #tab-register, body.ro #go-edit-selected { display: none !important; }
 #role-badge { display: inline-block; margin-left: 8px; padding: 2px 10px; border-radius: 999px; font-size: 13px; background: #eef3ef; color: #2f5d43; }
-#back-app { display: inline-flex; align-items: center; gap: 4px; margin-left: 12px; padding: 7px 12px; border-radius: 10px; border: 1px solid #c7d4ca; background: #fff; color: #1d4939; font-size: 13px; font-weight: bold; text-decoration: none; white-space: nowrap; }
-#back-app:hover { background: #f1f6f2; }
+/* 앱으로 돌아가기: 화면 맨 위 왼쪽, 클럽 앱 색(남색·노랑)으로 크게 */
+#back-app { display: inline-flex; align-items: center; gap: 6px; margin-right: 14px; padding: 10px 18px; border-radius: 12px; border: 2px solid #ffc400; background: #0b2a6f; color: #ffc400; font-size: 16px; font-weight: 800; text-decoration: none; white-space: nowrap; box-shadow: 0 3px 10px rgba(11,42,111,.35); }
+#back-app:hover { background: #123a91; transform: translateY(-1px); }
+#back-app .arrow { font-size: 20px; line-height: 1; }
 #role-badge.ro { background: #fff4e5; color: #8a4b00; }
 </style>
 </head>
@@ -192,9 +194,9 @@ body.ro #tab-register, body.ro #go-edit-selected { display: none !important; }
   <header class="head">
     <div class="head-left">
       <div style="display:flex;align-items:center;">
+        <a id="back-app" href="./" title="청호FC 앱 화면으로 돌아갑니다"><span class="arrow">←</span> 앱으로 돌아가기</a>
         <span class="logo">⚽</span>
         <h1>청호FC 작전판<small>PLAY YOUR WAY · CLUB TACTICS</small></h1>
-        <a id="back-app" href="./" title="청호FC 앱 화면으로 돌아갑니다">← 앱으로 돌아가기</a>
       </div>
       <nav class="nav-tabs" aria-label="화면 전환">
         <button class="nav-tab active" id="tab-board" type="button">작전판</button>
@@ -1833,18 +1835,41 @@ function applyTacticsDoc(d) {
   persistBoard();
   localStorage.setItem(SYNC_KEY, contentSig(tacticsDoc()));
 }
+// 클럽 앱 회원 명단과 이름으로 연결해 출생연도(연령대)를 채움. 이름·출생연도만 쓰고 전화번호는 받지도 저장하지도 않음
+// list: [{ id, name, by }]. 이미 연결된 선수는 그 회원 것으로, 아니면 이름(뒤의 (O)·(Y) 같은 구분 표시 빼고)이 한 명만 맞을 때 연결
+function linkAppMembers(list) {
+  const byId = new Map(list.map(m => [m.id, m]));
+  const byName = new Map();
+  list.forEach(m => { const k = String(m.name || '').trim(); if (k) byName.set(k, byName.has(k) ? null : m); });
+  const wasSynced = localStorage.getItem(SYNC_KEY) === contentSig(tacticsDoc());
+  let changed = 0;
+  ps.forEach(p => {
+    if (p.guest) return;
+    let m = p.memberId && byId.get(p.memberId);
+    if (!m) {
+      const nm = String(p.n || '').trim();
+      m = byName.get(nm) ?? byName.get(nm.replace(/\s*\([^)]*\)\s*$/, '')) ?? null;
+      if (m && ps.some(q => q !== p && q.memberId === m.id)) m = null;   // 같은 회원에 두 선수가 붙지 않게
+    }
+    if (!m) return;
+    const by = Number(m.by) || 0;
+    if (p.memberId !== m.id) { p.memberId = m.id; changed++; }
+    if (by > 1900 && p.by !== by) { p.by = by; changed++; }
+  });
+  if (!changed) return 0;
+  enforceDivision();
+  refreshAll();
+  persistBoard();
+  if (wasSynced) localStorage.setItem(SYNC_KEY, contentSig(tacticsDoc()));
+  return changed;
+}
 // 서버 작전판을 받았을 때: 이 컴퓨터에서 고친 게 없으면 바로 적용, 있으면 물어봄
 function onCloudDoc(d, meta, manual) {
   const when = meta.updatedAt ? new Date(meta.updatedAt).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
-  const local = tacticsDoc(), synced = localStorage.getItem(SYNC_KEY);
-  const localSig = contentSig(local), cloudSig = contentSig(d);
-  const isSample = !synced && ps.length === defaultPlayers.length && ps.every((p, i) => p.n === defaultPlayers[i].n);
-  const untouched = synced ? synced === localSig : isSample;
-  if (localSig !== cloudSig && !untouched && !manual &&
-      !confirm(`서버 작전판(${when} 저장)과 이 컴퓨터의 작전판이 다릅니다.\n서버 작전판을 불러올까요?\n(취소하면 이 컴퓨터 것을 그대로 씁니다. 감독·관리자는 '서버에 저장'으로 올릴 수 있어요)`)) {
-    cloudStatus(`☁ 서버 작전판(${when})과 다름 · 이 컴퓨터 것 사용 중`);
-    return;
-  }
+  // 묻지 않고 늘 서버 작전판을 씀. 이 컴퓨터에만 저장해 둔 작전(작전 목록)은 지우지 않고 함께 남김
+  const ids = new Set((d.lineups || []).map(l => l.id));
+  const mine = lineups.filter(l => l && l.id && !ids.has(l.id));
+  if (mine.length) d = { ...d, lineups: (d.lineups || []).concat(mine) };
   applyTacticsDoc(d);
   cloudStatus(`☁ 서버 작전판 불러옴 (${when} 저장)`);
 }
@@ -1859,7 +1884,7 @@ if (location.protocol.startsWith('http')) (async () => {
     const V = 'https://www.gstatic.com/firebasejs/10.12.2/';
     const { initializeApp } = await import(V + 'firebase-app.js');
     const { getAuth, onAuthStateChanged } = await import(V + 'firebase-auth.js');
-    const { getFirestore, doc, getDoc, setDoc } = await import(V + 'firebase-firestore.js');
+    const { getFirestore, doc, getDoc, setDoc, collection, getDocs } = await import(V + 'firebase-firestore.js');
     const app = initializeApp(cfg), auth = getAuth(app), db = getFirestore(app);
     const ref = doc(db, 'tactics', 'main');
     box.hidden = false;
@@ -1868,11 +1893,16 @@ if (location.protocol.startsWith('http')) (async () => {
       cloudStatus('☁ 서버 작전판 확인 중…');
       try {
         const s = await getDoc(ref);
-        if (!s.exists()) { cloudStatus('☁ 서버에 저장된 작전판이 아직 없습니다'); return; }
-        onCloudDoc(JSON.parse(s.data().json), s.data(), manual);
+        if (!s.exists()) cloudStatus('☁ 서버에 저장된 작전판이 아직 없습니다');
+        else onCloudDoc(JSON.parse(s.data().json), s.data(), manual);
       } catch (e) {
         cloudStatus(e.code === 'permission-denied' ? '☁ 본인 확인한 회원과 관리자만 서버 작전판을 볼 수 있어요' : '☁ 서버 작전판을 불러오지 못했어요: ' + (e.code || e.message), true);
+        return;
       }
+      try {   // 클럽 앱 회원 명단의 출생연도로 연령대 채우기
+        const ms = await getDocs(collection(db, 'members'));
+        linkAppMembers(ms.docs.map(x => ({ id: x.id, name: x.data().name, by: x.data().by })));
+      } catch (e) { /* 명단을 못 읽어도 작전판은 그대로 씀 */ }
     };
     document.getElementById('cloud-load-btn').onclick = () => load(true);
     document.getElementById('cloud-save-btn').onclick = async () => {
