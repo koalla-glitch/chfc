@@ -155,6 +155,9 @@ textarea.form-control{resize:vertical;min-height:68px}
 .age-chip.under{background:#6b7280;text-decoration:line-through}
 .link-tag{display:inline-block;font-size:9px;font-weight:bold;padding:1px 5px;border-radius:5px;margin-left:4px;border:1px solid #c7d4ca;color:#4f5e55;background:#fff}
 .link-tag.guest{border-color:#f0cf7a;color:#7a4b00;background:#fff7d6}
+.link-tag.fresh{border-color:#f4a261;color:#fff;background:#e76f51}
+body.online .json-only{display:none!important}
+body.ro #roster-sync-btn{display:none!important}
 .player.under .avatar{filter:grayscale(1);opacity:.75}
 .age-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 .age-tab{border:1px solid #d7e0d9;background:#f7f9f7;color:#39473f;border-radius:99px;padding:6px 11px;font-size:12px;font-weight:bold;cursor:pointer}
@@ -208,14 +211,15 @@ body.ro #tab-register, body.ro #go-edit-selected { display: none !important; }
         <span>👥 회원 명단(엑셀):</span>
         <input type="file" id="member-file-input" accept=".xlsx,.xls,.csv">
       </label>
-      <label class="file-pick-label" title="백업해 둔 작전판 JSON 파일을 불러옵니다">
+      <label class="file-pick-label json-only" title="백업해 둔 작전판 JSON 파일을 불러옵니다">
         <span>JSON 불러오기:</span>
         <input type="file" id="json-file-input" accept=".json,application/json,text/plain">
       </label>
-      <button class="button outline" id="paste-json-btn" type="button">JSON 붙여넣기</button>
-      <button class="button outline" id="export-json-btn" type="button">백업(JSON) 내보내기</button>
+      <button class="button outline json-only" id="paste-json-btn" type="button">JSON 붙여넣기</button>
+      <button class="button outline json-only" id="export-json-btn" type="button">백업(JSON) 내보내기</button>
       <button class="button secondary" id="reset-btn" type="button">초기화</button>
       <span id="cloud-actions" class="head-actions" hidden>
+        <button class="button outline" id="roster-sync-btn" type="button" title="클럽 앱 회원명부에서 새 회원을 선수로 추가합니다. 이미 있는 선수의 포지션·능력치·등번호는 바꾸지 않습니다">👥 회원명부에서 가져오기</button>
         <button class="button outline" id="cloud-load-btn" type="button" title="서버에 저장된 작전판을 불러옵니다">☁ 서버에서 불러오기</button>
         <button class="button" id="cloud-save-btn" type="button" title="감독·관리자만: 지금 작전판을 서버에 저장합니다">☁ 서버에 저장</button>
       </span>
@@ -491,7 +495,8 @@ body.ro #tab-register, body.ro #go-edit-selected { display: none !important; }
                         tactics/main          { v, players:[프로필], board:{현재 작전판} }
                         lineups/{id}          { name, date, formation, division, xi:[선수id], slots }
    4) 선수 = 회원 + 작전판 프로필
-      - 회원 정보(이름·출생연도·등번호)는 클럽 앱의 members 와 같은 값. 회원 명단 엑셀로 불러온다.
+      - 선수 명단은 클럽 앱 회원명부(members)에서 온다(사이트에서 열면 자동, 바탕화면 파일은 엑셀). 새 회원만 기본값(fresh)으로
+        추가하고, 이미 있는 선수의 포지션·능력치·등번호는 명단을 다시 불러와도 바꾸지 않는다.
       - memberId : 앱에서는 members 문서 id. 이 파일에서는 'name:이름' (앱에 붙일 때 이름으로 id 를 찾아 바꾼다)
       - guest:true 는 회원 명단에 없는 선수(용병·초청 선수).
       - 전화번호는 읽기만 하고 저장하지 않는다.
@@ -614,6 +619,7 @@ function normalizePlayer(item, idx) {
     id: String(item.id || memberId || newId()),
     memberId,
     guest: !!item.guest,
+    fresh: !!item.fresh,   // 회원명부·엑셀에서 새로 들어와 감독이 아직 정보를 안 맞춘 선수
     n: String(item.n || item.name || ('선수' + (idx + 1))).trim(),
     by: by >= 1900 && by <= 2100 ? by : 0,
     number: Math.max(1, Math.min(99, num || ((Number(idx) || 0) + 1))),
@@ -735,6 +741,7 @@ const WARN_COST = 24;      // 이 값보다 어긋나면 "포지션 어긋남" �
 let pendingSub = null;     // 교체 투입 대기 중인 벤치 선수
 // 선수 정보 수정·서버 저장 권한: 바탕화면 파일로 열면 누구나, 클럽 사이트에서 열면 감독·관리자만 (선발·배치는 누구나)
 let CAN_EDIT = !location.protocol.startsWith('http');
+if (!CAN_EDIT) document.body.classList.add('online');   // 클럽 사이트: 명단은 회원명부·서버로 주고받으니 JSON 파일 버튼은 숨김
 // 앱으로 돌아가기: 앱에서 새 창으로 열었으면 이 창을 닫고 앱 창으로, 아니면 앱 주소로 이동 (바탕화면 파일이면 클럽 사이트로)
 (() => {
   const a = document.getElementById('back-app');
@@ -987,42 +994,66 @@ function persistBoard() {
 }
 
 // ---------------------------------------------------------------- 회원 명단 연결
-// 같은 이름(또는 같은 memberId)의 선수는 회원 정보로 갱신하고, 새 회원은 선수로 추가한다.
-// 명단에 없는 기존 선수는 지우지 않고 '게스트'로 남긴다(용병·초청 선수일 수 있음)
+// 회원 명단(클럽 앱 회원명부 또는 엑셀)과 작전판 선수를 맞춘다.
+// · 이미 있는 선수: 감독이 정한 정보(이름·포지션·능력치·등번호·특징·메모·전반/후반)는 바꾸지 않는다.
+//   회원 연결(memberId)과 출생연도만 맞춘다(앱 회원명부는 출생연도를 그 값으로, 엑셀은 비어 있을 때만 채움).
+// · 새 회원: 명단의 기본 정보(이름·출생연도·포지션·등번호)로 추가하고 fresh(새 회원) 표시 → 감독이 선수등록·수정에서 개별로 맞춘다.
+// · 명단에 없는 기존 선수는 지우거나 게스트로 바꾸지 않고 그대로 둔다.
+// 찾는 순서: 같은 회원 id → 같은 이름(뒤의 (O)·(Y) 같은 구분 표시는 빼고, 명단에 그 이름이 한 명뿐일 때)
 function freeNumber() {   // 아직 아무도 안 쓰는 가장 작은 등번호
   const used = new Set(ps.map(p => p.number));
   for (let k = 2; k <= 99; k++) if (!used.has(k)) return k;
   return 99;
 }
-function mergeMembers(members) {
-  let added = 0, linked = 0;
-  const seen = new Set();
-  members.forEach(mb => {
-    let i = ps.findIndex(p => p.memberId === mb.id);
-    if (i < 0) i = ps.findIndex(p => !p.memberId && p.n === mb.name);
-    const num = Number(String(mb.number).replace(/\D/g, ''));
-    if (i >= 0) {
-      const p = ps[i];
-      p.memberId = mb.id; p.id = p.id || mb.id; p.guest = false; p.n = mb.name;
-      if (mb.by) p.by = mb.by;
-      if (num >= 1 && num <= 99) p.number = num;
-      linked++;
-      seen.add(i);
-    } else {
-      const codes = String(mb.position || '').split(/[,/·]+/).map(t => t.trim()).filter(Boolean).map(posCodeFromText);
-      const code = codes[0] || posCodeFromText('');
-      ps.push(normalizePlayer({
-        p2: codes[1], p3: codes[2], p4: codes[3],
-        id: mb.id, memberId: mb.id, n: mb.name, by: mb.by, number: (num >= 1 && num <= 99) ? num : freeNumber(),
-        p: code, r: POS_KO[code], e: '🧑🏻', m: mb.position ? `회원 명단 포지션: ${mb.position}` : '회원 명단에서 불러온 선수입니다.'
-      }, ps.length));
-      seen.add(ps.length - 1);
-      added++;
-    }
+function mergeRoster(list, fromApp) {
+  const bare = v => String(v || '').trim().replace(/\s*\([^)]*\)\s*$/, '');
+  list = (list || []).filter(m => m && bare(m.name));
+  const byId = new Map(list.map(m => [m.id, m]));
+  const nameCount = new Map();
+  list.forEach(m => { const k = bare(m.name); nameCount.set(k, (nameCount.get(k) || 0) + 1); });
+  const taken = new Set(), matchOf = new Map();
+  ps.forEach((p, i) => { const m = p.memberId && byId.get(p.memberId); if (m && !taken.has(m.id)) { matchOf.set(i, m); taken.add(m.id); } });
+  ps.forEach((p, i) => {
+    if (matchOf.has(i)) return;
+    const k = bare(p.n);
+    let cands = list.filter(x => bare(x.name) === k && !taken.has(x.id));
+    if (nameCount.get(k) > 1) cands = p.by ? cands.filter(x => Number(x.by) === p.by) : [];   // 같은 이름이 여럿이면 출생연도까지 같아야
+    if (cands.length !== 1) return;
+    const m = cands[0];
+    if (m && !taken.has(m.id)) { matchOf.set(i, m); taken.add(m.id); }
   });
-  let guests = 0;
-  ps.forEach((p, i) => { if (!seen.has(i)) { if (!p.guest) guests++; p.guest = true; p.memberId = null; } });
-  return { added, linked, guests };
+  let kept = 0, filled = 0, added = 0;
+  const newNames = [];
+  matchOf.forEach((m, i) => {
+    const p = ps[i], by = Number(m.by) || 0;
+    kept++;
+    p.guest = false;
+    // 앱 회원 id는 진짜 연결로 바꾸고, 엑셀 id(name:…)는 연결이 없을 때만 씀
+    if (fromApp ? p.memberId !== m.id : !p.memberId) p.memberId = m.id;
+    if (by >= 1900 && by <= 2100 && (fromApp ? p.by !== by : !p.by)) { p.by = by; filled++; }
+  });
+  list.forEach(m => {
+    if (taken.has(m.id)) return;
+    const codes = String(m.position || '').split(/[,/·\s]+/).map(t => t.trim()).filter(Boolean).map(posCodeFromText);
+    const code = codes[0] || posCodeFromText('');
+    let num = Number(String(m.number ?? '').replace(/\D/g, ''));
+    if (!(num >= 1 && num <= 99) || ps.some(p => p.number === num)) num = freeNumber();
+    ps.push(normalizePlayer({
+      p2: codes[1], p3: codes[2], p4: codes[3],
+      id: m.id, memberId: m.id, n: bare(m.name), by: m.by, number: num, fresh: true,
+      p: code, r: POS_KO[code], e: '🧑🏻', m: m.position ? `회원명부 포지션: ${m.position}` : '회원명부에서 불러온 선수입니다.'
+    }, ps.length));
+    taken.add(m.id);
+    added++;
+    newNames.push(bare(m.name));
+  });
+  const outside = ps.length - kept - added;
+  return { kept, filled, added, newNames, outside };
+}
+function rosterReport(r) {
+  return `회원 명단 맞추기 완료\n· 이미 있는 선수 ${r.kept}명: 정보 그대로 (출생연도 맞춤 ${r.filled}명)\n· 새 회원 ${r.added}명 추가` +
+    (r.added ? `: ${r.newNames.slice(0, 12).join(', ')}${r.added > 12 ? ' 외' : ''}\n  → '새 회원' 표시된 선수를 선수등록·수정에서 포지션·능력치를 맞춰 주세요` : '') +
+    (r.outside ? `\n· 명단에 없는 선수 ${r.outside}명: 그대로 둠` : '');
 }
 
 // ---------------------------------------------------------------- 작전 목록 (경기별로 여러 개 저장)
@@ -1158,15 +1189,14 @@ document.getElementById('member-file-input').addEventListener('change', async e 
     const rows = X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '', raw: true });
     const members = rowsToMembers(rows);
     if (!members.length) { alert('명단에서 회원을 찾지 못했습니다. 첫 열이 이름인지 확인해 주세요.'); return; }
-    if (!confirm(`회원 ${members.length}명을 작전판 선수와 연결할까요?\n같은 이름은 출생연도·등번호를 회원 정보로 맞추고, 새 회원은 선수로 추가합니다.\n(전화번호는 저장하지 않습니다)`)) return;
+    if (!confirm(`엑셀 회원 ${members.length}명을 작전판 선수와 맞출까요?\n· 이미 있는 선수: 포지션·능력치·등번호 등은 그대로 두고, 비어 있는 출생연도만 채웁니다\n· 새 회원: 기본 정보로 추가하고 '새 회원'으로 표시합니다\n(전화번호는 저장하지 않습니다)`)) return;
     pendingSub = null;
-    const r = mergeMembers(members);
-    xi = xi.filter(i => ps[i]);
-    if (!slots || slots.length !== xi.length) alignSlotsToPlayerPositionCodes();
+    const r = mergeRoster(members, false);
+    enforceDivision();
     updateSubBanner();
     refreshAll();
     persistBoard();
-    alert(`회원 연결 완료\n· 기존 선수와 연결: ${r.linked}명\n· 새로 추가: ${r.added}명\n· 명단에 없어 게스트로 표시: ${r.guests}명`);
+    alert(rosterReport(r));
   } catch (err) {
     alert('회원 명단을 읽지 못했습니다: ' + (err && err.message ? err.message : err));
   } finally {
@@ -1197,6 +1227,7 @@ function ageButton(idx) {
   return `<button type="button" class="pill-btn ${a.half === 'second' ? 'age-second' : 'age-first'}" onclick="togglePlayerAgeHalf(${idx}, event)" title="${H(tip)}">${under ? '⚠ ' : ''}${AgeRules.label(a)}${p.by ? '' : ' ✎'}</button>`;
 }
 function linkTag(p) {
+  if (p.fresh) return '<span class="link-tag fresh" title="회원명부에서 새로 들어온 선수. 선수등록·수정에서 포지션·능력치를 맞춰 주세요">새 회원</span>';
   if (p.guest) return '<span class="link-tag guest" title="회원 명단에 없는 선수">게스트</span>';
   if (p.memberId) return '<span class="link-tag" title="클럽 회원과 연결됨">회원</span>';
   return '';
@@ -1653,7 +1684,8 @@ function renderRegisterList() {
       posList(p).join(' ').toLowerCase().includes(q) ||
       p.r.toLowerCase().includes(q) ||
       String(p.number).includes(q)
-    );
+    )
+    .sort((a, b) => (b.p.fresh ? 1 : 0) - (a.p.fresh ? 1 : 0));   // 새 회원(정보 맞출 선수)을 맨 위로
 
   if (filtered.length === 0) {
     container.innerHTML = `<div class="sub" style="padding:18px;text-align:center;">검색 조건에 맞는 선수가 없습니다.</div>`;
@@ -1835,33 +1867,23 @@ function applyTacticsDoc(d) {
   persistBoard();
   localStorage.setItem(SYNC_KEY, contentSig(tacticsDoc()));
 }
-// 클럽 앱 회원 명단과 이름으로 연결해 출생연도(연령대)를 채움. 이름·출생연도만 쓰고 전화번호는 받지도 저장하지도 않음
-// list: [{ id, name, by }]. 이미 연결된 선수는 그 회원 것으로, 아니면 이름(뒤의 (O)·(Y) 같은 구분 표시 빼고)이 한 명만 맞을 때 연결
-function linkAppMembers(list) {
-  const byId = new Map(list.map(m => [m.id, m]));
-  const byName = new Map();
-  list.forEach(m => { const k = String(m.name || '').trim(); if (k) byName.set(k, byName.has(k) ? null : m); });
+// 클럽 앱 회원명부(members)와 맞춤: 열 때마다 자동으로, '회원명부에서 가져오기' 버튼으로 다시.
+// list: [{ id, name, by, position, number }] — 전화번호는 받지도 저장하지도 않음
+function linkAppMembers(list, manual) {
   const wasSynced = localStorage.getItem(SYNC_KEY) === contentSig(tacticsDoc());
-  let changed = 0;
-  ps.forEach(p => {
-    if (p.guest) return;
-    let m = p.memberId && byId.get(p.memberId);
-    if (!m) {
-      const nm = String(p.n || '').trim();
-      m = byName.get(nm) ?? byName.get(nm.replace(/\s*\([^)]*\)\s*$/, '')) ?? null;
-      if (m && ps.some(q => q !== p && q.memberId === m.id)) m = null;   // 같은 회원에 두 선수가 붙지 않게
-    }
-    if (!m) return;
-    const by = Number(m.by) || 0;
-    if (p.memberId !== m.id) { p.memberId = m.id; changed++; }
-    if (by > 1900 && p.by !== by) { p.by = by; changed++; }
-  });
-  if (!changed) return 0;
-  enforceDivision();
-  refreshAll();
-  persistBoard();
-  if (wasSynced) localStorage.setItem(SYNC_KEY, contentSig(tacticsDoc()));
-  return changed;
+  const before = JSON.stringify(ps);
+  const r = mergeRoster(list, true);
+  if (JSON.stringify(ps) !== before) {
+    enforceDivision();
+    updateSubBanner();
+    refreshAll();
+    persistBoard();
+    if (wasSynced && !r.added) localStorage.setItem(SYNC_KEY, contentSig(tacticsDoc()));
+  }
+  const fresh = ps.filter(p => p.fresh).length;
+  if (fresh) cloudStatus(CAN_EDIT ? `👥 회원명부의 새 회원 ${fresh}명이 '새 회원'으로 들어와 있어요. 선수등록·수정에서 포지션·능력치를 맞춘 뒤 ☁ 서버에 저장해 주세요` : `👥 회원명부의 새 회원 ${fresh}명은 기본 정보로 보여요 (감독이 정보를 맞추는 중)`);
+  if (manual) alert(rosterReport(r));
+  return r;
 }
 // 서버 작전판을 받았을 때: 이 컴퓨터에서 고친 게 없으면 바로 적용, 있으면 물어봄
 function onCloudDoc(d, meta, manual) {
@@ -1899,10 +1921,19 @@ if (location.protocol.startsWith('http')) (async () => {
         cloudStatus(e.code === 'permission-denied' ? '☁ 본인 확인한 회원과 관리자만 서버 작전판을 볼 수 있어요' : '☁ 서버 작전판을 불러오지 못했어요: ' + (e.code || e.message), true);
         return;
       }
-      try {   // 클럽 앱 회원 명단의 출생연도로 연령대 채우기
-        const ms = await getDocs(collection(db, 'members'));
-        linkAppMembers(ms.docs.map(x => ({ id: x.id, name: x.data().name, by: x.data().by })));
-      } catch (e) { /* 명단을 못 읽어도 작전판은 그대로 씀 */ }
+      try { await syncRoster(false); } catch (e) { /* 명단을 못 읽어도 작전판은 그대로 씀 */ }
+    };
+    // 클럽 앱 회원명부(members)를 작전판 선수 명단과 맞춤. 이름·출생연도·포지션·등번호만 읽고 전화번호는 읽지 않음
+    const syncRoster = async manual => {
+      const ms = await getDocs(collection(db, 'members'));
+      const list = ms.docs.map(x => { const m = x.data(); return { id: x.id, name: m.name, by: m.by, position: m.position, number: m.number }; });
+      return linkAppMembers(list, manual);
+    };
+    document.getElementById('roster-sync-btn').onclick = async () => {
+      if (denyEdit()) return;
+      if (!auth.currentUser) { alert('클럽 앱에서 감독(본인 확인) 또는 관리자로 로그인한 뒤 가져올 수 있어요.'); return; }
+      try { await syncRoster(true); }
+      catch (e) { alert(e.code === 'permission-denied' ? '본인 확인한 회원과 관리자만 회원명부를 읽을 수 있어요.' : '회원명부를 읽지 못했어요: ' + (e.code || e.message)); }
     };
     document.getElementById('cloud-load-btn').onclick = () => load(true);
     document.getElementById('cloud-save-btn').onclick = async () => {
