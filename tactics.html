@@ -99,6 +99,8 @@ body{margin:0;background:#f4f6f3;color:#1d2b24;font:14px Arial,'Noto Sans KR',sa
 /* 선수 목록 등번호: 경기장 등번호(.num)와 같은 모양(연두 동그라미, 후반 연령은 빨강) */
 .list-num{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;margin-right:5px;border-radius:9px;background:#d3f579;color:#153b2d;border:1px solid #153b2d;font-size:10px;font-weight:900;line-height:1;vertical-align:1px;box-shadow:0 1px 3px rgba(0,0,0,0.25)}
 .list-num.second{background:#c92a2a;color:#fff;border-color:#7f1d1d}
+.list-num.lg{min-width:24px;height:24px;border-radius:12px;font-size:13px;margin-right:7px;vertical-align:2px}
+.list-num.md{min-width:20px;height:20px;border-radius:10px;font-size:11px}
 .squad-info small{display:block;color:#839087;font-size:10px;margin-top:2px}
 .squad-actions{display:flex;align-items:center;gap:5px;flex-shrink:0}
 
@@ -298,11 +300,11 @@ body.ro #tab-register, body.ro #go-edit-selected { display: none !important; }
         </section>
 
         <section class="card">
-          <h3 class="title">선수 프로필 <span class="count" id="profile-badge">#10 · CM</span></h3>
+          <h3 class="title">선수 프로필 <span class="count" id="profile-badge"></span></h3>
           <div class="profile">
             <div class="big" id="big">🧑🏻</div>
             <div>
-              <h3 id="name">#10 김도윤</h3>
+              <h3 id="name"></h3>
               <small id="role">주 포지션 · 중앙 미드필더</small>
             </div>
           </div>
@@ -850,7 +852,7 @@ function updateSubBanner() {
   if (pendingSub === null || !ps[pendingSub]) { pendingSub = null; el.hidden = true; el.innerHTML = ''; return; }
   const p = ps[pendingSub];
   el.hidden = false;
-  el.innerHTML = `<span>⇄ <b>#${p.number} ${H(p.n)}</b> 선수를 투입합니다 — 빠질 선수를 터치하세요</span><button type="button" class="btn-sm" id="sub-cancel">취소</button>`;
+  el.innerHTML = `<span>⇄ <b>${numBadge(p)}${H(p.n)}</b> 선수를 투입합니다 — 빠질 선수를 터치하세요</span><button type="button" class="btn-sm" id="sub-cancel">취소</button>`;
   document.getElementById('sub-cancel').onclick = cancelSubstitution;
 }
 function startSubstitution(idx) {
@@ -1229,6 +1231,11 @@ function ageButton(idx) {
   const tip = p.by ? `${p.by}년생 · ${a.age}세 · 자동 계산${under ? ' · ' + div + '대 연령 미달' : ''}` : '출생연도 없음 · 눌러서 전반/후반 전환';
   return `<button type="button" class="pill-btn ${a.half === 'second' ? 'age-second' : 'age-first'}" onclick="togglePlayerAgeHalf(${idx}, event)" title="${H(tip)}">${under ? '⚠ ' : ''}${AgeRules.label(a)}${p.by ? '' : ' ✎'}</button>`;
 }
+// 등번호 동그라미: 경기장 등번호와 같은 모양 (후반 연령은 빨강). size: '' | 'md' | 'lg'
+function numBadge(p, size) {
+  const second = AgeRules.of(p).half === 'second';
+  return `<span class="list-num ${second ? 'second' : ''} ${size || ''}">${Number(p.number) || ''}</span>`;
+}
 function linkTag(p) {
   if (p.fresh) return '<span class="link-tag fresh" title="회원명부에서 새로 들어온 선수. 선수등록·수정에서 포지션·능력치를 맞춰 주세요">새 회원</span>';
   if (p.guest) return '<span class="link-tag guest" title="회원 명단에 없는 선수">게스트</span>';
@@ -1282,10 +1289,10 @@ function showProfile(index) {
   const ageText = AgeRules.label(ag) + (a.by ? ` (${a.by}년생 · ${ag.age}세)` : ' (출생연도 미입력)');
   const linkText = a.guest ? ' · 게스트' : a.memberId ? ' · 클럽 회원' : '';
   document.getElementById('big').textContent = a.e;
-  document.getElementById('name').textContent = `#${a.number} ${a.n}`;
+  document.getElementById('name').innerHTML = `${numBadge(a, 'lg')}${H(a.n)}`;
   document.getElementById('role').textContent = `주 포지션 · ${a.r} · ${ageText}${linkText}`;
   document.getElementById('reco').textContent = `${a.r} · ${posList(a).join(' › ')}`;
-  document.getElementById('profile-badge').textContent = `#${a.number} · ${a.p}`;
+  document.getElementById('profile-badge').innerHTML = `${numBadge(a)}${H(a.p)}`;
   document.getElementById('fit').textContent = `능력치 ${a.v}`;
   document.getElementById('note').textContent = a.m;
   document.getElementById('bars').innerHTML = ['스피드','슈팅','패스','수비'].map((label, i) =>
@@ -1415,7 +1422,7 @@ function refreshSquadManageList() {
         <div class="squad-info">
           <span class="mini">${H(p.e)}</span>
           <div>
-            <strong><span class="list-num ${AgeRules.of(p).half === 'second' ? 'second' : ''}">${p.number}</span>${H(p.n)}</strong>${linkTag(p)}
+            <strong>${numBadge(p)}${H(p.n)}</strong>${linkTag(p)}
             <small>${isStarter ? `선발(${H(slotPos)})` : '교체/후보'} · ${H(posList(p).join('·'))} · 능력치 ${p.v}</small>
           </div>
         </div>
@@ -1522,7 +1529,7 @@ function renderSubs() {
     el.draggable = true;
     el.innerHTML = `
       <span>${H(p.e)}</span>
-      <span class="sub-num" style="${isSecondAge ? 'background:#c92a2a;color:#fff;' : ''}">#${p.number}</span>
+      ${numBadge(p)}
       <strong>${H(p.n)}</strong>
       <span class="sub-pos">${H(p.p)}</span>
       <span class="age-tag-mini ${isSecondAge ? 'second' : 'first'}">${AgeRules.short(ag)}</span>
@@ -1546,7 +1553,7 @@ function startEditPlayer(idx) {
   chosenIndex = idx;
   showProfile(idx);
 
-  document.getElementById('form-heading').textContent = `선수 정보 수정 (#${p.number} ${p.n})`;
+  document.getElementById('form-heading').innerHTML = `선수 정보 수정 (${numBadge(p, 'md')}${H(p.n)})`;
   document.getElementById('form-sub').textContent = p.memberId ? '클럽 회원과 연결된 선수입니다. 이름·출생연도·등번호는 회원 명단을 다시 불러오면 회원 정보로 맞춰집니다' : '백넘버, 포지션1~4(지망순, CB·ST 등), 출생연도(또는 연령대)를 수정한 뒤 저장하세요';
   document.getElementById('submit-player-btn').textContent = '수정 내용 저장';
 
@@ -1637,11 +1644,11 @@ document.getElementById('player-form').onsubmit = e => {
   if (editingIndex !== null && ps[editingIndex]) {
     ps[editingIndex] = payload;
     chosenIndex = editingIndex;
-    alert(`#${number} ${n} (${posEn}) 선수 정보가 수정되었습니다.`);
+    alert(`${number}번 ${n} (${posEn}) 선수 정보가 수정되었습니다.`);
   } else {
     ps.push(payload);
     chosenIndex = ps.length - 1;
-    alert(`#${number} ${n} (${posEn}) 선수가 등록되었습니다.`);
+    alert(`${number}번 ${n} (${posEn}) 선수가 등록되었습니다.`);
   }
 
   if (wasStarter) alignSlotsToPlayerPositionCodes();
@@ -1654,7 +1661,7 @@ function deletePlayer(idx) {
   if (denyEdit()) return;
   const target = ps[idx];
   if (!target) return;
-  if (!confirm(`#${target.number} ${target.n} 선수를 명단에서 삭제할까요?${target.memberId ? '\n(클럽 회원이라 회원 명단을 다시 불러오면 다시 추가됩니다)' : ''}`)) return;
+  if (!confirm(`${target.number}번 ${target.n} 선수를 명단에서 삭제할까요?${target.memberId ? '\n(클럽 회원이라 회원 명단을 다시 불러오면 다시 추가됩니다)' : ''}`)) return;
 
   ps.splice(idx, 1);
 
@@ -1704,8 +1711,8 @@ function renderRegisterList() {
           <span class="mini">${H(p.e)}</span>
           <div>
             <div>
-              <span class="reg-badge-num">#${p.number}</span>
-              <strong style="margin-left:4px;">${H(p.n)}</strong>
+              ${numBadge(p, 'md')}
+              <strong>${H(p.n)}</strong>
               <span class="reg-pos-tag">${H(posList(p).join(' › '))}</span>${linkTag(p)}
               <span class="reg-status ${isStarter ? 'starter' : 'sub'}">${isStarter ? '선발' : '교체'}</span>
             </div>
