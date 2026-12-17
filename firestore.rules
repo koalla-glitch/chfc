@@ -106,5 +106,10 @@ service cloud.firestore {
         && (isAdmin() || request.resource.data.memberId == myMember());
       allow delete: if request.auth != null && (isAdmin() || resource.data.memberId == myMember());
     }
+    // 작전판 (tactics/main). 작전판 전체를 JSON 글 한 덩어리(json)로 저장. 회원·관리자는 보기, 관리자만 저장
+    match /tactics/{id} {
+      allow read: if canSee();
+      allow write: if isAdmin() && request.resource.data.json is string && request.resource.data.json.size() < 900000;
+    }
   }
 }

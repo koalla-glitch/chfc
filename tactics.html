@@ -1,0 +1,1852 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>청호FC 작전판</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f3;color:#1d2b24;font:14px Arial,'Noto Sans KR',sans-serif}
+.app{max-width:1380px;margin:auto;padding:24px}
+.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;gap:14px;flex-wrap:wrap}
+.head-left{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{display:inline-grid;place-items:center;background:#1d4939;color:#d3f579;width:42px;height:42px;border-radius:14px;font-size:18px}
+.head h1{display:inline-block;vertical-align:middle;font-size:20px;margin:0}
+.head small{display:block;color:#829087;font-size:11px;margin-top:2px}
+.nav-tabs{display:inline-flex;background:#e7ede8;padding:4px;border-radius:12px;gap:4px}
+.nav-tab{border:0;background:transparent;color:#4f5e55;font-weight:bold;font-size:12px;padding:8px 14px;border-radius:9px;cursor:pointer}
+.nav-tab.active{background:#1d4939;color:#fff}
+
+.head-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.file-pick-label{display:inline-flex;align-items:center;gap:6px;background:#fff;color:#1d4939;border:1px solid #c7d4ca;border-radius:10px;padding:8px 12px;font-weight:bold;cursor:pointer;font-size:12px}
+.file-pick-label:hover{background:#f1f6f2}
+.file-pick-label input[type="file"]{font-size:11px;max-width:190px;cursor:pointer}
+.button{background:#1d4939;color:white;border:0;border-radius:10px;padding:10px 14px;font-weight:bold;cursor:pointer;font-size:12px}
+.button:hover{background:#15382b}
+.button.secondary{background:#e7ede8;color:#1d2b24}
+.button.secondary:hover{background:#d9e2db}
+.button.outline{background:#fff;color:#1d4939;border:1px solid #c7d4ca}
+.button.outline:hover{background:#f1f6f2}
+
+.view{display:none}
+.view.active{display:block}
+
+.grid{display:grid;grid-template-columns:minmax(440px,1.22fr) minmax(370px,1fr);gap:20px;align-items:start}
+.card{background:#fff;border:1px solid #e5ebe6;border-radius:18px;padding:20px;box-shadow:0 5px 18px #23382a08}
+.boardhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:12px;flex-wrap:wrap}
+.eyebrow{font-size:10px;letter-spacing:1px;color:#839188;font-weight:bold}
+.boardhead h2{margin:4px 0;font-size:20px}
+.sub{color:#839188;font-size:12px}
+.board-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.formation{background:#f1f5f2;border:0;border-radius:9px;padding:10px 12px;color:#1d4939;font-weight:bold;cursor:pointer}
+
+.pitch-wrap{display:flex;justify-content:center}
+.pitch{width:100%;max-width:500px;aspect-ratio:0.74/1;border-radius:15px;position:relative;overflow:hidden;background:repeating-linear-gradient(180deg,#285b45 0 10%,#2b6349 10% 20%)}
+.line{position:absolute;border:1px solid #ffffff75;pointer-events:none}
+.outer{inset:14px}
+.half{left:14px;right:14px;top:50%;height:0;border-width:1px 0 0 0}
+.circle{width:27%;aspect-ratio:1/1;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%)}
+.box{width:59%;height:15.5%;left:20.5%}
+.bt{top:14px;border-top:0}
+.bb{bottom:14px;border-bottom:0}
+.six{width:27%;height:5.5%;left:36.5%}
+.st{top:14px;border-top:0}
+.sb{bottom:14px;border-bottom:0}
+.ghost{position:absolute;transform:translate(-50%,-50%);width:27px;height:27px;border:1.5px dashed #ffffff99;border-radius:50%;color:#ffffffc0;font-size:7.5px;font-weight:bold;display:grid;place-items:center;pointer-events:none;z-index:1}
+.sub-banner{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#fff7d6;border:1px solid #f0d36a;color:#5a4300;border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:12px}
+.sub-banner[hidden]{display:none}
+.pitch-status{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;font-size:11px}
+.st-chip{background:#f1f5f2;color:#38493f;border:1px solid #e0e8e2;border-radius:99px;padding:5px 10px;font-weight:bold}
+.st-chip.ok{background:#e6f4ea;color:#1d4939;border-color:#b9dcc4}
+.st-chip.bad{background:#fff3d6;color:#7a4b00;border-color:#f0cf7a}
+
+.player{position:absolute;transform:translate(-50%,-50%);width:56px;text-align:center;color:white;cursor:grab;z-index:2;user-select:none}
+.player.pickable{cursor:pointer;animation:pickpulse 1.1s infinite}
+@keyframes pickpulse{0%,100%{filter:none}50%{filter:drop-shadow(0 0 6px #ffe066)}}
+.avatar-wrap{position:relative;width:27px;height:27px;margin:0 auto 2px}
+.avatar{width:27px;height:27px;border:1.5px solid white;border-radius:50%;display:grid;place-items:center;background:#f2f3e9;font-size:12px;box-shadow:0 2px 6px #102b1d50}
+.num{position:absolute;top:-3px;right:-5px;background:#d3f579;color:#153b2d;font-size:8px;font-weight:900;min-width:13px;height:13px;padding:0 3px;border-radius:7px;display:grid;place-items:center;border:1px solid #153b2d;box-shadow:0 1px 3px rgba(0,0,0,0.3)}
+.warn-badge{position:absolute;left:-5px;bottom:-3px;width:13px;height:13px;border-radius:50%;background:#ffb703;color:#3a2a00;font-size:9px;font-weight:900;display:grid;place-items:center;border:1px solid #fff}
+.pname{display:inline-block;background:#153b2de6;padding:2px 5px;border-radius:5px;font-size:9px;font-weight:bold;white-space:nowrap}
+.player.warn .pname{outline:1.5px solid #ffb703}
+.pos{font-size:8px;font-weight:bold;color:#d3f579;margin-top:1px;text-shadow:0 1px 2px rgba(0,0,0,0.65);white-space:nowrap}
+.pos .pos-main{color:#ffd28a;font-weight:normal;opacity:.95}
+.age-tag-mini{display:inline-block;font-size:7px;font-weight:bold;padding:0 3px;border-radius:3px;margin-left:3px;vertical-align:1px}
+.age-tag-mini.first{background:#e7f5ec;color:#1d4939}
+.age-tag-mini.second{background:#ffe3e3;color:#c92a2a}
+.sub-in{border:1px solid #bcd0c2;background:#fff;color:#1d4939;border-radius:6px;font-size:10px;font-weight:bold;padding:2px 6px;cursor:pointer}
+
+.bench{margin-top:16px;padding-top:14px;border-top:1px solid #edf2ee;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bench-title{color:#6f7c74;font-size:11px;font-weight:bold;letter-spacing:0.6px;margin-right:4px}
+.subplayer{background:#f7f9f7;border:1px solid #dce5de;border-radius:9px;padding:7px 10px;font-size:11px;cursor:grab;display:inline-flex;align-items:center;gap:5px}
+.subplayer:hover{background:#eaf2ec;border-color:#c2d2c6}
+.sub-num{background:#1d4939;color:#d3f579;font-size:10px;font-weight:bold;padding:1px 5px;border-radius:5px}
+.sub-pos{color:#5c6d63;font-weight:bold}
+
+.side{display:flex;flex-direction:column;gap:16px}
+.title{display:flex;justify-content:space-between;align-items:center;margin:0 0 12px;font-size:15px;gap:8px;flex-wrap:wrap}
+.count{font-size:11px;color:#526158;background:#f4f6f4;padding:6px 10px;border-radius:8px;border:1px solid #e2e8e3;cursor:pointer;font-weight:600}
+.count:hover{background:#e8efe9;color:#1d2b24}
+.search{width:100%;border:1px solid #e5ebe6;border-radius:9px;padding:10px 11px;font-size:12px;margin-bottom:8px}
+
+#squad-manage-list{max-height:360px;overflow-y:auto}
+.squad-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 6px;border-bottom:1px solid #eff2ef;cursor:pointer}
+.squad-row:hover{background:#f9fbf9}
+.squad-row.selected{background:#f3f8f4}
+.squad-info{display:flex;align-items:center;gap:9px;min-width:0}
+.mini{width:34px;height:34px;border-radius:10px;background:#e9f4eb;display:grid;place-items:center;font-size:17px;flex-shrink:0}
+.squad-info strong{font-size:12px}
+.squad-info small{display:block;color:#839087;font-size:10px;margin-top:2px}
+.squad-actions{display:flex;align-items:center;gap:5px;flex-shrink:0}
+
+.pill-btn{border:1px solid #d7e0d9;background:#f7f9f7;color:#39473f;border-radius:7px;padding:4px 8px;font-size:10px;font-weight:bold;cursor:pointer;transition:all .12s}
+.pill-btn:hover{background:#e9efe9}
+.pill-btn.starter-on{background:#1d4939;color:#d3f579;border-color:#1d4939}
+.pill-btn.age-first{background:#e6f4ea;color:#1d4939;border-color:#9fd3b0}
+.pill-btn.age-second{background:#c92a2a;color:#fff;border-color:#c92a2a}
+
+.profile{display:flex;gap:11px;align-items:center}
+.big{background:#fff1e7;border-radius:14px;width:48px;height:48px;display:grid;place-items:center;font-size:24px}
+.profile h3{margin:0 0 4px;font-size:15px}
+.profile small{color:#839087}
+.recommend{display:flex;justify-content:space-between;align-items:center;background:#f2f7ed;padding:11px 12px;border-radius:11px;margin:14px 0}
+.recommend small{display:block;color:#778375;font-size:10px;margin-bottom:3px}
+.recommend b{color:#1d4939}
+.fit{font-size:11px;font-weight:bold;color:#54812f}
+.bars{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.barrow{display:flex;justify-content:space-between;color:#6f7c74;font-size:10px;margin-bottom:4px}
+.bar{height:5px;background:#edf1ee;border-radius:8px}
+.bar i{display:block;height:100%;background:#79a674;border-radius:8px}
+.note{border-top:1px solid #e8eeea;padding-top:12px;margin-top:14px;color:#6d7a72;font-size:11px;line-height:1.65}
+.note b{color:#1d2b24}
+.hint{color:#9aa49e;font-size:10px;margin-top:10px}
+
+.reg-grid{display:grid;grid-template-columns:minmax(360px,460px) minmax(420px,1fr);gap:20px;align-items:start}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.form-group{margin-bottom:12px}
+.form-group label{display:block;font-size:11px;font-weight:bold;color:#415047;margin-bottom:5px}
+.form-control{width:100%;border:1px solid #dce4de;border-radius:9px;padding:9px 11px;font-size:13px;background:#fff;color:#1d2b24}
+.form-control:focus{outline:none;border-color:#1d4939}
+textarea.form-control{resize:vertical;min-height:68px}
+.form-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.reg-list-wrap{max-height:560px;overflow-y:auto;margin-top:10px}
+.reg-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 12px;border:1px solid #edf2ee;border-radius:12px;margin-bottom:8px;background:#fafcfb;flex-wrap:wrap}
+.reg-item.editing{border-color:#1d4939;background:#f2f7f3}
+.reg-item-main{display:flex;align-items:center;gap:11px;min-width:0}
+.reg-badge-num{background:#1d4939;color:#d3f579;font-size:11px;font-weight:bold;padding:3px 7px;border-radius:7px}
+.reg-pos-tag{background:#e7f1ea;color:#1d4939;font-size:11px;font-weight:bold;padding:2px 7px;border-radius:6px;margin-left:4px}
+.reg-status{font-size:10px;font-weight:bold;padding:2px 6px;border-radius:5px;margin-left:6px}
+.reg-status.starter{background:#d3f579;color:#153b2d}
+.reg-status.sub{background:#eef1ef;color:#66746c}
+.reg-item-btns{display:flex;gap:6px;flex-shrink:0;align-items:center;flex-wrap:wrap}
+.btn-sm{border:1px solid #dce4de;background:#fff;color:#1d2b24;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:bold;cursor:pointer}
+.btn-sm:hover{background:#eef3ef}
+.btn-sm.edit{background:#1d4939;color:#fff;border-color:#1d4939}
+.btn-sm.edit:hover{background:#15382b}
+.btn-sm.del{background:#fff3f2;color:#a82c20;border-color:#f2d2cf}
+.btn-sm.del:hover{background:#fbe1de}
+
+.lineup-bar{display:grid;grid-template-columns:minmax(120px,1fr) minmax(140px,1.4fr) auto auto;gap:8px;margin-bottom:10px;align-items:center}
+.lineup-bar .form-control{padding:8px 10px;font-size:12px}
+.age-chip{display:inline-block;font-size:10px;font-weight:bold;padding:1px 6px;border-radius:6px;margin-left:4px;color:#fff;vertical-align:1px}
+.age-chip.first{background:#2a9d8f}
+.age-chip.second{background:#c92a2a}
+.age-chip.none{background:#9aa49e}
+.age-chip.under{background:#6b7280;text-decoration:line-through}
+.link-tag{display:inline-block;font-size:9px;font-weight:bold;padding:1px 5px;border-radius:5px;margin-left:4px;border:1px solid #c7d4ca;color:#4f5e55;background:#fff}
+.link-tag.guest{border-color:#f0cf7a;color:#7a4b00;background:#fff7d6}
+.player.under .avatar{filter:grayscale(1);opacity:.75}
+.age-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.age-tab{border:1px solid #d7e0d9;background:#f7f9f7;color:#39473f;border-radius:99px;padding:6px 11px;font-size:12px;font-weight:bold;cursor:pointer}
+.age-tab b{font-weight:normal;opacity:.75;margin-left:3px}
+.age-tab.on{background:#1d4939;color:#fff;border-color:#1d4939}
+.full-close,.full-rule{display:none}
+.pitch-wrap.full .full-rule{display:block;position:fixed;top:10px;left:10px;z-index:51;border-radius:10px;padding:9px 14px;background:#e6f4ea;color:#1d4939;font-weight:bold}
+.pitch-wrap.full .full-rule.bad{background:#c92a2a;color:#fff}
+.pitch-wrap.full{position:fixed;inset:0;z-index:50;background:#0d2219;align-items:center;justify-content:center;padding:12px}
+.pitch-wrap.full .pitch{max-width:none;width:min(calc(100vw - 24px),calc((100dvh - 24px) * 0.74));height:auto}
+.pitch-wrap.full .player,.pitch-wrap.full .ghost{transform:translate(-50%,-50%) scale(var(--ps,1))}
+.pitch-wrap.full .full-close{display:block;position:fixed;top:10px;right:10px;z-index:51;border:0;border-radius:10px;padding:9px 14px;background:#ffffffe6;color:#1d4939;font-weight:bold;cursor:pointer}
+body.no-scroll{overflow:hidden}
+@media(max-width:650px){.lineup-bar{grid-template-columns:1fr 1fr}}
+@media(max-width:980px){
+  .grid,.reg-grid{grid-template-columns:1fr}
+  .pitch{max-width:100%}
+}
+@media(max-width:650px){
+  .app{padding:14px}
+  .card{padding:14px}
+  .form-row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="head">
+    <div class="head-left">
+      <div style="display:flex;align-items:center;">
+        <span class="logo">⚽</span>
+        <h1>청호FC 작전판<small>PLAY YOUR WAY · CLUB TACTICS</small></h1>
+      </div>
+      <nav class="nav-tabs" aria-label="화면 전환">
+        <button class="nav-tab active" id="tab-board" type="button">작전판</button>
+        <button class="nav-tab" id="tab-register" type="button">선수등록 · 수정</button>
+      </nav>
+    </div>
+    <div class="head-actions">
+      <label class="file-pick-label" title="클럽 앱과 같은 회원 명단 엑셀(이름, 생년, 전화, 포지션, 사이즈, 등번호)을 불러와 선수로 연결합니다. 전화번호는 저장하지 않습니다">
+        <span>👥 회원 명단(엑셀):</span>
+        <input type="file" id="member-file-input" accept=".xlsx,.xls,.csv">
+      </label>
+      <label class="file-pick-label" title="백업해 둔 작전판 JSON 파일을 불러옵니다">
+        <span>JSON 불러오기:</span>
+        <input type="file" id="json-file-input" accept=".json,application/json,text/plain">
+      </label>
+      <button class="button outline" id="paste-json-btn" type="button">JSON 붙여넣기</button>
+      <button class="button outline" id="export-json-btn" type="button">백업(JSON) 내보내기</button>
+      <button class="button secondary" id="reset-btn" type="button">초기화</button>
+      <span id="cloud-actions" class="head-actions" hidden>
+        <button class="button outline" id="cloud-load-btn" type="button" title="서버에 저장된 작전판을 불러옵니다">☁ 서버에서 불러오기</button>
+        <button class="button" id="cloud-save-btn" type="button" title="관리자만: 지금 작전판을 서버에 저장합니다">☁ 서버에 저장</button>
+      </span>
+    </div>
+  </header>
+  <div id="cloud-status" class="sub" hidden style="margin:-10px 0 12px;font-weight:bold"></div>
+
+  <div class="view active" id="view-board">
+    <div class="grid">
+      <section class="card">
+        <div class="boardhead">
+          <div>
+            <div class="eyebrow">MATCH PLAN / 01</div>
+            <h2>오늘의 선발 라인업</h2>
+            <div class="sub">포메이션을 고르면 선수의 포지션에 맞춰 가장 자연스러운 자리에 배치됩니다. 드래그로 위치를 조정할 수 있습니다</div>
+          </div>
+          <div class="board-controls">
+            <select class="formation" id="formation-select">
+              <option value="4-3-3">4-3-3</option>
+              <option value="4-4-2">4-4-2</option>
+              <option value="3-5-2">3-5-2</option>
+              <option value="4-2-3-1">4-2-3-1</option>
+              <option value="4-1-4-1">4-1-4-1</option>
+              <option value="3-1-3-3">3-1-3-3</option>
+              <option value="5-3-2">5-3-2</option>
+            </select>
+            <button class="formation" id="auto-btn" type="button" title="이 연령부 선수를 먼저, 모자라면 윗연령 선수로 선발을 다시 짭니다">⚡ 자동 배치</button>
+            <button class="formation" id="fullscreen-btn" type="button" title="경기장만 화면 가득 보기">⛶ 전체화면</button>
+            <select class="formation" id="division-select" title="이번 경기의 연령부. 그 연령대 선수를 먼저, 모자라면 윗연령 선수로 배치합니다"></select>
+          </div>
+        </div>
+
+        <div class="lineup-bar">
+          <select class="form-control" id="lineup-select" title="저장해 둔 작전 불러오기"></select>
+          <input class="form-control" id="lineup-name" type="text" placeholder="작전 이름 (예: 12/21 연합회장기 1경기)">
+          <button class="button" id="save-btn" type="button">작전 저장</button>
+          <button class="btn-sm del" id="lineup-del-btn" type="button" title="고른 작전을 목록에서 지웁니다">삭제</button>
+        </div>
+
+        <div class="sub-banner" id="sub-banner" hidden></div>
+        <div class="pitch-wrap">
+          <button class="full-close" id="fullscreen-close" type="button">✕ 닫기</button>
+          <span class="full-rule" id="full-rule"></span>
+          <div class="pitch" id="pitch">
+            <i class="line outer"></i>
+            <i class="line half"></i>
+            <i class="line circle"></i>
+            <i class="line box bt"></i>
+            <i class="line box bb"></i>
+            <i class="line six st"></i>
+            <i class="line six sb"></i>
+          </div>
+        </div>
+
+        <div class="pitch-status" id="pitch-status"></div>
+
+        <div class="bench" id="bench"></div>
+      </section>
+
+      <aside class="side">
+        <section class="card" id="starters-card">
+          <h3 class="title">
+            <span>선수 선발·교체 및 연령대</span>
+            <span class="count" id="starters-count">선발 11명</span>
+          </h3>
+          <div class="age-tabs" id="age-tabs"></div>
+          <input class="search" id="search-input" placeholder="⌕ 이름, 번호, 포지션(CB, ST...), 60대 후반, 게스트 검색">
+          <div id="squad-manage-list"></div>
+          <div class="hint" style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:8px;">
+            <span>[선발/교체]로 투입을 바꾸세요. 연령대는 출생연도로 자동 계산되고(후반은 붉은색), 출생연도가 없는 선수(✎)만 눌러서 전반/후반을 바꿉니다.</span>
+            <button class="btn-sm edit" id="go-edit-selected" type="button">선택 선수 수정</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <h3 class="title">선수 프로필 <span class="count" id="profile-badge">#10 · CM</span></h3>
+          <div class="profile">
+            <div class="big" id="big">🧑🏻</div>
+            <div>
+              <h3 id="name">#10 김도윤</h3>
+              <small id="role">주 포지션 · 중앙 미드필더</small>
+            </div>
+          </div>
+          <div class="recommend">
+            <div>
+              <small>포지션1 이름 / 포지션1~4 (지망순)</small>
+              <b id="reco">중앙 미드필더 · CM</b>
+            </div>
+            <span class="fit" id="fit">능력치 92</span>
+          </div>
+          <div class="bars" id="bars"></div>
+          <div class="note">
+            <b>성향 메모</b><br>
+            <span id="note">차분하게 경기 흐름을 읽고, 짧은 패스로 연결하는 타입. 압박이 강할 때 안정적인 선택을 선호해요.</span>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <div class="view" id="view-register">
+    <div class="reg-grid">
+      <section class="card">
+        <div class="boardhead">
+          <div>
+            <div class="eyebrow">ROSTER MANAGER</div>
+            <h2 id="form-heading">새 선수 등록</h2>
+            <div class="sub" id="form-sub"></div>
+          </div>
+        </div>
+
+        <form id="player-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="f-name">선수 이름 *</label>
+              <input class="form-control" id="f-name" type="text" placeholder="예: 홍길동" required>
+            </div>
+            <div class="form-group">
+              <label for="f-number">백넘버 (1~99) *</label>
+              <input class="form-control" id="f-number" type="number" min="1" max="99" value="10" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="f-pos-en">포지션1 (1지망) *</label>
+              <input class="form-control" id="f-pos-en" type="text" placeholder="예: CB, CDM, CM, ST" list="pos-presets" required>
+              <datalist id="pos-presets">
+                <option value="GK">
+                <option value="CB">
+                <option value="LB">
+                <option value="RB">
+                <option value="LWB">
+                <option value="RWB">
+                <option value="CDM">
+                <option value="CM">
+                <option value="LM">
+                <option value="RM">
+                <option value="AM">
+                <option value="LW">
+                <option value="RW">
+                <option value="ST">
+              </datalist>
+            </div>
+            <div class="form-group">
+              <label for="f-pos-ko">포지션1 한글 이름 *</label>
+              <input class="form-control" id="f-pos-ko" type="text" placeholder="예: 센터백, 중앙 미드필더" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="f-pos2">포지션2 (2지망 · 선택)</label>
+              <input class="form-control" id="f-pos2" type="text" placeholder="예: LB" list="pos-presets">
+            </div>
+            <div class="form-group">
+              <label for="f-pos3">포지션3 (3지망 · 선택)</label>
+              <input class="form-control" id="f-pos3" type="text" placeholder="예: CDM" list="pos-presets">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="f-pos4">포지션4 (4지망 · 선택)</label>
+              <input class="form-control" id="f-pos4" type="text" placeholder="예: RB" list="pos-presets">
+            </div>
+            <div class="form-group sub" style="align-self:end;font-size:11px;line-height:1.5">배치는 1지망부터 맞는 자리를 찾고, 같은 지망이 겹치면 종합 능력치가 높은 선수가 먼저 들어갑니다.</div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="f-by">출생연도 (넣으면 연령대 자동 계산)</label>
+              <input class="form-control" id="f-by" type="number" min="1930" max="2010" placeholder="예: 1962">
+            </div>
+            <div class="form-group">
+              <label for="f-rating">종합 능력치 (40~99)</label>
+              <input class="form-control" id="f-rating" type="number" min="40" max="99" value="78">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="f-age-dec">연령대 (출생연도를 모를 때만)</label>
+              <select class="form-control" id="f-age-dec"></select>
+            </div>
+            <div class="form-group">
+              <label for="f-age-half">전반 / 후반 (출생연도를 모를 때만)</label>
+              <select class="form-control" id="f-age-half">
+                <option value="first">전반</option>
+                <option value="second">후반 (붉은색)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="f-emoji">아바타 아이콘</label>
+              <select class="form-control" id="f-emoji">
+                <option value="⚽">⚽ 축구공</option>
+                <option value="🧑🏻">🧑🏻 선수 1</option>
+                <option value="👨🏻‍🦱">👨🏻‍🦱 선수 2</option>
+                <option value="🧔🏻">🧔🏻 선수 3</option>
+                <option value="👨🏻">👨🏻 선수 4</option>
+                <option value="🧑🏻‍🦱">🧑🏻‍🦱 선수 5</option>
+                <option value="👨🏻‍🦲">👨🏻‍🦲 선수 6</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="f-trait">성향 태그</label>
+              <input class="form-control" id="f-trait" type="text" placeholder="예: 대인 수비 · 빌드업">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="f-spd">스피드</label>
+              <input class="form-control" id="f-spd" type="number" min="1" max="99" value="75">
+            </div>
+            <div class="form-group">
+              <label for="f-sht">슈팅</label>
+              <input class="form-control" id="f-sht" type="number" min="1" max="99" value="75">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="f-pas">패스</label>
+              <input class="form-control" id="f-pas" type="number" min="1" max="99" value="75">
+            </div>
+            <div class="form-group">
+              <label for="f-def">수비</label>
+              <input class="form-control" id="f-def" type="number" min="1" max="99" value="75">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="f-memo">성향 메모</label>
+            <textarea class="form-control" id="f-memo" placeholder="플레이 스타일이나 특이사항을 적어주세요."></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button class="button" id="submit-player-btn" type="submit">선수 등록하기</button>
+            <button class="button secondary" id="cancel-edit-btn" type="button">새 등록 모드로 전환</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="boardhead">
+          <div>
+            <div class="eyebrow">REGISTERED PLAYERS</div>
+            <h2>등록된 전체 선수 명단</h2>
+            <div class="sub">회원·게스트 구분과 연령대(출생연도로 자동, 후반은 붉은색), 선발/교체를 한눈에 봅니다</div>
+          </div>
+          <span class="count" id="all-roster-count">14명</span>
+        </div>
+
+        <input class="search" id="reg-search-input" placeholder="⌕ 이름, 백넘버, 주 포지션 코드(CB, ST...)로 검색">
+        <div class="reg-list-wrap" id="reg-player-list"></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script>
+/* =====================================================================
+   청호FC 작전판 · 클럽 앱 통합 대비 구조
+   ---------------------------------------------------------------------
+   1) TACTICS_CONFIG  클럽마다 다른 값. 앱에 붙일 때 club.js 의 CLUB.tactics 로 옮긴다.
+   2) AgeRules        앱의 연령대 계산(충청북도 방식/전국대회 방식)과 같은 규칙. 40~70대(그 이상도) 지원.
+   3) TacticsStore    저장소. 지금은 이 컴퓨터(localStorage) 한 곳에 문서 하나로 저장.
+                      앱에 붙일 때는 같은 모양으로 Firestore 에 저장한다.
+                        tactics/main          { v, players:[프로필], board:{현재 작전판} }
+                        lineups/{id}          { name, date, formation, division, xi:[선수id], slots }
+   4) 선수 = 회원 + 작전판 프로필
+      - 회원 정보(이름·출생연도·등번호)는 클럽 앱의 members 와 같은 값. 회원 명단 엑셀로 불러온다.
+      - memberId : 앱에서는 members 문서 id. 이 파일에서는 'name:이름' (앱에 붙일 때 이름으로 id 를 찾아 바꾼다)
+      - guest:true 는 회원 명단에 없는 선수(용병·초청 선수).
+      - 전화번호는 읽기만 하고 저장하지 않는다.
+   ===================================================================== */
+const TACTICS_CONFIG = {
+  club: '청호FC',
+  ages: ['40', '50', '60', '70'],  // 이 클럽이 쓰는 연령부. 40대 클럽이면 ['40','50'], 노장 클럽이면 ['60','70'] 처럼
+  method: 'cb',                    // 'cb' 충청북도 방식(7월부터 1살 당김) · 'nat' 전국대회 방식 (앱의 회원 화면 설정과 같음)
+  division: '60',                  // 처음 열 때 고를 경기 연령부 ('' = 구분 없음)
+  minOlder: 4                      // 출전 규정: 경기장에 '후반'(그 연령대 후반 + 윗연령) 선수가 최소 몇 명 있어야 하는지. 0 이면 검사 안 함
+};
+
+const H = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const newId = p => (p || 'p_') + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+// ---------------------------------------------------------------- 연령대
+const AgeRules = {
+  // 연령대 시작 나이와 후반 시작 나이 (앱 index.html 의 thrOf 와 같은 계산)
+  thr(dec, method = AgeRules.method, now = new Date()) {
+    const d = Number(dec), nat = method === 'nat', sh = (!nat && now.getMonth() + 1 >= 7) ? 1 : 0;
+    return nat ? { start: d, half: d + 5 } : { start: d - 1 - sh, half: d + 4 - sh };
+  },
+  method: TACTICS_CONFIG.method,
+  // 출생연도 → { dec:'60', half:'second', age:66 }. 30대보다 어리면 dec ''
+  fromBirth(by, now = new Date()) {
+    by = Number(by);
+    if (!by) return null;
+    const Y = now.getFullYear() - by;
+    for (const dec of ['90', '80', '70', '60', '50', '40', '30']) {
+      const t = AgeRules.thr(dec, AgeRules.method, now);
+      if (Y >= t.start) return { dec, half: Y >= t.half ? 'second' : 'first', age: Y, auto: true };
+    }
+    return { dec: '', half: 'first', age: Y, auto: true };
+  },
+  // 선수의 연령 정보: 출생연도가 있으면 자동, 없으면 직접 고른 값
+  of(p) {
+    if (!p) return { dec: '', half: 'first' };
+    return AgeRules.fromBirth(p.by) || { dec: p.ageDec || '', half: p.ageHalf === 'second' ? 'second' : 'first', auto: false };
+  },
+  label(i) {
+    const h = i.half === 'second' ? '후반' : '전반';
+    return i.dec ? `${i.dec}대 ${h}` : h;
+  },
+  short(i) {   // 경기장 위 작은 표시
+    const h = i.half === 'second' ? '후' : '전';
+    return i.dec ? `${i.dec}${h}` : (i.half === 'second' ? '후반' : '전반');
+  },
+  // 경기 연령부 기준: true 출전 가능(그 연령대와 윗연령) · false 연령 미달 · null 모름(연령대 미입력)
+  eligible(i, division) {
+    if (!division) return true;
+    if (!i.dec) return null;
+    return Number(i.dec) >= Number(division);
+  },
+  // 경기 연령부 기준 "후반 이상"인지 (60대부라면 60대 후반과 70대 이상)
+  olderHalf(i, division) {
+    if (!division || !i.dec) return i.half === 'second';
+    return Number(i.dec) > Number(division) || (i.dec === String(division) && i.half === 'second');
+  }
+};
+
+// 출전 규정 검사: 지금 선발 중 '후반 이상' 인원과 최소 인원
+function olderRule() {
+  const div = document.getElementById('division-select').value;
+  const older = xi.filter(i => ps[i]).map(i => AgeRules.of(ps[i]))
+    .filter(a => AgeRules.eligible(a, div) !== false && AgeRules.olderHalf(a, div)).length;
+  const min = Number(TACTICS_CONFIG.minOlder) || 0;
+  return { older, min, ok: !min || older >= min, div };
+}
+
+// ---------------------------------------------------------------- 포지션
+const POS_KO = {
+  GK: '골키퍼', SW: '스위퍼', CB: '센터백', LCB: '센터백', RCB: '센터백', LB: '왼쪽 풀백', RB: '오른쪽 풀백',
+  LWB: '왼쪽 윙백', RWB: '오른쪽 윙백', CDM: '수비형 미드필더', DM: '수비형 미드필더', CM: '중앙 미드필더',
+  LM: '왼쪽 미드필더', RM: '오른쪽 미드필더', AM: '공격형 미드필더', CAM: '공격형 미드필더',
+  LW: '왼쪽 윙어', RW: '오른쪽 윙어', SS: '처진 스트라이커', CF: '중앙 공격수', ST: '스트라이커'
+};
+// 회원 명단의 포지션 글(예: '수비', 'FW', '왼쪽 윙') → 주 포지션 코드
+function posCodeFromText(text) {
+  const raw = String(text || '').trim();
+  const s = raw.toUpperCase().split(/[\s,/·]+/)[0] || '';
+  if (POS_KO[s]) return s;
+  const L = /왼|좌|LEFT/i.test(raw), R = /오른|우측|RIGHT/i.test(raw);
+  if (/골키|키퍼|GK|골문/i.test(raw)) return 'GK';
+  if (/윙백|WB/i.test(raw)) return R ? 'RWB' : 'LWB';
+  if (/풀백|사이드백|측면 ?수비/i.test(raw)) return R ? 'RB' : 'LB';
+  if (/수비형|수미|볼란치|DM/i.test(raw)) return 'CDM';
+  if (/공격형|공미|AM/i.test(raw)) return 'AM';
+  if (/수비|DF|센터백|스토퍼|CB/i.test(raw)) return L ? 'LB' : R ? 'RB' : 'CB';
+  if (/윙|WING/i.test(raw)) return R ? 'RW' : 'LW';
+  if (/미드|MF|중원|허리/i.test(raw)) return L ? 'LM' : R ? 'RM' : 'CM';
+  if (/공격|FW|스트라이커|ST|CF|원톱|투톱/i.test(raw)) return 'ST';
+  return 'CM';
+}
+
+// ---------------------------------------------------------------- 선수 데이터 정리
+// 포지션2~4: 코드로 맞추고, 앞 지망과 겹치거나 빈 칸은 빼서 앞으로 당김 → { p2, p3, p4 }
+function extraPositions(p1, list) {
+  const known = c => POS_KO[c] || (typeof posCodeCoordinates !== 'undefined' && posCodeCoordinates[c]);
+  const seen = new Set([p1]), out = [];
+  list.forEach(v => {
+    let c = String(v || '').trim().toUpperCase();
+    if (!c) return;
+    if (!known(c)) c = posCodeFromText(c);
+    if (!seen.has(c)) { seen.add(c); out.push(c); }
+  });
+  return { p2: out[0] || '', p3: out[1] || '', p4: out[2] || '' };
+}
+// 선수의 포지션 목록 (지망순)
+const posList = p => [p.p, p.p2, p.p3, p.p4].filter(Boolean);
+
+// 어떤 모양으로 들어와도(이전 버전, JSON 백업, 엑셀) 같은 프로필 모양으로 맞춘다
+function normalizePlayer(item, idx) {
+  item = item || {};
+  const num = Number(item.number ?? item.no);
+  let p = String(item.p || item.pos || 'CM').trim().toUpperCase();
+  if (!POS_KO[p] && !(typeof posCodeCoordinates !== 'undefined' && posCodeCoordinates[p])) p = posCodeFromText(p + ' ' + (item.r || item.role || ''));   // MF·DF·FW 같은 큰 분류 → 한글 포지션을 보고 자리 코드로
+  const by = Number(item.by || item.birthYear) || 0;
+  const memberId = item.memberId || null;
+  return {
+    id: String(item.id || memberId || newId()),
+    memberId,
+    guest: !!item.guest,
+    n: String(item.n || item.name || ('선수' + (idx + 1))).trim(),
+    by: by >= 1900 && by <= 2100 ? by : 0,
+    number: Math.max(1, Math.min(99, num || ((Number(idx) || 0) + 1))),
+    e: String(item.e || item.emoji || '⚽'),
+    p,
+    ...extraPositions(p, [item.p2 || item.pos2, item.p3 || item.pos3, item.p4 || item.pos4]),
+    r: String(item.r || item.role || POS_KO[p] || '중앙 미드필더').trim(),
+    v: Math.max(40, Math.min(99, Number(item.v ?? item.rating) || 75)),
+    t: String(item.t || item.trait || '성실 · 팀워크').trim(),
+    s: Array.isArray(item.s) && item.s.length === 4 ? item.s.map(x => Math.max(1, Math.min(99, Number(x) || 75))) : [75, 75, 75, 75],
+    m: String(item.m || item.memo || '등록된 선수입니다.').trim(),
+    ageDec: TACTICS_CONFIG.ages.concat(['30', '80', '90']).includes(String(item.ageDec || '')) ? String(item.ageDec) : '',
+    ageHalf: (item.ageHalf === 'second' || item.half === 'second') ? 'second' : 'first'
+  };
+}
+
+// ---------------------------------------------------------------- 저장소
+const LocalTacticsStore = {
+  KEY: 'cjfc-tactics-v1',
+  load() {
+    try { return JSON.parse(localStorage.getItem(this.KEY) || 'null'); } catch (e) { return null; }
+  },
+  save(doc) { localStorage.setItem(this.KEY, JSON.stringify(doc)); },
+  clear() { localStorage.removeItem(this.KEY); },
+  // 이전 작전판(v9)에 저장된 데이터. 지우지 않고 읽기만 한다(예전 파일로 돌아가도 그대로 있음)
+  legacy() {
+    try {
+      const roster = JSON.parse(localStorage.getItem('life-football-roster-v9') || 'null');
+      const lineup = JSON.parse(localStorage.getItem('life-football-lineup-v9') || 'null');
+      return Array.isArray(roster) ? { roster, lineup } : null;
+    } catch (e) { return null; }
+  }
+};
+// 앱에 붙일 때는 window.TACTICS_STORE 에 같은 load/save/clear 를 가진 Firestore 저장소를 넣는다
+const TacticsStore = window.TACTICS_STORE || LocalTacticsStore;
+
+// ---------------------------------------------------------------- 회원 명단 엑셀 (앱과 같은 파일·같은 열 순서)
+// 열 순서: name, birth, tel, position, size, number. 첫 줄이 제목이어도 된다
+function parseBirthYear(v) {
+  if (v instanceof Date && !isNaN(v)) return v.getFullYear();
+  if (typeof v === 'number') {
+    if (v >= 1900 && v <= 2100) return v;
+    if (v >= 7000 && v <= 60000) return new Date(Math.round((v - 25569) * 864e5)).getUTCFullYear();
+  }
+  const s = String(v ?? '').trim();
+  if (!s) return 0;
+  const cy = new Date().getFullYear() % 100, two = a => (+a > cy ? 1900 : 2000) + +a;
+  let y = 0;
+  if (/[-./\s]/.test(s)) { const a = s.split(/[-./\s]+/).filter(Boolean)[0] || ''; y = a.length === 4 ? +a : a.length === 2 ? two(a) : 0; }
+  else { const d = s.replace(/\D/g, ''); if (d.length === 2 || d.length === 6) y = two(d.slice(0, 2)); else if (d.length >= 4) y = +d.slice(0, 4); }
+  return y >= 1900 && y <= 2100 ? y : 0;
+}
+function rowsToMembers(rows) {
+  let start = 0;
+  const h0 = String((rows[0] && rows[0][0]) ?? '').trim().toLowerCase();
+  if (h0 === 'name' || h0 === '이름') start = 1;
+  const out = [], seen = new Set();
+  for (let i = start; i < rows.length; i++) {
+    const r = rows[i] || [], name = String(r[0] ?? '').trim();
+    if (!name || seen.has(name)) continue;
+    seen.add(name);
+    // r[2] 전화번호, r[4] 옷 사이즈는 작전판에 필요 없어서 읽지 않는다
+    out.push({ id: 'name:' + name, name, by: parseBirthYear(r[1]), position: String(r[3] ?? '').trim(), number: String(r[5] ?? '').trim() });
+  }
+  return out;
+}
+const loadXLSX = () => window.XLSX ? Promise.resolve(window.XLSX) : new Promise((ok, no) => {
+  const s = document.createElement('script');
+  s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+  s.onload = () => ok(window.XLSX);
+  s.onerror = () => no(new Error('엑셀 읽기 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'));
+  document.head.appendChild(s);
+});
+
+const defaultPlayers = [
+  {n:'김도윤',number:10,e:'🧑🏻',p:'CM',r:'중앙 미드필더',v:92,t:'침착 · 패스 조율',s:[82,68,91,76],m:'차분하게 경기 흐름을 읽고, 짧은 패스로 연결하는 타입. 압박이 강할 때 안정적인 선택을 선호해요.',ageHalf:'first'},
+  {n:'박준호',number:9,e:'👨🏻‍🦱',p:'ST',r:'스트라이커',v:89,t:'승부욕 · 공간 침투',s:[91,89,70,65],m:'골문 앞에서 과감하고 빠른 판단을 해요. 뒷공간으로 뛰어드는 움직임이 강점입니다.',ageHalf:'first'},
+  {n:'이민수',number:4,e:'🧔🏻',p:'CB',r:'센터백',v:88,t:'리더십 · 대인 수비',s:[68,81,72,93],m:'목소리로 수비 라인을 정리하고, 몸싸움을 피하지 않아요. 위험을 먼저 지우는 수비를 선호합니다.',ageHalf:'first'},
+  {n:'최현우',number:7,e:'👨🏻',p:'LW',r:'왼쪽 윙어',v:86,t:'활동량 · 스피드',s:[94,78,77,64],m:'넓은 공간에서 속도를 살릴 때 빛나요. 공을 받으면 먼저 전진을 시도하는 적극적인 성향입니다.',ageHalf:'first'},
+  {n:'정우석',number:1,e:'🧔🏻',p:'GK',r:'골키퍼',v:85,t:'집중력 · 안정감',s:[70,74,68,91],m:'실수 뒤에도 흔들리지 않고, 수비에게 짧고 분명하게 지시해요.',ageHalf:'first'},
+  {n:'서민재',number:2,e:'👨🏻‍🦱',p:'RB',r:'오른쪽 풀백',v:83,t:'성실 · 왕복 능력',s:[86,73,75,82],m:'팀을 위해 꾸준히 오르내리는 스타일. 무리한 돌파보다 정확한 연결을 우선해요.',ageHalf:'first'},
+  {n:'강태호',number:6,e:'👨🏻',p:'CDM',r:'수비형 미드필더',v:82,t:'헌신 · 커버',s:[76,79,80,88],m:'동료의 빈자리를 빠르게 메우고, 상대 역습의 첫 길목을 차단합니다.',ageHalf:'first'},
+  {n:'윤재민',number:11,e:'🧑🏻‍🦱',p:'RW',r:'오른쪽 윙어',v:80,t:'창의성 · 드리블',s:[88,82,76,61],m:'일대일 상황을 즐기며 예상 밖의 패스를 시도합니다. 자유도를 주면 장점이 살아나요.',ageHalf:'first'},
+  {n:'한시우',number:3,e:'👨🏻',p:'LB',r:'왼쪽 풀백',v:79,t:'팀워크 · 커버',s:[80,69,77,84],m:'동료와 호흡을 맞추며 자리를 지키는 타입. 수비 전환이 빠릅니다.',ageHalf:'first'},
+  {n:'오지환',number:8,e:'🧑🏻‍🦱',p:'AM',r:'공격형 미드필더',v:78,t:'센스 · 연결',s:[77,75,86,62],m:'좁은 공간에서 동료를 찾아내는 감각이 있어요. 자유롭게 움직일 때 창의적인 패스가 나옵니다.',ageHalf:'first'},
+  {n:'임성재',number:5,e:'👨🏻‍🦲',p:'CB',r:'센터백',v:77,t:'침착 · 위치 선정',s:[65,74,70,86],m:'속도보다 위치 선정과 판단으로 수비해요. 빌드업의 첫 패스가 안정적입니다.',ageHalf:'first'},
+  {n:'정우석 후보',number:21,e:'🧔🏻',p:'GK',r:'골키퍼',v:75,t:'집중력 · 반응',s:[72,70,66,83],m:'골문 앞 집중력이 좋은 선수입니다.',ageHalf:'second'},
+  {n:'서민재 후보',number:14,e:'👨🏻‍🦱',p:'RB',r:'오른쪽 풀백',v:74,t:'성실 · 활동량',s:[81,68,70,78],m:'꾸준한 왕복과 성실한 수비가 장점입니다.',ageHalf:'second'},
+  {n:'강태호 후보',number:16,e:'👨🏻',p:'CM',r:'중앙 미드필더',v:73,t:'팀워크 · 패스',s:[74,69,78,72],m:'동료와 간결하게 연결하는 선수입니다.',ageHalf:'second'}
+];
+
+// 경기장 좌표계: x = 왼쪽 0 ~ 오른쪽 100, y = 상대 골문 쪽 위 0 ~ 우리 골문 쪽 아래 100 (공격 방향은 위쪽)
+// 선수의 "주 포지션"이 이상적으로 서는 위치 (축구 전술 기준)
+const posCodeCoordinates = {
+  'GK':  [50, 91], 'SW':  [50, 83],
+  'LB':  [14, 71], 'LCB': [37, 77], 'CB':  [50, 77], 'RCB': [63, 77], 'RB':  [86, 71],
+  'LWB': [12, 57], 'RWB': [88, 57],
+  'LDM': [38, 62], 'CDM': [50, 62], 'DM':  [50, 62], 'RDM': [62, 62],
+  'LM':  [14, 50], 'LCM': [36, 52], 'CM':  [50, 52], 'RCM': [64, 52], 'RM':  [86, 50],
+  'LAM': [32, 40], 'CAM': [50, 40], 'AM':  [50, 40], 'RAM': [68, 40],
+  'LW':  [17, 30], 'RW':  [83, 30], 'SS':  [50, 30],
+  'LF':  [38, 25], 'CF':  [50, 23], 'ST':  [50, 22], 'RF':  [62, 25]
+};
+
+// 포메이션별 11개 자리(코드, x, y). 라인 간격 11~15%, 같은 라인 간격 18~26%로 선수끼리 겹치지 않게 잡음
+const _GK = ['GK', 50, 91];
+const _BACK4 = [['LB', 14, 71], ['LCB', 37, 77], ['RCB', 63, 77], ['RB', 86, 71]];
+const formationLayouts = {
+  '4-3-3':   [_GK, ..._BACK4, ['CDM', 50, 63], ['LCM', 32, 50], ['RCM', 68, 50], ['LW', 17, 29], ['ST', 50, 20], ['RW', 83, 29]],
+  '4-4-2':   [_GK, ..._BACK4, ['LM', 14, 50], ['LCM', 38, 55], ['RCM', 62, 55], ['RM', 86, 50], ['ST', 40, 23], ['ST', 60, 27]],
+  '4-2-3-1': [_GK, ..._BACK4, ['LDM', 38, 62], ['RDM', 62, 62], ['LW', 17, 38], ['AM', 50, 42], ['RW', 83, 38], ['ST', 50, 21]],
+  '4-1-4-1': [_GK, ..._BACK4, ['CDM', 50, 63], ['LM', 14, 45], ['LCM', 38, 48], ['RCM', 62, 48], ['RM', 86, 45], ['ST', 50, 21]],
+  '3-5-2':   [_GK, ['LCB', 27, 75], ['CB', 50, 78], ['RCB', 73, 75], ['LWB', 12, 50], ['RWB', 88, 50], ['CDM', 50, 62], ['LCM', 32, 50], ['RCM', 68, 50], ['ST', 40, 23], ['ST', 60, 27]],
+  '3-1-3-3': [_GK, ['LCB', 27, 75], ['CB', 50, 78], ['RCB', 73, 75], ['CDM', 50, 63], ['LM', 24, 47], ['CM', 50, 47], ['RM', 76, 47], ['LW', 17, 26], ['ST', 50, 19], ['RW', 83, 26]],
+  '5-3-2':   [_GK, ['LWB', 11, 62], ['LCB', 30, 75], ['CB', 50, 78], ['RCB', 70, 75], ['RWB', 89, 62], ['LCM', 33, 50], ['CM', 50, 54], ['RCM', 67, 50], ['ST', 40, 23], ['ST', 60, 27]]
+};
+
+const WARN_COST = 24;      // 이 값보다 어긋나면 "포지션 어긋남" 표시
+let pendingSub = null;     // 교체 투입 대기 중인 벤치 선수
+
+function currentLayout() {
+  const sel = document.getElementById('formation-select');
+  return formationLayouts[sel && sel.value] || formationLayouts['4-3-3'];
+}
+
+// 선수 포지션 코드와 자리 사이의 거리(작을수록 잘 맞음). 좌우 차이는 가로 가중치를 낮춰 반영
+function posDistance(code, s) {
+  const b = posCodeCoordinates[code] || [50, 52];
+  return Math.hypot((b[0] - s[1]) * 0.75, b[1] - s[2]);
+}
+// ── 배치 규칙 ─────────────────────────────────────────
+//  1) 선수의 포지션1~4 중 이 자리에 맞는 가장 앞 지망을 씀 (1지망이 맞으면 1지망, 아니면 2지망 …)
+//  2) 다른 선수의 더 앞 지망이 이 자리에 맞으면 그 선수가 먼저 (지망 1단계 차이 = 10점)
+//  3) 같은 지망끼리 겹치면 종합 능력치가 높은 선수가 그 자리를 가짐
+//  골키퍼 자리는 포지션에 GK가 있는 선수만, GK만 있는 선수는 필드에 서지 않음
+const FIT_D = 14;   // 포지션 기준 위치와 자리 사이 거리가 이 안이면 "맞는 자리"
+function slotMatch(p, s) {      // { cost, rank }  rank: 0=1지망 … 3=4지망, -1 맞는 포지션 없음
+  if (!p) return { cost: 0, rank: 0 };
+  const isGK = s[0] === 'GK';
+  let best = { cost: 1000, rank: -1 };
+  posList(p).forEach((c, k) => {
+    if ((c === 'GK') !== isGK) return;
+    const d = isGK ? 0 : posDistance(c, s);
+    const m = d <= FIT_D ? { cost: k * 10 + d * 0.3, rank: k } : { cost: 40 + d, rank: -1 };
+    if (m.cost < best.cost) best = m;
+  });
+  return best;
+}
+function slotCost(p, s) { return slotMatch(p, s).cost; }
+function slotRank(p, s) { return slotMatch(p, s).rank; }
+// 같은 지망끼리 겹칠 때 능력치 높은 선수가 앞 지망 자리를 갖도록 하는 보정값
+function ratingTie(p, s) { const r = slotRank(p, s); return (r < 0 ? 4 : r) * (Number(p && p.v) || 75) * 0.01; }
+function popcount(n) { let c = 0; while (n) { c += n & 1; n >>= 1; } return c; }
+
+// 선발 선수들을 포메이션의 자리에 "총 어긋남이 가장 작도록" 배정 (비트마스크 DP)
+function assignToFormation(playerIdxs, layout, prev) {
+  const n = playerIdxs.length, m = layout.length;
+  const cost = playerIdxs.map((pi, i) => layout.map((s, j) =>
+    slotCost(ps[pi], s) + ratingTie(ps[pi], s) + (prev && prev[i] ? 0.002 * Math.abs(prev[i][0] - s[1]) : 0)));   // 동점이면 원래 있던 쪽 유지
+  const N = 1 << m, INF = 1e12;
+  const dp = new Float64Array(N).fill(INF), choice = new Int16Array(N).fill(-1);
+  dp[0] = 0;
+  for (let mask = 0; mask < N; mask++) {
+    if (dp[mask] >= INF) continue;
+    const i = popcount(mask);
+    if (i >= n) continue;
+    for (let j = 0; j < m; j++) {
+      if (mask & (1 << j)) continue;
+      const nm = mask | (1 << j), c = dp[mask] + cost[i][j];
+      if (c < dp[nm]) { dp[nm] = c; choice[nm] = j; }
+    }
+  }
+  let best = -1, bestCost = INF;
+  for (let mask = 0; mask < N; mask++) if (popcount(mask) === n && dp[mask] < bestCost) { bestCost = dp[mask]; best = mask; }
+  const res = new Array(n);
+  let mask = best;
+  for (let i = n - 1; i >= 0; i--) { const j = choice[mask]; res[i] = j; mask ^= (1 << j); }
+  return res;
+}
+function slotFromLayout(fi, layout) {
+  const s = (layout || currentLayout())[fi];
+  return [s[0], s[1], s[2], fi];
+}
+function bestFreeSlot(playerIdx) {
+  const layout = currentLayout(), used = new Set(slots.map(s => s[3]));
+  let best = -1, bc = Infinity;
+  layout.forEach((s, fi) => { if (used.has(fi)) return; const c = slotCost(ps[playerIdx], s); if (c < bc) { bc = c; best = fi; } });
+  return best;
+}
+
+function updateSubBanner() {
+  const el = document.getElementById('sub-banner');
+  if (!el) return;
+  if (pendingSub === null || !ps[pendingSub]) { pendingSub = null; el.hidden = true; el.innerHTML = ''; return; }
+  const p = ps[pendingSub];
+  el.hidden = false;
+  el.innerHTML = `<span>⇄ <b>#${p.number} ${H(p.n)}</b> 선수를 투입합니다 — 빠질 선수를 터치하세요</span><button type="button" class="btn-sm" id="sub-cancel">취소</button>`;
+  document.getElementById('sub-cancel').onclick = cancelSubstitution;
+}
+function startSubstitution(idx) {
+  if (xi.length < currentLayout().length) { toggleStarterStatus(idx); return; }
+  pendingSub = idx;
+  updateSubBanner();
+  refreshPitch();
+}
+function cancelSubstitution() { pendingSub = null; updateSubBanner(); refreshPitch(); }
+function doSubstitute(slotIdx) {
+  const incoming = pendingSub;
+  pendingSub = null;
+  if (incoming === null || !ps[incoming]) return;
+  xi[slotIdx] = incoming;
+  chosenIndex = incoming;
+  updateSubBanner();
+  refreshAll();
+  persistBoard();
+}
+
+function renderPitchStatus() {
+  const el = document.getElementById('pitch-status');
+  if (!el) return;
+  const layout = currentLayout(), chips = [], n = xi.length;
+  chips.push(`<span class="st-chip ${n === layout.length ? 'ok' : 'bad'}">선발 ${n}/${layout.length}명</span>`);
+  const gk = xi.filter(i => ps[i] && ps[i].p === 'GK').length;
+  chips.push(gk === 1 ? '<span class="st-chip ok">골키퍼 ✓</span>' : `<span class="st-chip bad">${gk === 0 ? '골키퍼(GK) 없음' : '골키퍼 ' + gk + '명'}</span>`);
+  const div = document.getElementById('division-select').value;
+  const ages = xi.filter(i => ps[i]).map(i => ({ p: ps[i], a: AgeRules.of(ps[i]) }));
+  const under = ages.filter(x => AgeRules.eligible(x.a, div) === false);
+  const unknown = div ? ages.filter(x => AgeRules.eligible(x.a, div) === null) : [];
+  const ok = ages.filter(x => AgeRules.eligible(x.a, div) !== false);   // 연령 미확인은 직접 고른 전반/후반으로 셈
+  const older = ok.filter(x => AgeRules.olderHalf(x.a, div)).length;
+  const younger = ok.length - older;
+  const rule = olderRule();
+  if (rule.min) chips.push(rule.ok
+    ? `<span class="st-chip ok">후반 ${older}명 ✓ (규정 ${rule.min}명 이상)</span>`
+    : `<span class="st-chip bad">⚠ 후반 ${older}명 · 규정상 ${rule.min}명 이상 필요 (${rule.min - older}명 부족)</span>`);
+  chips.push(div
+    ? `<span class="st-chip">${div}대부 · 후반 이상(붉은색) ${older}명 · 전반 ${younger}명</span>`
+    : `<span class="st-chip">연령 후반(붉은색) ${older}명 · 전반 ${younger}명</span>`);
+  const fr = document.getElementById('full-rule');
+  if (fr) {
+    fr.textContent = rule.min ? (rule.ok ? `후반 ${older}명 ✓` : `⚠ 후반 ${older}명 / 최소 ${rule.min}명`) : `후반 ${older}명`;
+    fr.classList.toggle('bad', !rule.ok);
+  }
+  if (under.length) chips.push(`<span class="st-chip bad">⚠ ${div}대 연령 미달 ${under.length}명: ${under.map(x => `${H(x.p.n)}(${AgeRules.label(x.a)})`).join(', ')}</span>`);
+  if (unknown.length) chips.push(`<span class="st-chip bad">연령 미확인 ${unknown.length}명: ${unknown.map(x => H(x.p.n)).join(', ')}</span>`);
+  const guests = ages.filter(x => x.p.guest).length;
+  if (guests) chips.push(`<span class="st-chip">게스트 ${guests}명</span>`);
+  const bad = slots.map((s, k) => ({ p: ps[xi[k]], s })).filter(({ p, s }) => p && slotRank(p, layout[s[3]] || s) < 0);
+  chips.push(bad.length
+    ? `<span class="st-chip bad">⚠ 포지션 어긋남 ${bad.length}명: ${bad.map(({ p, s }) => `${H(p.n)}(${H(posList(p).join('/'))}→${s[0]})`).join(', ')}</span>`
+    : '<span class="st-chip ok">포지션 배치 ✓</span>');
+  el.innerHTML = chips.join('');
+}
+
+// ---------------------------------------------------------------- 처음 불러오기
+// 화면 안에서는 선수를 배열 순서(index)로 다루고, 저장할 때는 선수 id 로 바꿔 저장한다
+// (그래야 앱에서 회원이 늘거나 지워져도 작전이 엉뚱한 사람을 가리키지 않는다)
+let ps = [], xi = [], slots = null, lineups = [];
+let boards = {};      // 연령부별 작전판 { '60': {formation, xi, slots}, '': … } — 연령부를 바꾸면 그 연령부 작전판으로 바뀜
+
+function idsToIdx(ids) { return (ids || []).map(id => ps.findIndex(p => p.id === id)); }
+function applyBoard(board) {
+  board = board || {};
+  if (board.formation && formationLayouts[board.formation]) document.getElementById('formation-select').value = board.formation;
+  if (board.division !== undefined) document.getElementById('division-select').value = board.division;
+  const idx = idsToIdx(board.xi);
+  const keep = idx.map((i, k) => [i, Array.isArray(board.slots) ? board.slots[k] : null]).filter(([i]) => i >= 0);
+  xi = keep.map(a => a[0]);
+  slots = keep.every(a => Array.isArray(a[1]) && a[1].length === 4) ? keep.map(a => a[1].slice()) : null;
+}
+function currentBoard() {
+  return {
+    formation: document.getElementById('formation-select').value,
+    division: document.getElementById('division-select').value,
+    xi: xi.map(i => ps[i] && ps[i].id).filter(Boolean),
+    slots: (slots || []).map(s => s.slice())
+  };
+}
+
+function initDivisionSelect() {
+  const sel = document.getElementById('division-select');
+  sel.innerHTML = '<option value="">연령부 구분 없음</option>' +
+    TACTICS_CONFIG.ages.map(a => `<option value="${a}">${a}대부 경기</option>`).join('');
+  sel.value = TACTICS_CONFIG.division;
+  if (sel.value !== TACTICS_CONFIG.division) sel.value = '';
+  const dec = document.getElementById('f-age-dec');
+  dec.innerHTML = '<option value="">모름</option>' + TACTICS_CONFIG.ages.map(a => `<option value="${a}">${a}대</option>`).join('');
+}
+initDivisionSelect();
+
+(function loadInitial() {
+  const saved = TacticsStore.load();
+  if (saved && Array.isArray(saved.players)) {
+    ps = saved.players.map(normalizePlayer);
+    lineups = Array.isArray(saved.lineups) ? saved.lineups : [];
+    boards = saved.boards && typeof saved.boards === 'object' ? saved.boards : {};
+    applyBoard(saved.board);
+    return;
+  }
+  const old = LocalTacticsStore.legacy();   // 이전 버전 작전판 데이터 옮겨오기
+  if (old) {
+    ps = old.roster.map(normalizePlayer);
+    const l = old.lineup || {};
+    xi = (Array.isArray(l.xi) ? l.xi : []).filter(i => ps[i]);
+    slots = (l.v === 2 && Array.isArray(l.slots) && l.slots.length === xi.length) ? l.slots : null;
+    if (l.formation && formationLayouts[l.formation]) document.getElementById('formation-select').value = l.formation;
+    return;
+  }
+  ps = defaultPlayers.map(normalizePlayer);
+  xi = [4, 8, 2, 10, 5, 0, 6, 9, 3, 1, 7].filter(i => ps[i]);
+})();
+
+let chosenIndex = xi.find(idx => ps[idx]) ?? 0;
+let editingIndex = null;
+const pitch = document.getElementById('pitch');
+
+function alignSlotsToPlayerPositionCodes() {   // 포메이션 기준 자동 배치 (포메이션 선택·선발 변경 시)
+  const layout = currentLayout();
+  xi = xi.filter(i => ps[i]);
+  if (xi.length > layout.length) xi = xi.slice(0, layout.length);
+  const prev = xi.map((_, k) => (Array.isArray(slots) && slots[k]) ? [slots[k][1], slots[k][2]] : null);
+  const fis = assignToFormation(xi, layout, prev);
+  slots = xi.map((_, k) => slotFromLayout(fis[k], layout));
+}
+
+function tacticsDoc() {
+  return {
+    format: 'cjfc-tactics',
+    v: 1,
+    club: TACTICS_CONFIG.club,
+    updatedAt: new Date().toISOString(),
+    players: ps,
+    board: currentBoard(),
+    lineups,
+    boards: Object.assign({}, boards, { [currentBoard().division]: currentBoard() })
+  };
+}
+function persistBoard() {
+  try { TacticsStore.save(tacticsDoc()); }
+  catch (e) { alert('저장하지 못했습니다: ' + (e && e.message ? e.message : e)); }
+}
+
+// ---------------------------------------------------------------- 회원 명단 연결
+// 같은 이름(또는 같은 memberId)의 선수는 회원 정보로 갱신하고, 새 회원은 선수로 추가한다.
+// 명단에 없는 기존 선수는 지우지 않고 '게스트'로 남긴다(용병·초청 선수일 수 있음)
+function freeNumber() {   // 아직 아무도 안 쓰는 가장 작은 등번호
+  const used = new Set(ps.map(p => p.number));
+  for (let k = 2; k <= 99; k++) if (!used.has(k)) return k;
+  return 99;
+}
+function mergeMembers(members) {
+  let added = 0, linked = 0;
+  const seen = new Set();
+  members.forEach(mb => {
+    let i = ps.findIndex(p => p.memberId === mb.id);
+    if (i < 0) i = ps.findIndex(p => !p.memberId && p.n === mb.name);
+    const num = Number(String(mb.number).replace(/\D/g, ''));
+    if (i >= 0) {
+      const p = ps[i];
+      p.memberId = mb.id; p.id = p.id || mb.id; p.guest = false; p.n = mb.name;
+      if (mb.by) p.by = mb.by;
+      if (num >= 1 && num <= 99) p.number = num;
+      linked++;
+      seen.add(i);
+    } else {
+      const codes = String(mb.position || '').split(/[,/·]+/).map(t => t.trim()).filter(Boolean).map(posCodeFromText);
+      const code = codes[0] || posCodeFromText('');
+      ps.push(normalizePlayer({
+        p2: codes[1], p3: codes[2], p4: codes[3],
+        id: mb.id, memberId: mb.id, n: mb.name, by: mb.by, number: (num >= 1 && num <= 99) ? num : freeNumber(),
+        p: code, r: POS_KO[code], e: '🧑🏻', m: mb.position ? `회원 명단 포지션: ${mb.position}` : '회원 명단에서 불러온 선수입니다.'
+      }, ps.length));
+      seen.add(ps.length - 1);
+      added++;
+    }
+  });
+  let guests = 0;
+  ps.forEach((p, i) => { if (!seen.has(i)) { if (!p.guest) guests++; p.guest = true; p.memberId = null; } });
+  return { added, linked, guests };
+}
+
+// ---------------------------------------------------------------- 작전 목록 (경기별로 여러 개 저장)
+function renderLineupSelect(selectedId) {
+  const sel = document.getElementById('lineup-select');
+  const list = [...lineups].sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
+  sel.innerHTML = `<option value="">저장된 작전 ${list.length}개 · 골라서 불러오기</option>` +
+    list.map(l => `<option value="${H(l.id)}">${H(l.name)} (${H(l.formation)}${l.division ? ' · ' + H(l.division) + '대부' : ''})</option>`).join('');
+  sel.value = selectedId || '';
+}
+function saveLineup() {
+  const nameEl = document.getElementById('lineup-name');
+  const name = nameEl.value.trim();
+  if (!name) {
+    persistBoard();
+    nameEl.focus();
+    flashSave('지금 작전판 저장 ✓ (이름을 넣으면 목록에 따로 보관)');
+    return;
+  }
+  const rule = olderRule();
+  if (!rule.ok && !confirm(`후반 선수가 ${rule.older}명입니다. 출전 규정은 ${rule.min}명 이상이에요.\n그래도 이 작전을 저장할까요?`)) return;
+  const now = new Date().toISOString();
+  let l = lineups.find(x => x.name === name);
+  if (l && !confirm(`'${name}' 작전이 이미 있어요. 지금 배치로 덮어쓸까요?`)) return;
+  if (!l) { l = { id: newId('l_'), name, createdAt: now }; lineups.push(l); }
+  Object.assign(l, currentBoard(), { updatedAt: now });
+  persistBoard();
+  renderLineupSelect(l.id);
+  flashSave('작전 저장 ✓');
+}
+function flashSave(msg) {
+  const b = document.getElementById('save-btn');
+  b.textContent = msg.length > 10 ? '저장 ✓' : msg;
+  b.title = msg;
+  setTimeout(() => { b.textContent = '작전 저장'; }, 1400);
+}
+function loadLineup(id) {
+  const l = lineups.find(x => x.id === id);
+  if (!l) return;
+  pendingSub = null;
+  applyBoard(l);
+  ageFilter = document.getElementById('division-select').value || '*';   // 작전의 연령부에 맞춰 탭도
+  document.getElementById('division-select').dataset.cur = document.getElementById('division-select').value;
+  const missing = (l.xi || []).length - xi.length;
+  if (!slots) alignSlotsToPlayerPositionCodes();
+  enforceDivision();
+  document.getElementById('lineup-name').value = l.name;
+  chosenIndex = xi[0] ?? 0;
+  updateSubBanner();
+  refreshAll();
+  persistBoard();
+  if (missing > 0) alert(`명단에서 빠진 선수 ${missing}명은 작전에서 제외했습니다.`);
+}
+function deleteLineup() {
+  const id = document.getElementById('lineup-select').value;
+  const l = lineups.find(x => x.id === id);
+  if (!l) { alert('지울 작전을 목록에서 먼저 고르세요.'); return; }
+  if (!confirm(`'${l.name}' 작전을 목록에서 지울까요?`)) return;
+  lineups = lineups.filter(x => x.id !== id);
+  persistBoard();
+  renderLineupSelect('');
+}
+
+// ---------------------------------------------------------------- 불러오기·내보내기
+function importFromText(rawText) {
+  const cleaned = String(rawText || '').replace(/^﻿/, '').trim();
+  if (!cleaned) { alert('JSON 내용이 비어 있습니다.'); return; }
+  const parsed = JSON.parse(cleaned);
+  const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed && parsed.players) ? parsed.players : null);
+  if (!list || list.length === 0) { alert('JSON 안에 선수 명단(players 배열 또는 선수 목록)이 없습니다.'); return; }
+  pendingSub = null;
+  ps = list.map(normalizePlayer);
+  if (parsed && parsed.format === 'cjfc-tactics') {        // 이 작전판의 백업 파일이면 작전까지 복원
+    lineups = Array.isArray(parsed.lineups) ? parsed.lineups : [];
+    boards = parsed.boards && typeof parsed.boards === 'object' ? parsed.boards : {};
+    applyBoard(parsed.board);
+    ageFilter = document.getElementById('division-select').value || '*';
+    document.getElementById('division-select').dataset.cur = document.getElementById('division-select').value;
+  } else {
+    slots = null;
+    xi = Array.from({ length: Math.min(11, ps.length) }, (_, i) => i);
+  }
+  if (!slots) alignSlotsToPlayerPositionCodes();
+  chosenIndex = xi[0] ?? 0;
+  resetRegisterForm();
+  renderLineupSelect('');
+  updateSubBanner();
+  refreshAll();
+  persistBoard();
+  alert(ps.length + '명의 선수 데이터를 불러와 적용했습니다.');
+}
+
+document.getElementById('json-file-input').addEventListener('change', e => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try { importFromText(ev.target && ev.target.result); }
+    catch (err) { alert('JSON 파일 형식 오류: ' + (err && err.message ? err.message : '파싱 실패')); }
+    e.target.value = '';
+  };
+  reader.onerror = () => alert('파일을 읽지 못했습니다.');
+  reader.readAsText(file, 'utf-8');
+});
+
+document.getElementById('paste-json-btn').addEventListener('click', () => {
+  const text = prompt('JSON 내용을 붙여넣고 확인을 눌러주세요:');
+  if (text === null) return;
+  try { importFromText(text); }
+  catch (err) { alert('JSON 형식 오류: ' + (err && err.message ? err.message : '파싱 실패')); }
+});
+
+document.getElementById('export-json-btn').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(tacticsDoc(), null, 2)], { type: 'application/json;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'cheongho-fc-tactics-' + new Date().toISOString().slice(0, 10) + '.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+document.getElementById('member-file-input').addEventListener('change', async e => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  try {
+    const X = await loadXLSX();
+    const wb = X.read(await file.arrayBuffer(), { type: 'array' });
+    const rows = X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '', raw: true });
+    const members = rowsToMembers(rows);
+    if (!members.length) { alert('명단에서 회원을 찾지 못했습니다. 첫 열이 이름인지 확인해 주세요.'); return; }
+    if (!confirm(`회원 ${members.length}명을 작전판 선수와 연결할까요?\n같은 이름은 출생연도·등번호를 회원 정보로 맞추고, 새 회원은 선수로 추가합니다.\n(전화번호는 저장하지 않습니다)`)) return;
+    pendingSub = null;
+    const r = mergeMembers(members);
+    xi = xi.filter(i => ps[i]);
+    if (!slots || slots.length !== xi.length) alignSlotsToPlayerPositionCodes();
+    updateSubBanner();
+    refreshAll();
+    persistBoard();
+    alert(`회원 연결 완료\n· 기존 선수와 연결: ${r.linked}명\n· 새로 추가: ${r.added}명\n· 명단에 없어 게스트로 표시: ${r.guests}명`);
+  } catch (err) {
+    alert('회원 명단을 읽지 못했습니다: ' + (err && err.message ? err.message : err));
+  } finally {
+    e.target.value = '';
+  }
+});
+
+function togglePlayerAgeHalf(idx, event) {
+  if (event) event.stopPropagation();
+  const p = ps[idx];
+  if (!p) return;
+  if (p.by) {
+    const a = AgeRules.of(p);
+    alert(`${p.n} 선수는 출생연도(${p.by}년, ${a.age}세)로 '${AgeRules.label(a)}'이 자동 계산됩니다.\n바꾸려면 선수 수정에서 출생연도를 고치세요.`);
+    return;
+  }
+  p.ageHalf = p.ageHalf === 'second' ? 'first' : 'second';
+  refreshAll();
+  persistBoard();
+}
+
+// 연령 표시 버튼 (목록용). 출생연도가 있으면 자동 계산값, 없으면 눌러서 전반/후반 전환
+function ageButton(idx) {
+  const p = ps[idx], a = AgeRules.of(p);
+  const div = document.getElementById('division-select').value;
+  const under = AgeRules.eligible(a, div) === false;
+  const tip = p.by ? `${p.by}년생 · ${a.age}세 · 자동 계산${under ? ' · ' + div + '대 연령 미달' : ''}` : '출생연도 없음 · 눌러서 전반/후반 전환';
+  return `<button type="button" class="pill-btn ${a.half === 'second' ? 'age-second' : 'age-first'}" onclick="togglePlayerAgeHalf(${idx}, event)" title="${H(tip)}">${under ? '⚠ ' : ''}${AgeRules.label(a)}${p.by ? '' : ' ✎'}</button>`;
+}
+function linkTag(p) {
+  if (p.guest) return '<span class="link-tag guest" title="회원 명단에 없는 선수">게스트</span>';
+  if (p.memberId) return '<span class="link-tag" title="클럽 회원과 연결됨">회원</span>';
+  return '';
+}
+
+function toggleStarterStatus(idx, event) {
+  if (event) event.stopPropagation();
+  const p = ps[idx];
+  if (!p) return;
+  const pos = xi.indexOf(idx);
+  if (pos !== -1) {
+    if (xi.length <= 1) { alert('최소 1명의 선발 선수는 유지해야 합니다.'); return; }
+    xi.splice(pos, 1);
+    slots.splice(pos, 1);          // 다른 선수의 자리는 그대로 두고 빈자리만 생김
+  } else {
+    const fi = xi.length < currentLayout().length ? bestFreeSlot(idx) : -1;
+    if (fi < 0) { startSubstitution(idx); return; }   // 11명이 차 있으면 빠질 선수를 터치해 교체
+    xi.push(idx);
+    slots.push(slotFromLayout(fi));
+  }
+  chosenIndex = idx;
+  refreshAll();
+  persistBoard();
+}
+
+function switchView(viewName) {
+  const isBoard = viewName === 'board';
+  document.getElementById('view-board').classList.toggle('active', isBoard);
+  document.getElementById('view-register').classList.toggle('active', !isBoard);
+  document.getElementById('tab-board').classList.toggle('active', isBoard);
+  document.getElementById('tab-register').classList.toggle('active', !isBoard);
+  if (isBoard) {
+    refreshAll();
+    persistBoard();
+  } else {
+    renderRegisterList();
+  }
+}
+
+document.getElementById('tab-board').onclick = () => switchView('board');
+document.getElementById('tab-register').onclick = () => switchView('register');
+
+function showProfile(index) {
+  const a = ps[index];
+  if (!a) return;
+  chosenIndex = index;
+  const ag = AgeRules.of(a);
+  const ageText = AgeRules.label(ag) + (a.by ? ` (${a.by}년생 · ${ag.age}세)` : ' (출생연도 미입력)');
+  const linkText = a.guest ? ' · 게스트' : a.memberId ? ' · 클럽 회원' : '';
+  document.getElementById('big').textContent = a.e;
+  document.getElementById('name').textContent = `#${a.number} ${a.n}`;
+  document.getElementById('role').textContent = `주 포지션 · ${a.r} · ${ageText}${linkText}`;
+  document.getElementById('reco').textContent = `${a.r} · ${posList(a).join(' › ')}`;
+  document.getElementById('profile-badge').textContent = `#${a.number} · ${a.p}`;
+  document.getElementById('fit').textContent = `능력치 ${a.v}`;
+  document.getElementById('note').textContent = a.m;
+  document.getElementById('bars').innerHTML = ['스피드','슈팅','패스','수비'].map((label, i) =>
+    `<div>
+      <div class="barrow"><span>${label}</span><b>${a.s[i]}</b></div>
+      <div class="bar"><i style="width:${a.s[i]}%"></i></div>
+    </div>`
+  ).join('');
+}
+
+// 연령대 탭: 모든 연령 · 40대 · 50대 … (출생연도·직접 고른 연령대 기준) · 연령 미확인
+let ageFilter = document.getElementById('division-select').value || '*';
+const ageKeyOf = p => AgeRules.of(p).dec || '?';
+function renderAgeTabs() {
+  const box = document.getElementById('age-tabs');
+  const cnt = {};
+  ps.forEach(p => { const k = ageKeyOf(p); cnt[k] = (cnt[k] || 0) + 1; });
+  const decs = [...new Set(TACTICS_CONFIG.ages.concat(Object.keys(cnt).filter(k => k !== '?')))].sort((a, b) => a - b);
+  const tabs = [['*', '모든 연령', ps.length], ...decs.map(d => [d, d + '대', cnt[d] || 0])];
+  if (cnt['?']) tabs.push(['?', '연령 미확인', cnt['?']]);
+  if (!tabs.some(t => t[0] === ageFilter)) ageFilter = '*';
+  box.innerHTML = tabs.map(([k, label, n]) =>
+    `<button type="button" class="age-tab${k === ageFilter ? ' on' : ''}" data-age="${k}">${label}<b>${n}</b></button>`).join('');
+  box.querySelectorAll('.age-tab').forEach(b => b.onclick = () => selectAgeTab(b.dataset.age));
+}
+// 연령 탭과 '오늘의 선발 라인업'의 경기 연령부를 함께 바꿈
+//  탭 40대·50대… → 경기 연령부도 그 연령부, 모든 연령 → 구분 없음, 연령 미확인 → 연령부는 그대로
+// 이 연령부 경기에 나갈 수 있는 선수인지 (연령 미확인은 일단 가능으로 봄)
+const canPlay = (i, div) => !!ps[i] && AgeRules.eligible(AgeRules.of(ps[i]), div) !== false;
+
+// 연령부 바꾸기: 지금 작전판은 원래 연령부에 보관하고, 새 연령부 작전판을 꺼냄.
+// 처음 고른 연령부면 출전 가능한 선수로 선발을 자동 구성
+function switchDivision(div) {
+  const sel = document.getElementById('division-select');
+  const from = sel.dataset.cur ?? '';
+  if (from === div && sel.value === div) return;
+  sel.value = from;
+  boards[from] = currentBoard();
+  sel.value = div;
+  sel.dataset.cur = div;
+  pendingSub = null;
+  if (boards[div]) {
+    applyBoard(Object.assign({}, boards[div], { division: div }));
+    if (!slots || slots.length !== xi.length) { slots = null; alignSlotsToPlayerPositionCodes(); }
+    enforceDivision();
+  } else {
+    composeForDivision(div);
+  }
+  chosenIndex = xi[0] ?? 0;
+  updateSubBanner();
+  refreshAll();
+  persistBoard();
+}
+// 연령부 우선순위: 0 그 연령대 · 1 한 단계 윗연령 · 2 두 단계 윗연령 … · 9 연령 미확인 · -1 아랫연령(출전 불가)
+// 50대부라면 50대 → 60대 → 70대 → 연령 미확인 순으로 뽑는다
+function ageTier(i, div) {
+  if (!div) return 0;
+  const d = AgeRules.of(ps[i]).dec;
+  if (!d) return 9;
+  const diff = (Number(d) - Number(div)) / 10;
+  return diff < 0 ? -1 : diff;
+}
+// 빈자리를 우선순위가 높은 연령대부터 채움 (골키퍼 자리 먼저, 같은 연령대 안에서는 포지션이 잘 맞는 선수)
+function fillEmptySlots(div) {
+  if (!slots) alignSlotsToPlayerPositionCodes();
+  const layout = currentLayout();
+  const tiers = [...new Set(ps.map((_, i) => ageTier(i, div)).filter(t => t >= 0))].sort((a, b) => a - b);
+  for (const t of tiers) {
+    const used = new Set(slots.map(s => s[3]));
+    const free = layout.map((s, fi) => fi).filter(fi => !used.has(fi))
+      .sort((a, b) => (layout[a][0] === 'GK' ? -1 : 0) - (layout[b][0] === 'GK' ? -1 : 0));
+    if (!free.length) break;
+    free.forEach(fi => {
+      let best = -1, bc = Infinity;
+      ps.forEach((p, i) => {
+        if (xi.includes(i) || ageTier(i, div) !== t) return;
+        const c = slotCost(p, layout[fi]) - (Number(p.v) || 75) * 0.01;   // 같은 지망이면 능력치 높은 선수
+        if (c < bc) { bc = c; best = i; }
+      });
+      if (best >= 0 && bc < 990) { xi.push(best); slots.push(slotFromLayout(fi, layout)); }
+    });
+  }
+  slots = null;
+  alignSlotsToPlayerPositionCodes();   // 뽑힌 선수들을 포메이션에 가장 잘 맞게 다시 배치
+}
+// 그 연령부 기준으로 선발을 처음부터 다시 짬
+function composeForDivision(div) {
+  xi = [];
+  slots = [];
+  fillEmptySlots(div);
+}
+// 아랫연령(출전 불가) 선수가 경기장에 있으면 빼고, 빈자리를 우선순위대로 채움
+function enforceDivision() {
+  const div = document.getElementById('division-select').value;
+  if (!div) return false;
+  const keep = xi.map((i, k) => [i, slots && slots[k]]).filter(([i]) => ageTier(i, div) >= 0);
+  if (keep.length === xi.length) return false;
+  xi = keep.map(a => a[0]);
+  slots = keep.every(a => a[1]) ? keep.map(a => a[1]) : null;
+  fillEmptySlots(div);
+  return true;
+}
+
+function selectAgeTab(k) {
+  ageFilter = k;
+  const sel = document.getElementById('division-select');
+  const want = k === '*' ? '' : k;
+  if (k !== '?' && [...sel.options].some(o => o.value === want) && sel.value !== want) {
+    switchDivision(want);
+  } else {
+    refreshSquadManageList();
+  }
+}
+
+function refreshSquadManageList() {
+  const q = document.getElementById('search-input').value.trim().toLowerCase();
+  const listEl = document.getElementById('squad-manage-list');
+
+  listEl.innerHTML = ps.map((p, idx) => {
+    const starterSlotIdx = xi.indexOf(idx);
+    const isStarter = starterSlotIdx !== -1;
+    const slotPos = isStarter ? (slots[starterSlotIdx]?.[0] || p.p) : p.p;
+    const isSelected = chosenIndex === idx;
+
+    return `
+      <div class="squad-row ${isSelected ? 'selected' : ''}" data-id="${idx}">
+        <div class="squad-info">
+          <span class="mini">${H(p.e)}</span>
+          <div>
+            <strong>#${p.number} ${H(p.n)}</strong>${linkTag(p)}
+            <small>${isStarter ? `선발(${H(slotPos)})` : '교체/후보'} · ${H(posList(p).join('·'))} · 능력치 ${p.v}</small>
+          </div>
+        </div>
+        <div class="squad-actions">
+          ${ageButton(idx)}
+          <button
+            type="button"
+            class="pill-btn ${isStarter ? 'starter-on' : ''}"
+            onclick="toggleStarterStatus(${idx}, event)"
+            title="선발/교체 전환"
+          >${isStarter ? '선발' : '교체'}</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('starters-count').textContent = `선발 ${xi.length}명 / 전체 ${ps.length}명`;
+  renderAgeTabs();
+
+  document.querySelectorAll('#squad-manage-list .squad-row').forEach(el => {
+    const idx = Number(el.dataset.id);
+    const p = ps[idx];
+    const ageWord = AgeRules.label(AgeRules.of(p)) + (p.guest ? ' 게스트' : p.memberId ? ' 회원' : '');
+    const starterWord = xi.includes(idx) ? '선발' : '교체';
+    const inTab = ageFilter === '*' || ageKeyOf(p) === ageFilter;
+    const match = inTab && (
+      !q ||
+      p.n.toLowerCase().includes(q) ||
+      posList(p).join(' ').toLowerCase().includes(q) ||
+      p.r.toLowerCase().includes(q) ||
+      String(p.number).includes(q) ||
+      ageWord.includes(q) ||
+      starterWord.includes(q));
+    el.style.display = match ? 'flex' : 'none';
+    el.onclick = () => {
+      showProfile(idx);
+      refreshSquadManageList();
+    };
+  });
+}
+
+function refreshPitch() {
+  document.querySelectorAll('.player, .ghost').forEach(el => el.remove());
+  const layout = currentLayout();
+  const used = new Set(slots.map(s => s[3]));
+  layout.forEach((s, fi) => {          // 비어 있는 포메이션 자리는 점선 원으로 표시
+    if (used.has(fi)) return;
+    const g = document.createElement('div');
+    g.className = 'ghost';
+    g.style.left = s[1] + '%';
+    g.style.top = s[2] + '%';
+    g.textContent = s[0];
+    pitch.appendChild(g);
+  });
+  slots.forEach((s, i) => {
+    const playerIdx = xi[i];
+    const p = ps[playerIdx];
+    if (!p) return;
+
+    const ag = AgeRules.of(p);
+    const under = AgeRules.eligible(ag, document.getElementById('division-select').value) === false;
+    const isSecondAge = ag.half === 'second';
+    const rank = slotRank(p, layout[s[3]] || s);
+    const off = rank < 0;
+    const el = document.createElement('div');
+    el.className = 'player' + (off ? ' warn' : '') + (under ? ' under' : '') + (pendingSub !== null ? ' pickable' : '');
+    el.draggable = pendingSub === null;
+    el.dataset.slot = i;
+    el.style.left = s[1] + '%';
+    el.style.top = s[2] + '%';
+    el.title = `${p.n} · 포지션 ${posList(p).join(' › ')} · ${s[0]} 자리${rank >= 0 ? ' (' + (rank + 1) + '지망)' : ''} · ${AgeRules.label(ag)}${off ? ' (포지션 어긋남)' : ''}${under ? ' (연령 미달)' : ''}`;
+    el.innerHTML = `
+      <div class="avatar-wrap">
+        <div class="avatar" style="${isSecondAge ? 'border-color:#ff6b6b;' : ''}">${H(p.e)}</div>
+        <span class="num" style="${isSecondAge ? 'background:#c92a2a;color:#fff;border-color:#7f1d1d;' : ''}">${p.number}</span>
+        ${off || under ? '<span class="warn-badge">!</span>' : ''}
+      </div>
+      <span class="pname">${H(p.n)}</span>
+      <div class="pos">${H(s[0])}${rank > 0 ? ` <span class="pos-main">${rank + 1}지망</span>` : rank < 0 ? ` <span class="pos-main">(${H(p.p)})</span>` : ''}<span class="age-tag-mini ${isSecondAge ? 'second' : 'first'}">${AgeRules.short(ag)}</span></div>
+    `;
+    el.onclick = () => {
+      if (pendingSub !== null) { doSubstitute(i); return; }
+      showProfile(playerIdx);
+      refreshSquadManageList();
+    };
+    el.ondragstart = e => e.dataTransfer.setData('slot', i);
+    pitch.appendChild(el);
+  });
+}
+
+function renderSubs() {
+  const bench = document.getElementById('bench');
+  const div = document.getElementById('division-select').value;
+  const subIndices = ps.map((_, idx) => idx).filter(idx => !xi.includes(idx) && ageTier(idx, div) >= 0)   // 이 연령부에 나갈 수 있는 선수만
+    .sort((a, b) => ageTier(a, div) - ageTier(b, div));                                                     // 그 연령대 → 윗연령 → 연령 미확인 순
+  bench.innerHTML = `<span class="bench-title">교체선수 SUB (${subIndices.length}명${div ? ' · ' + div + '대부 출전 가능' : ''})</span>`;
+
+  subIndices.forEach(idx => {
+    const p = ps[idx];
+    const ag = AgeRules.of(p);
+    const isSecondAge = ag.half === 'second';
+    const el = document.createElement('span');
+    el.className = 'subplayer';
+    el.draggable = true;
+    el.innerHTML = `
+      <span>${H(p.e)}</span>
+      <span class="sub-num" style="${isSecondAge ? 'background:#c92a2a;color:#fff;' : ''}">#${p.number}</span>
+      <strong>${H(p.n)}</strong>
+      <span class="sub-pos">${H(p.p)}</span>
+      <span class="age-tag-mini ${isSecondAge ? 'second' : 'first'}">${AgeRules.short(ag)}</span>
+      <button type="button" class="sub-in" title="이 선수를 투입">투입</button>
+    `;
+    el.onclick = () => {
+      showProfile(idx);
+      refreshSquadManageList();
+    };
+    el.ondragstart = e => e.dataTransfer.setData('benchPlayer', idx);
+    el.querySelector('.sub-in').onclick = ev => { ev.stopPropagation(); startSubstitution(idx); };
+    bench.appendChild(el);
+  });
+}
+
+function startEditPlayer(idx) {
+  const p = ps[idx];
+  if (!p) return;
+  editingIndex = idx;
+  chosenIndex = idx;
+  showProfile(idx);
+
+  document.getElementById('form-heading').textContent = `선수 정보 수정 (#${p.number} ${p.n})`;
+  document.getElementById('form-sub').textContent = p.memberId ? '클럽 회원과 연결된 선수입니다. 이름·출생연도·등번호는 회원 명단을 다시 불러오면 회원 정보로 맞춰집니다' : '백넘버, 포지션1~4(지망순, CB·ST 등), 출생연도(또는 연령대)를 수정한 뒤 저장하세요';
+  document.getElementById('submit-player-btn').textContent = '수정 내용 저장';
+
+  document.getElementById('f-name').value = p.n;
+  document.getElementById('f-number').value = p.number;
+  document.getElementById('f-pos-en').value = p.p;
+  document.getElementById('f-pos-ko').value = p.r;
+  document.getElementById('f-pos2').value = p.p2 || '';
+  document.getElementById('f-pos3').value = p.p3 || '';
+  document.getElementById('f-pos4').value = p.p4 || '';
+  document.getElementById('f-age-half').value = p.ageHalf === 'second' ? 'second' : 'first';
+  document.getElementById('f-by').value = p.by || '';
+  document.getElementById('f-age-dec').value = p.ageDec || '';
+  document.getElementById('f-emoji').value = p.e;
+  document.getElementById('f-rating').value = p.v;
+  document.getElementById('f-trait').value = p.t;
+  document.getElementById('f-spd').value = p.s[0];
+  document.getElementById('f-sht').value = p.s[1];
+  document.getElementById('f-pas').value = p.s[2];
+  document.getElementById('f-def').value = p.s[3];
+  document.getElementById('f-memo').value = p.m;
+
+  switchView('register');
+  renderRegisterList();
+}
+
+function resetRegisterForm() {
+  editingIndex = null;
+  document.getElementById('form-heading').textContent = '새 선수 등록';
+  document.getElementById('form-sub').textContent = '회원은 위의 \'회원 명단(엑셀)\'로 불러오는 것이 좋습니다. 여기서 직접 넣은 선수는 게스트(용병·초청)로 표시됩니다';
+  document.getElementById('submit-player-btn').textContent = '선수 등록하기';
+  document.getElementById('player-form').reset();
+  document.getElementById('f-number').value = ps.length + 1;
+  document.getElementById('f-pos-en').value = 'CM';
+  document.getElementById('f-pos-ko').value = '중앙 미드필더';
+  document.getElementById('f-age-half').value = 'first';
+  document.getElementById('f-by').value = '';
+  document.getElementById('f-age-dec').value = '';
+  document.getElementById('f-rating').value = 75;
+  document.getElementById('f-spd').value = 75;
+  document.getElementById('f-sht').value = 75;
+  document.getElementById('f-pas').value = 75;
+  document.getElementById('f-def').value = 75;
+  renderRegisterList();
+}
+
+document.getElementById('cancel-edit-btn').onclick = resetRegisterForm;
+
+document.getElementById('go-edit-selected').onclick = () => {
+  if (ps[chosenIndex]) {
+    startEditPlayer(chosenIndex);
+  } else {
+    switchView('register');
+  }
+};
+
+document.getElementById('player-form').onsubmit = e => {
+  e.preventDefault();
+  const n = document.getElementById('f-name').value.trim();
+  if (!n) return;
+
+  const number = Math.max(1, Math.min(99, Number(document.getElementById('f-number').value) || 1));
+  const posEn = (document.getElementById('f-pos-en').value.trim().toUpperCase()) || 'CM';
+  const posKo = document.getElementById('f-pos-ko').value.trim() || posEn;
+  const ageHalf = document.getElementById('f-age-half').value === 'second' ? 'second' : 'first';
+  const byRaw = Number(document.getElementById('f-by').value) || 0;
+  const by = byRaw >= 1900 && byRaw <= 2100 ? byRaw : 0;
+  const ageDec = document.getElementById('f-age-dec').value || '';
+  const emoji = document.getElementById('f-emoji').value || '⚽';
+  const rating = Math.max(40, Math.min(99, Number(document.getElementById('f-rating').value) || 75));
+  const trait = document.getElementById('f-trait').value.trim() || '성실 · 팀워크';
+  const stats = [
+    Math.max(1, Math.min(99, Number(document.getElementById('f-spd').value) || 75)),
+    Math.max(1, Math.min(99, Number(document.getElementById('f-sht').value) || 75)),
+    Math.max(1, Math.min(99, Number(document.getElementById('f-pas').value) || 75)),
+    Math.max(1, Math.min(99, Number(document.getElementById('f-def').value) || 75))
+  ];
+  const memo = document.getElementById('f-memo').value.trim() || '등록된 선수입니다.';
+
+  const prev = editingIndex !== null ? ps[editingIndex] : null;   // 회원 연결(id·memberId)은 수정해도 유지
+  const payload = normalizePlayer({
+    id: prev ? prev.id : newId(), memberId: prev ? prev.memberId : null, guest: prev ? prev.guest : true,
+    n, by, number, e: emoji, p: posEn, p2: document.getElementById('f-pos2').value, p3: document.getElementById('f-pos3').value, p4: document.getElementById('f-pos4').value, r: posKo, v: rating, t: trait, s: stats, m: memo, ageDec, ageHalf
+  }, ps.length);
+
+  const wasStarter = editingIndex !== null && xi.includes(editingIndex);
+  if (editingIndex !== null && ps[editingIndex]) {
+    ps[editingIndex] = payload;
+    chosenIndex = editingIndex;
+    alert(`#${number} ${n} (${posEn}) 선수 정보가 수정되었습니다.`);
+  } else {
+    ps.push(payload);
+    chosenIndex = ps.length - 1;
+    alert(`#${number} ${n} (${posEn}) 선수가 등록되었습니다.`);
+  }
+
+  if (wasStarter) alignSlotsToPlayerPositionCodes();
+  refreshAll();
+  persistBoard();
+  resetRegisterForm();
+};
+
+function deletePlayer(idx) {
+  const target = ps[idx];
+  if (!target) return;
+  if (!confirm(`#${target.number} ${target.n} 선수를 명단에서 삭제할까요?${target.memberId ? '\n(클럽 회원이라 회원 명단을 다시 불러오면 다시 추가됩니다)' : ''}`)) return;
+
+  ps.splice(idx, 1);
+
+  pendingSub = null;
+  const kept = xi.map((i, k) => [i, slots[k]]).filter(([i]) => i !== idx).map(([i, s]) => [i > idx ? i - 1 : i, s]);
+  xi = kept.map(a => a[0]);
+  slots = kept.map(a => a[1]);
+
+  if (editingIndex === idx) {
+    resetRegisterForm();
+  } else if (editingIndex !== null && editingIndex > idx) {
+    editingIndex -= 1;
+  }
+
+  chosenIndex = Math.max(0, Math.min(ps.length - 1, chosenIndex));
+  updateSubBanner();
+  refreshAll();
+  persistBoard();
+}
+
+function renderRegisterList() {
+  const q = document.getElementById('reg-search-input').value.trim().toLowerCase();
+  const container = document.getElementById('reg-player-list');
+  document.getElementById('all-roster-count').textContent = `총 ${ps.length}명`;
+
+  const filtered = ps
+    .map((p, idx) => ({ p, idx }))
+    .filter(({ p }) =>
+      p.n.toLowerCase().includes(q) ||
+      posList(p).join(' ').toLowerCase().includes(q) ||
+      p.r.toLowerCase().includes(q) ||
+      String(p.number).includes(q)
+    );
+
+  if (filtered.length === 0) {
+    container.innerHTML = `<div class="sub" style="padding:18px;text-align:center;">검색 조건에 맞는 선수가 없습니다.</div>`;
+    return;
+  }
+
+  container.innerHTML = filtered.map(({ p, idx }) => {
+    const isStarter = xi.includes(idx);
+    const isEditing = editingIndex === idx;
+    return `
+      <div class="reg-item ${isEditing ? 'editing' : ''}">
+        <div class="reg-item-main">
+          <span class="mini">${H(p.e)}</span>
+          <div>
+            <div>
+              <span class="reg-badge-num">#${p.number}</span>
+              <strong style="margin-left:4px;">${H(p.n)}</strong>
+              <span class="reg-pos-tag">${H(posList(p).join(' › '))}</span>${linkTag(p)}
+              <span class="reg-status ${isStarter ? 'starter' : 'sub'}">${isStarter ? '선발' : '교체'}</span>
+            </div>
+            <small style="color:#78867d;display:block;margin-top:3px;">${H(p.r)} · ${p.by ? p.by + '년생 · ' : ''}능력치 ${p.v} · ${H(p.t)}</small>
+          </div>
+        </div>
+        <div class="reg-item-btns">
+          ${ageButton(idx)}
+          <button
+            type="button"
+            class="pill-btn ${isStarter ? 'starter-on' : ''}"
+            onclick="toggleStarterStatus(${idx}, event)"
+          >${isStarter ? '선발' : '교체'}</button>
+          <button class="btn-sm edit" type="button" onclick="startEditPlayer(${idx})">수정</button>
+          <button class="btn-sm del" type="button" onclick="deletePlayer(${idx})">삭제</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+document.getElementById('reg-search-input').oninput = renderRegisterList;
+
+document.getElementById('formation-select').onchange = () => {
+  alignSlotsToPlayerPositionCodes();      // 새 포메이션에 맞춰 선수들을 다시 자리 잡음
+  refreshPitch();
+  refreshSquadManageList();
+  renderPitchStatus();
+  persistBoard();
+};
+
+document.getElementById('search-input').oninput = refreshSquadManageList;
+
+pitch.ondragover = e => e.preventDefault();
+pitch.ondrop = e => {
+  e.preventDefault();
+  const fromSlot = e.dataTransfer.getData('slot');
+  const benchIdx = e.dataTransfer.getData('benchPlayer');
+  const target = e.target.closest('.player');
+  const maxStarters = currentLayout().length;
+
+  if (fromSlot !== '') {
+    const i = Number(fromSlot);
+    if (target) {
+      const j = Number(target.dataset.slot);
+      if (j !== i) [xi[i], xi[j]] = [xi[j], xi[i]];          // 두 선수가 서로의 자리를 맞바꿈
+    } else {
+      const r = pitch.getBoundingClientRect();
+      slots[i][1] = Math.max(6, Math.min(94, (e.clientX - r.left) * 100 / r.width));
+      slots[i][2] = Math.max(8, Math.min(92, (e.clientY - r.top) * 100 / r.height));
+    }
+  } else if (benchIdx !== '') {
+    const incomingIdx = Number(benchIdx);
+    if (target) {                                              // 필드 선수와 교체: 그 자리를 그대로 이어받음
+      xi[Number(target.dataset.slot)] = incomingIdx;
+    } else if (xi.length < maxStarters) {                      // 빈 곳에 놓으면 가장 어울리는 빈자리로 투입
+      const fi = bestFreeSlot(incomingIdx);
+      if (fi >= 0) { xi.push(incomingIdx); slots.push(slotFromLayout(fi)); }
+    } else {
+      alert('선발은 11명까지입니다. 벤치 선수를 필드의 선수 위로 끌어다 놓아 교체하세요.');
+    }
+    chosenIndex = incomingIdx;
+    showProfile(incomingIdx);
+  }
+
+  refreshAll();
+  persistBoard();
+};
+
+document.getElementById('save-btn').onclick = saveLineup;
+// 경기장 전체화면: 화면을 가득 채우는 겹창 + 지원하는 브라우저는 실제 전체화면(주소창 숨김)
+// 경기장이 커진 만큼만 선수 표시를 키움 (휴대폰처럼 폭이 좁으면 그대로)
+function fitPitchScale() {
+  const w = pitch.getBoundingClientRect().width;
+  pitch.style.setProperty('--ps', Math.max(1, Math.min(1.6, w / 460)).toFixed(2));
+}
+window.addEventListener('resize', () => { if (document.querySelector('.pitch-wrap.full')) fitPitchScale(); });
+function setPitchFull(on) {
+  const wrap = document.querySelector('.pitch-wrap');
+  wrap.classList.toggle('full', on);
+  fitPitchScale();
+  document.body.classList.toggle('no-scroll', on);
+  const el = document.documentElement;
+  if (on && !document.fullscreenElement && el.requestFullscreen) el.requestFullscreen().catch(() => {});
+  if (!on && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+}
+document.getElementById('fullscreen-btn').onclick = () => setPitchFull(true);
+document.getElementById('auto-btn').onclick = () => {
+  const div = document.getElementById('division-select').value;
+  if (!confirm(`${div ? div + '대 선수를 먼저, 모자라면 윗연령 선수로' : '포지션에 맞춰'} 선발을 다시 짤까요?\n지금 경기장 배치는 바뀝니다.`)) return;
+  pendingSub = null;
+  composeForDivision(div);
+  chosenIndex = xi[0] ?? 0;
+  updateSubBanner();
+  refreshAll();
+  persistBoard();
+};
+document.getElementById('fullscreen-close').onclick = () => setPitchFull(false);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') setPitchFull(false); });
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.querySelector('.pitch-wrap.full')) setPitchFull(false); });
+document.getElementById('lineup-select').onchange = e => { if (e.target.value) loadLineup(e.target.value); };
+document.getElementById('lineup-del-btn').onclick = deleteLineup;
+document.getElementById('division-select').onchange = e => { ageFilter = e.target.value || '*'; switchDivision(e.target.value); };
+
+document.getElementById('reset-btn').onclick = () => {
+  if (!confirm('모든 선수 명단과 라인업 변경사항을 초기 상태로 되돌릴까요?')) return;
+  // 예전 버전 데이터(life-football-*)는 지우지 않고, 이 작전판만 예시 선수로 되돌린다
+  const pl = defaultPlayers.map(normalizePlayer);
+  TacticsStore.save({ format: 'cjfc-tactics', v: 1, players: pl, board: { xi: [4, 8, 2, 10, 5, 0, 6, 9, 3, 1, 7].map(i => pl[i].id) }, lineups: [] });
+  location.reload();
+};
+
+function refreshAll() {
+  refreshSquadManageList();
+  refreshPitch();
+  renderPitchStatus();
+  renderSubs();
+  renderRegisterList();
+  if (ps[chosenIndex]) {
+    showProfile(chosenIndex);
+  }
+}
+
+if (!slots || slots.length !== xi.length) alignSlotsToPlayerPositionCodes();
+document.getElementById('division-select').dataset.cur = document.getElementById('division-select').value;
+enforceDivision();
+resetRegisterForm();
+renderLineupSelect('');
+refreshAll();
+persistBoard();   // 이전 버전에서 옮겨온 데이터도 새 형식으로 바로 저장
+// ---------------------------------------------------------------- 서버(Firebase) 작전판
+// 클럽 사이트 주소로 열면(바탕화면 파일이 아니면) tactics/main 문서와 주고받는다.
+// 서버 문서: { json: 작전판 전체(JSON 글), updatedAt, by }  — 보기: 본인 확인 회원·관리자, 저장: 관리자
+const SYNC_KEY = 'cjfc-tactics-synced';
+const contentSig = d => JSON.stringify([d.players, d.board, d.boards, d.lineups]);
+function cloudStatus(text, bad) {
+  const el = document.getElementById('cloud-status');
+  if (!el) return;
+  el.hidden = false;
+  el.textContent = text;
+  el.style.color = bad ? '#a82c20' : '#4f5e55';
+}
+// 서버에서 받은 작전판을 화면에 적용
+function applyTacticsDoc(d) {
+  pendingSub = null;
+  ps = (d.players || []).map(normalizePlayer);
+  lineups = Array.isArray(d.lineups) ? d.lineups : [];
+  boards = d.boards && typeof d.boards === 'object' ? d.boards : {};
+  slots = null;
+  applyBoard(d.board);
+  const sel = document.getElementById('division-select');
+  sel.dataset.cur = sel.value;
+  ageFilter = sel.value || '*';
+  if (!slots || slots.length !== xi.length) alignSlotsToPlayerPositionCodes();
+  enforceDivision();
+  chosenIndex = xi[0] ?? 0;
+  resetRegisterForm();
+  renderLineupSelect('');
+  updateSubBanner();
+  refreshAll();
+  persistBoard();
+  localStorage.setItem(SYNC_KEY, contentSig(tacticsDoc()));
+}
+// 서버 작전판을 받았을 때: 이 컴퓨터에서 고친 게 없으면 바로 적용, 있으면 물어봄
+function onCloudDoc(d, meta, manual) {
+  const when = meta.updatedAt ? new Date(meta.updatedAt).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+  const local = tacticsDoc(), synced = localStorage.getItem(SYNC_KEY);
+  const localSig = contentSig(local), cloudSig = contentSig(d);
+  const isSample = !synced && ps.length === defaultPlayers.length && ps.every((p, i) => p.n === defaultPlayers[i].n);
+  const untouched = synced ? synced === localSig : isSample;
+  if (localSig !== cloudSig && !untouched && !manual &&
+      !confirm(`서버 작전판(${when} 저장)과 이 컴퓨터의 작전판이 다릅니다.\n서버 작전판을 불러올까요?\n(취소하면 이 컴퓨터 것을 그대로 씁니다. 관리자는 '서버에 저장'으로 올릴 수 있어요)`)) {
+    cloudStatus(`☁ 서버 작전판(${when})과 다름 · 이 컴퓨터 것 사용 중`);
+    return;
+  }
+  applyTacticsDoc(d);
+  cloudStatus(`☁ 서버 작전판 불러옴 (${when} 저장)`);
+}
+
+</script>
+<script type="module">
+// 클럽 사이트(https)에서 열었을 때만 Firebase 연결. 로그인 정보는 같은 사이트의 클럽 앱과 함께 씀
+if (location.protocol.startsWith('http')) (async () => {
+  const box = document.getElementById('cloud-actions');
+  try {
+    const { cfg } = await import('./firebase-config.js');
+    const V = 'https://www.gstatic.com/firebasejs/10.12.2/';
+    const { initializeApp } = await import(V + 'firebase-app.js');
+    const { getAuth, onAuthStateChanged } = await import(V + 'firebase-auth.js');
+    const { getFirestore, doc, getDoc, setDoc } = await import(V + 'firebase-firestore.js');
+    const app = initializeApp(cfg), auth = getAuth(app), db = getFirestore(app);
+    const ref = doc(db, 'tactics', 'main');
+    box.hidden = false;
+    const load = async manual => {
+      if (!auth.currentUser) { cloudStatus('☁ 클럽 앱에서 본인 확인(또는 관리자 로그인)을 하면 서버 작전판을 불러옵니다', true); return; }
+      cloudStatus('☁ 서버 작전판 확인 중…');
+      try {
+        const s = await getDoc(ref);
+        if (!s.exists()) { cloudStatus('☁ 서버에 저장된 작전판이 아직 없습니다'); return; }
+        onCloudDoc(JSON.parse(s.data().json), s.data(), manual);
+      } catch (e) {
+        cloudStatus(e.code === 'permission-denied' ? '☁ 본인 확인한 회원과 관리자만 서버 작전판을 볼 수 있어요' : '☁ 서버 작전판을 불러오지 못했어요: ' + (e.code || e.message), true);
+      }
+    };
+    document.getElementById('cloud-load-btn').onclick = () => load(true);
+    document.getElementById('cloud-save-btn').onclick = async () => {
+      if (!auth.currentUser) { alert('클럽 앱에서 관리자로 로그인한 뒤 저장할 수 있어요.'); return; }
+      if (!confirm('지금 작전판(선수 명단·작전 목록 포함)을 서버에 저장할까요?\n다른 사람이 열면 이 작전판이 보입니다.')) return;
+      try {
+        const d = tacticsDoc();
+        await setDoc(ref, { json: JSON.stringify(d), updatedAt: Date.now(), by: auth.currentUser.email || '' });
+        localStorage.setItem(SYNC_KEY, contentSig(d));
+        cloudStatus('☁ 서버에 저장했습니다 (' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) + ')');
+      } catch (e) {
+        alert(e.code === 'permission-denied' ? '관리자만 서버에 저장할 수 있어요. 클럽 앱에서 관리자로 로그인해 주세요.' : '저장하지 못했어요: ' + (e.code || e.message));
+      }
+    };
+    let first = true;
+    onAuthStateChanged(auth, () => { if (first) { first = false; load(false); } });
+  } catch (e) {
+    box.hidden = false;
+    cloudStatus('☁ 서버 연결 도구를 불러오지 못했어요 (인터넷 연결 확인)', true);
+  }
+})();
+</script>
+</body>
+</html>
