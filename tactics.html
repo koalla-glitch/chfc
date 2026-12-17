@@ -178,6 +178,13 @@ body.no-scroll{overflow:hidden}
   .card{padding:14px}
   .form-row{grid-template-columns:1fr}
 }
+/* 보기 전용(감독·관리자가 아님): 선수 선발·수정 도구를 숨김 */
+body.ro label.file-pick-label, body.ro #paste-json-btn, body.ro #reset-btn, body.ro #cloud-save-btn,
+body.ro #tab-register, body.ro #auto-btn, body.ro #save-btn, body.ro #lineup-del-btn, body.ro #lineup-name,
+body.ro .sub-in, body.ro #go-edit-selected { display: none !important; }
+body.ro #formation-select { pointer-events: none; opacity: .75; }
+#role-badge { display: inline-block; margin-left: 8px; padding: 2px 10px; border-radius: 999px; font-size: 13px; background: #eef3ef; color: #2f5d43; }
+#role-badge.ro { background: #fff4e5; color: #8a4b00; }
 </style>
 </head>
 <body>
@@ -207,11 +214,11 @@ body.no-scroll{overflow:hidden}
       <button class="button secondary" id="reset-btn" type="button">초기화</button>
       <span id="cloud-actions" class="head-actions" hidden>
         <button class="button outline" id="cloud-load-btn" type="button" title="서버에 저장된 작전판을 불러옵니다">☁ 서버에서 불러오기</button>
-        <button class="button" id="cloud-save-btn" type="button" title="관리자만: 지금 작전판을 서버에 저장합니다">☁ 서버에 저장</button>
+        <button class="button" id="cloud-save-btn" type="button" title="감독·관리자만: 지금 작전판을 서버에 저장합니다">☁ 서버에 저장</button>
       </span>
     </div>
   </header>
-  <div id="cloud-status" class="sub" hidden style="margin:-10px 0 12px;font-weight:bold"></div>
+  <div class="sub" style="margin:-10px 0 12px;font-weight:bold"><span id="cloud-status" hidden></span><span id="role-badge" hidden></span></div>
 
   <div class="view active" id="view-board">
     <div class="grid">
@@ -723,6 +730,21 @@ const formationLayouts = {
 
 const WARN_COST = 24;      // 이 값보다 어긋나면 "포지션 어긋남" 표시
 let pendingSub = null;     // 교체 투입 대기 중인 벤치 선수
+// 선수 선발·수정 권한: 바탕화면 파일로 열면 누구나, 클럽 사이트에서 열면 감독·관리자만 (확인 전에는 보기 전용)
+let CAN_EDIT = !location.protocol.startsWith('http');
+function denyEdit() {
+  if (CAN_EDIT) return false;
+  alert('선수 선발·수정은 감독과 관리자만 할 수 있어요.');
+  return true;
+}
+function setEditMode(on, who) {
+  CAN_EDIT = on;
+  document.body.classList.toggle('ro', !on);
+  const b = document.getElementById('role-badge');
+  if (b) { b.hidden = false; b.className = on ? '' : 'ro'; b.textContent = on ? '✏ ' + who + ' · 수정 가능' : '👀 보기 전용 (선발·수정은 감독·관리자)'; }
+  if (!on) { pendingSub = null; if (document.getElementById('view-register').classList.contains('active')) switchView('board'); }
+  if (typeof refreshAll === 'function' && slots) { updateSubBanner(); refreshAll(); }
+}
 
 function currentLayout() {
   const sel = document.getElementById('formation-select');
@@ -804,6 +826,7 @@ function updateSubBanner() {
   document.getElementById('sub-cancel').onclick = cancelSubstitution;
 }
 function startSubstitution(idx) {
+  if (denyEdit()) return;
   if (xi.length < currentLayout().length) { toggleStarterStatus(idx); return; }
   pendingSub = idx;
   updateSubBanner();
@@ -811,6 +834,7 @@ function startSubstitution(idx) {
 }
 function cancelSubstitution() { pendingSub = null; updateSubBanner(); refreshPitch(); }
 function doSubstitute(slotIdx) {
+  if (denyEdit()) return;
   const incoming = pendingSub;
   pendingSub = null;
   if (incoming === null || !ps[incoming]) return;
@@ -994,6 +1018,7 @@ function renderLineupSelect(selectedId) {
   sel.value = selectedId || '';
 }
 function saveLineup() {
+  if (denyEdit()) return;
   const nameEl = document.getElementById('lineup-name');
   const name = nameEl.value.trim();
   if (!name) {
@@ -1037,6 +1062,7 @@ function loadLineup(id) {
   if (missing > 0) alert(`명단에서 빠진 선수 ${missing}명은 작전에서 제외했습니다.`);
 }
 function deleteLineup() {
+  if (denyEdit()) return;
   const id = document.getElementById('lineup-select').value;
   const l = lineups.find(x => x.id === id);
   if (!l) { alert('지울 작전을 목록에서 먼저 고르세요.'); return; }
@@ -1048,6 +1074,7 @@ function deleteLineup() {
 
 // ---------------------------------------------------------------- 불러오기·내보내기
 function importFromText(rawText) {
+  if (denyEdit()) return;
   const cleaned = String(rawText || '').replace(/^﻿/, '').trim();
   if (!cleaned) { alert('JSON 내용이 비어 있습니다.'); return; }
   const parsed = JSON.parse(cleaned);
@@ -1076,6 +1103,7 @@ function importFromText(rawText) {
 }
 
 document.getElementById('json-file-input').addEventListener('change', e => {
+  if (denyEdit()) { e.target.value = ''; return; }
   const file = e.target.files && e.target.files[0];
   if (!file) return;
   const reader = new FileReader();
@@ -1089,6 +1117,7 @@ document.getElementById('json-file-input').addEventListener('change', e => {
 });
 
 document.getElementById('paste-json-btn').addEventListener('click', () => {
+  if (denyEdit()) return;
   const text = prompt('JSON 내용을 붙여넣고 확인을 눌러주세요:');
   if (text === null) return;
   try { importFromText(text); }
@@ -1106,6 +1135,7 @@ document.getElementById('export-json-btn').addEventListener('click', () => {
 });
 
 document.getElementById('member-file-input').addEventListener('change', async e => {
+  if (denyEdit()) { e.target.value = ''; return; }
   const file = e.target.files && e.target.files[0];
   if (!file) return;
   try {
@@ -1179,6 +1209,7 @@ function toggleStarterStatus(idx, event) {
 }
 
 function switchView(viewName) {
+  if (viewName !== 'board' && denyEdit()) return;
   const isBoard = viewName === 'board';
   document.getElementById('view-board').classList.toggle('active', isBoard);
   document.getElementById('view-register').classList.toggle('active', !isBoard);
@@ -1403,7 +1434,7 @@ function refreshPitch() {
     const off = rank < 0;
     const el = document.createElement('div');
     el.className = 'player' + (off ? ' warn' : '') + (under ? ' under' : '') + (pendingSub !== null ? ' pickable' : '');
-    el.draggable = pendingSub === null;
+    el.draggable = CAN_EDIT && pendingSub === null;
     el.dataset.slot = i;
     el.style.left = s[1] + '%';
     el.style.top = s[2] + '%';
@@ -1440,7 +1471,7 @@ function renderSubs() {
     const isSecondAge = ag.half === 'second';
     const el = document.createElement('span');
     el.className = 'subplayer';
-    el.draggable = true;
+    el.draggable = CAN_EDIT;
     el.innerHTML = `
       <span>${H(p.e)}</span>
       <span class="sub-num" style="${isSecondAge ? 'background:#c92a2a;color:#fff;' : ''}">#${p.number}</span>
@@ -1460,6 +1491,7 @@ function renderSubs() {
 }
 
 function startEditPlayer(idx) {
+  if (denyEdit()) return;
   const p = ps[idx];
   if (!p) return;
   editingIndex = idx;
@@ -1525,6 +1557,7 @@ document.getElementById('go-edit-selected').onclick = () => {
 
 document.getElementById('player-form').onsubmit = e => {
   e.preventDefault();
+  if (denyEdit()) return;
   const n = document.getElementById('f-name').value.trim();
   if (!n) return;
 
@@ -1570,6 +1603,7 @@ document.getElementById('player-form').onsubmit = e => {
 };
 
 function deletePlayer(idx) {
+  if (denyEdit()) return;
   const target = ps[idx];
   if (!target) return;
   if (!confirm(`#${target.number} ${target.n} 선수를 명단에서 삭제할까요?${target.memberId ? '\n(클럽 회원이라 회원 명단을 다시 불러오면 다시 추가됩니다)' : ''}`)) return;
@@ -1647,6 +1681,7 @@ function renderRegisterList() {
 document.getElementById('reg-search-input').oninput = renderRegisterList;
 
 document.getElementById('formation-select').onchange = () => {
+  if (denyEdit()) { document.getElementById('formation-select').value = (boards[document.getElementById('division-select').value] || {}).formation || document.getElementById('formation-select').value; return; }
   alignSlotsToPlayerPositionCodes();      // 새 포메이션에 맞춰 선수들을 다시 자리 잡음
   refreshPitch();
   refreshSquadManageList();
@@ -1659,6 +1694,7 @@ document.getElementById('search-input').oninput = refreshSquadManageList;
 pitch.ondragover = e => e.preventDefault();
 pitch.ondrop = e => {
   e.preventDefault();
+  if (denyEdit()) return;
   const fromSlot = e.dataTransfer.getData('slot');
   const benchIdx = e.dataTransfer.getData('benchPlayer');
   const target = e.target.closest('.player');
@@ -1711,6 +1747,7 @@ function setPitchFull(on) {
 }
 document.getElementById('fullscreen-btn').onclick = () => setPitchFull(true);
 document.getElementById('auto-btn').onclick = () => {
+  if (denyEdit()) return;
   const div = document.getElementById('division-select').value;
   if (!confirm(`${div ? div + '대 선수를 먼저, 모자라면 윗연령 선수로' : '포지션에 맞춰'} 선발을 다시 짤까요?\n지금 경기장 배치는 바뀝니다.`)) return;
   pendingSub = null;
@@ -1728,6 +1765,7 @@ document.getElementById('lineup-del-btn').onclick = deleteLineup;
 document.getElementById('division-select').onchange = e => { ageFilter = e.target.value || '*'; switchDivision(e.target.value); };
 
 document.getElementById('reset-btn').onclick = () => {
+  if (denyEdit()) return;
   if (!confirm('모든 선수 명단과 라인업 변경사항을 초기 상태로 되돌릴까요?')) return;
   // 예전 버전 데이터(life-football-*)는 지우지 않고, 이 작전판만 예시 선수로 되돌린다
   const pl = defaultPlayers.map(normalizePlayer);
@@ -1793,7 +1831,7 @@ function onCloudDoc(d, meta, manual) {
   const localSig = contentSig(local), cloudSig = contentSig(d);
   const isSample = !synced && ps.length === defaultPlayers.length && ps.every((p, i) => p.n === defaultPlayers[i].n);
   const untouched = synced ? synced === localSig : isSample;
-  if (localSig !== cloudSig && !untouched && !manual &&
+  if (CAN_EDIT && localSig !== cloudSig && !untouched && !manual &&
       !confirm(`서버 작전판(${when} 저장)과 이 컴퓨터의 작전판이 다릅니다.\n서버 작전판을 불러올까요?\n(취소하면 이 컴퓨터 것을 그대로 씁니다. 관리자는 '서버에 저장'으로 올릴 수 있어요)`)) {
     cloudStatus(`☁ 서버 작전판(${when})과 다름 · 이 컴퓨터 것 사용 중`);
     return;
@@ -1829,7 +1867,7 @@ if (location.protocol.startsWith('http')) (async () => {
     };
     document.getElementById('cloud-load-btn').onclick = () => load(true);
     document.getElementById('cloud-save-btn').onclick = async () => {
-      if (!auth.currentUser) { alert('클럽 앱에서 관리자로 로그인한 뒤 저장할 수 있어요.'); return; }
+      if (!auth.currentUser || denyEdit()) { if (!auth.currentUser) alert('클럽 앱에서 감독(본인 확인) 또는 관리자로 로그인한 뒤 저장할 수 있어요.'); return; }
       if (!confirm('지금 작전판(선수 명단·작전 목록 포함)을 서버에 저장할까요?\n다른 사람이 열면 이 작전판이 보입니다.')) return;
       try {
         const d = tacticsDoc();
@@ -1837,11 +1875,24 @@ if (location.protocol.startsWith('http')) (async () => {
         localStorage.setItem(SYNC_KEY, contentSig(d));
         cloudStatus('☁ 서버에 저장했습니다 (' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) + ')');
       } catch (e) {
-        alert(e.code === 'permission-denied' ? '관리자만 서버에 저장할 수 있어요. 클럽 앱에서 관리자로 로그인해 주세요.' : '저장하지 못했어요: ' + (e.code || e.message));
+        alert(e.code === 'permission-denied' ? '감독과 관리자만 서버에 저장할 수 있어요.' : '저장하지 못했어요: ' + (e.code || e.message));
       }
     };
     let first = true;
-    onAuthStateChanged(auth, () => { if (first) { first = false; load(false); } });
+    // 누가 열었는지 확인: 관리자(이메일 로그인) / 감독(settings/tactics 의 coaches 에 있는 본인 확인 회원) / 그 밖은 보기 전용
+    const checkRole = async u => {
+      if (!u) return setEditMode(false);
+      if (!u.isAnonymous) return setEditMode(true, '관리자');
+      try {
+        const [l, st] = await Promise.all([getDoc(doc(db, 'links', u.uid)), getDoc(doc(db, 'settings', 'tactics'))]);
+        const mid = l.exists() ? l.data().memberId : null;
+        const coaches = st.exists() ? (st.data().coaches || []) : [];
+        const i = mid ? coaches.indexOf(mid) : -1;
+        if (i >= 0) return setEditMode(true, '감독 ' + ((st.data().coachNames || [])[i] || ''));
+      } catch (e) {}
+      setEditMode(false);
+    };
+    onAuthStateChanged(auth, async u => { await checkRole(u); if (first) { first = false; load(false); } });
   } catch (e) {
     box.hidden = false;
     cloudStatus('☁ 서버 연결 도구를 불러오지 못했어요 (인터넷 연결 확인)', true);
