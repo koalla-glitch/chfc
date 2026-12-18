@@ -161,6 +161,9 @@ textarea.form-control{resize:vertical;min-height:68px}
 .link-tag{display:inline-block;font-size:9px;font-weight:bold;padding:1px 5px;border-radius:5px;margin-left:4px;border:1px solid #c7d4ca;color:#4f5e55;background:#fff}
 .link-tag.guest{border-color:#f0cf7a;color:#7a4b00;background:#fff7d6}
 .link-tag.fresh{border-color:#f4a261;color:#fff;background:#e76f51}
+button.link-tag{cursor:pointer;font-family:inherit;line-height:normal}
+button.link-tag:hover{filter:brightness(.95);text-decoration:underline}
+body.ro button.link-tag{cursor:default;text-decoration:none}
 body.online .json-only{display:none!important}
 body.ro #roster-sync-btn{display:none!important}
 .player.under .avatar{filter:grayscale(1);opacity:.75}
@@ -291,7 +294,7 @@ body.ro #tab-register, body.ro #go-edit-selected { display: none !important; }
             <span class="count" id="starters-count">선발 11명</span>
           </h3>
           <div class="age-tabs" id="age-tabs"></div>
-          <input class="search" id="search-input" placeholder="⌕ 이름, 번호, 포지션(CB, ST...), 60대 후반, 게스트 검색">
+          <input class="search" id="search-input" placeholder="⌕ 이름, 번호, 포지션(CB, ST...), 60대 후반, 용병 검색">
           <div id="squad-manage-list"></div>
           <div class="hint" style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:8px;">
             <span>[선발/교체]로 투입을 바꾸세요. 연령대는 출생연도로 자동 계산되고(후반은 붉은색), 출생연도가 없는 선수(✎)만 눌러서 전반/후반을 바꿉니다.</span>
@@ -477,7 +480,7 @@ body.ro #tab-register, body.ro #go-edit-selected { display: none !important; }
           <div>
             <div class="eyebrow">REGISTERED PLAYERS</div>
             <h2>등록된 전체 선수 명단</h2>
-            <div class="sub">회원·게스트 구분과 연령대(출생연도로 자동, 후반은 붉은색), 선발/교체를 한눈에 봅니다</div>
+            <div class="sub">회원·용병 구분(표시를 누르면 바뀜)과 연령대(출생연도로 자동, 후반은 붉은색), 선발/교체를 한눈에 봅니다</div>
           </div>
           <span class="count" id="all-roster-count">14명</span>
         </div>
@@ -503,7 +506,7 @@ body.ro #tab-register, body.ro #go-edit-selected { display: none !important; }
       - 선수 명단은 클럽 앱 회원명부(members)에서 온다(사이트에서 열면 자동, 바탕화면 파일은 엑셀). 새 회원만 기본값(fresh)으로
         추가하고, 이미 있는 선수의 포지션·능력치·등번호는 명단을 다시 불러와도 바꾸지 않는다.
       - memberId : 앱에서는 members 문서 id. 이 파일에서는 'name:이름' (앱에 붙일 때 이름으로 id 를 찾아 바꾼다)
-      - guest:true 는 회원 명단에 없는 선수(용병·초청 선수).
+      - guest:true 는 회원 명단에 없는 선수. merc(true/false)는 감독이 회원·용병 표시를 눌러 정한 값(있으면 guest보다 우선).
       - 전화번호는 읽기만 하고 저장하지 않는다.
    ===================================================================== */
 const TACTICS_CONFIG = {
@@ -624,6 +627,7 @@ function normalizePlayer(item, idx) {
     id: String(item.id || memberId || newId()),
     memberId,
     guest: !!item.guest,
+    ...(typeof item.merc === 'boolean' ? { merc: item.merc } : {}),   // 감독이 고른 회원/용병 구분 (없으면 guest를 따름)
     fresh: !!item.fresh,   // 회원명부·엑셀에서 새로 들어와 감독이 아직 정보를 안 맞춘 선수
     n: String(item.n || item.name || ('선수' + (idx + 1))).trim(),
     by: by >= 1900 && by <= 2100 ? by : 0,
@@ -901,8 +905,8 @@ function renderPitchStatus() {
   }
   if (under.length) chips.push(`<span class="st-chip bad">⚠ ${div}대 연령 미달 ${under.length}명: ${under.map(x => `${H(x.p.n)}(${AgeRules.label(x.a)})`).join(', ')}</span>`);
   if (unknown.length) chips.push(`<span class="st-chip bad">연령 미확인 ${unknown.length}명: ${unknown.map(x => H(x.p.n)).join(', ')}</span>`);
-  const guests = ages.filter(x => x.p.guest).length;
-  if (guests) chips.push(`<span class="st-chip">게스트 ${guests}명</span>`);
+  const guests = ages.filter(x => isMerc(x.p)).length;
+  if (guests) chips.push(`<span class="st-chip">용병 ${guests}명</span>`);
   const bad = slots.map((s, k) => ({ p: ps[xi[k]], s })).filter(({ p, s }) => p && slotRank(p, layout[s[3]] || s) < 0);
   chips.push(bad.length
     ? `<span class="st-chip bad">⚠ 포지션 어긋남 ${bad.length}명: ${bad.map(({ p, s }) => `${H(p.n)}(${H(posList(p).join('/'))}→${s[0]})`).join(', ')}</span>`
@@ -1236,11 +1240,21 @@ function numBadge(p, size) {
   const second = AgeRules.of(p).half === 'second';
   return `<span class="list-num ${second ? 'second' : ''} ${size || ''}">${Number(p.number) || ''}</span>`;
 }
-function linkTag(p) {
-  if (p.fresh) return '<span class="link-tag fresh" title="회원명부에서 새로 들어온 선수. 선수등록·수정에서 포지션·능력치를 맞춰 주세요">새 회원</span>';
-  if (p.guest) return '<span class="link-tag guest" title="회원 명단에 없는 선수">게스트</span>';
-  if (p.memberId) return '<span class="link-tag" title="클럽 회원과 연결됨">회원</span>';
-  return '';
+// 회원/용병 구분: 감독이 눌러 바꾼 값(merc)이 있으면 그것, 없으면 회원명부에 없는 선수(guest)를 용병으로 본다
+function isMerc(p) { return typeof p.merc === 'boolean' ? p.merc : !!p.guest; }
+function linkTag(p, idx) {
+  const m = isMerc(p);
+  const tag = `<button type="button" class="link-tag ${m ? 'guest' : ''}" title="눌러서 ${m ? '회원' : '용병'}으로 바꾸기" onclick="toggleMerc(${idx}, event)">${m ? '용병' : '회원'}</button>`;
+  return tag + (p.fresh ? '<span class="link-tag fresh" title="회원명부에서 새로 들어온 선수. 선수등록·수정에서 포지션·능력치를 맞춰 주세요">새 회원</span>' : '');
+}
+// '회원' ↔ '용병' 표시를 눌러 서로 바꿈 (감독·관리자만). 회원명부를 다시 불러와도 이 선택은 그대로 둔다
+function toggleMerc(idx, event) {
+  if (event) event.stopPropagation();
+  const p = ps[idx];
+  if (!p || denyEdit()) return;
+  p.merc = !isMerc(p);
+  refreshAll();
+  persistBoard();
 }
 
 function toggleStarterStatus(idx, event) {
@@ -1287,7 +1301,7 @@ function showProfile(index) {
   chosenIndex = index;
   const ag = AgeRules.of(a);
   const ageText = AgeRules.label(ag) + (a.by ? ` (${a.by}년생 · ${ag.age}세)` : ' (출생연도 미입력)');
-  const linkText = a.guest ? ' · 게스트' : a.memberId ? ' · 클럽 회원' : '';
+  const linkText = isMerc(a) ? ' · 용병' : a.memberId ? ' · 클럽 회원' : '';
   document.getElementById('big').textContent = a.e;
   document.getElementById('name').innerHTML = `${numBadge(a, 'lg')}${H(a.n)}`;
   document.getElementById('role').textContent = `주 포지션 · ${a.r} · ${ageText}${linkText}`;
@@ -1422,7 +1436,7 @@ function refreshSquadManageList() {
         <div class="squad-info">
           <span class="mini">${H(p.e)}</span>
           <div>
-            <strong>${numBadge(p)}${H(p.n)}</strong>${linkTag(p)}
+            <strong>${numBadge(p)}${H(p.n)}</strong>${linkTag(p, idx)}
             <small>${isStarter ? `선발(${H(slotPos)})` : '교체/후보'} · ${H(posList(p).join('·'))} · 능력치 ${p.v}</small>
           </div>
         </div>
@@ -1445,7 +1459,7 @@ function refreshSquadManageList() {
   document.querySelectorAll('#squad-manage-list .squad-row').forEach(el => {
     const idx = Number(el.dataset.id);
     const p = ps[idx];
-    const ageWord = AgeRules.label(AgeRules.of(p)) + (p.guest ? ' 게스트' : p.memberId ? ' 회원' : '');
+    const ageWord = AgeRules.label(AgeRules.of(p)) + (isMerc(p) ? ' 용병' : p.memberId ? ' 회원' : '');
     const starterWord = xi.includes(idx) ? '선발' : '교체';
     const inTab = ageFilter === '*' || ageKeyOf(p) === ageFilter;
     const match = inTab && (
@@ -1583,7 +1597,7 @@ function startEditPlayer(idx) {
 function resetRegisterForm() {
   editingIndex = null;
   document.getElementById('form-heading').textContent = '새 선수 등록';
-  document.getElementById('form-sub').textContent = '회원은 위의 \'회원 명단(엑셀)\'로 불러오는 것이 좋습니다. 여기서 직접 넣은 선수는 게스트(용병·초청)로 표시됩니다';
+  document.getElementById('form-sub').textContent = '회원은 위의 \'회원 명단(엑셀)\'로 불러오는 것이 좋습니다. 여기서 직접 넣은 선수는 용병으로 표시됩니다. 선수 옆 회원·용병 표시를 누르면 서로 바뀝니다';
   document.getElementById('submit-player-btn').textContent = '선수 등록하기';
   document.getElementById('player-form').reset();
   document.getElementById('f-number').value = ps.length + 1;
@@ -1636,7 +1650,7 @@ document.getElementById('player-form').onsubmit = e => {
 
   const prev = editingIndex !== null ? ps[editingIndex] : null;   // 회원 연결(id·memberId)은 수정해도 유지
   const payload = normalizePlayer({
-    id: prev ? prev.id : newId(), memberId: prev ? prev.memberId : null, guest: prev ? prev.guest : true,
+    id: prev ? prev.id : newId(), memberId: prev ? prev.memberId : null, guest: prev ? prev.guest : true, merc: prev ? prev.merc : undefined,
     n, by, number, e: emoji, p: posEn, p2: document.getElementById('f-pos2').value, p3: document.getElementById('f-pos3').value, p4: document.getElementById('f-pos4').value, r: posKo, v: rating, t: trait, s: stats, m: memo, ageDec, ageHalf
   }, ps.length);
 
@@ -1713,7 +1727,7 @@ function renderRegisterList() {
             <div>
               ${numBadge(p, 'md')}
               <strong>${H(p.n)}</strong>
-              <span class="reg-pos-tag">${H(posList(p).join(' › '))}</span>${linkTag(p)}
+              <span class="reg-pos-tag">${H(posList(p).join(' › '))}</span>${linkTag(p, idx)}
               <span class="reg-status ${isStarter ? 'starter' : 'sub'}">${isStarter ? '선발' : '교체'}</span>
             </div>
             <small style="color:#78867d;display:block;margin-top:3px;">${H(p.r)} · ${p.by ? p.by + '년생 · ' : ''}능력치 ${p.v} · ${H(p.t)}</small>
