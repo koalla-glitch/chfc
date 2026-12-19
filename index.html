@@ -56,13 +56,15 @@ body.chat{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .cm .tm{font-size:11px;color:var(--mut);white-space:nowrap;text-align:right}.cm:not(.me) .tm{text-align:left}
 .cm .del{background:none!important;color:var(--mut)!important;font-size:11px;padding:0;border-radius:0;text-decoration:underline}
 .cday{text-align:center;margin:16px 0 4px}.cday span{background:var(--bd);color:var(--mut);font-size:12px;padding:3px 12px;border-radius:99px}
+#idm{position:fixed;inset:0;background:#000a;z-index:41;display:flex;align-items:center;justify-content:center;padding:16px}#idm[hidden]{display:none}#idf{background:var(--card);color:var(--tx);border-radius:16px;padding:16px;width:100%;max-width:380px;max-height:90vh;overflow:auto}#idf .card{margin:0;box-shadow:none}
 </style>
 <header><img src="icon-192.png" alt="" data-club="short"><div><h1 data-club="name"></h1><small id="who">연결 중…</small></div><button data-th="1" class="sec" title="화면 모드" style="margin-left:auto;color:#ffc400;border-color:#ffc400;padding:6px 10px">🌓</button><a id="tacb" class="pcOnly" href="tactics.html" target="cjfc-tactics" title="테스트용 작전판 (PC 전용, 새 창)">⚽ 테스트용작전판</a><button id="chb" class="sec chb" style="color:#ffc400;border-color:#ffc400">채팅방<i id="chn" hidden></i></button><button id="lg" class="sec" style="color:#ffc400;border-color:#ffc400">관리자</button><nav><button data-t="b" class="on">공지</button><button data-t="c" data-club="tab"></button><button data-t="n">친선</button><button data-t="e">대회</button><button data-t="p">사진</button><button data-t="m" id="tm">회원</button><button data-t="l">회비</button><button data-t="s" id="smsb" hidden title="회원에게 문자 보내기 (관리자만 보임)" style="white-space:nowrap">📱 문자</button></nav></header>
 <main id="m"></main>
 <div id="cbar" hidden><div class="in"><div id="emj" hidden><button type="button" data-em="😀">😀</button><button type="button" data-em="😂">😂</button><button type="button" data-em="🥰">🥰</button><button type="button" data-em="😍">😍</button><button type="button" data-em="😊">😊</button><button type="button" data-em="😉">😉</button><button type="button" data-em="😎">😎</button><button type="button" data-em="🤔">🤔</button><button type="button" data-em="😮">😮</button><button type="button" data-em="😢">😢</button><button type="button" data-em="😭">😭</button><button type="button" data-em="😡">😡</button><button type="button" data-em="👍">👍</button><button type="button" data-em="👏">👏</button><button type="button" data-em="🙏">🙏</button><button type="button" data-em="💪">💪</button><button type="button" data-em="❤️">❤️</button><button type="button" data-em="💙">💙</button><button type="button" data-em="🔥">🔥</button><button type="button" data-em="🎉">🎉</button><button type="button" data-em="⚽">⚽</button><button type="button" data-em="🏆">🏆</button><button type="button" data-em="🥇">🥇</button><button type="button" data-em="🍺">🍺</button></div><div class="row"><button type="button" class="eb" id="ceb" title="이모티콘">😊</button><textarea id="ct" maxlength="500" rows="1" placeholder="메시지를 입력하세요"></textarea><button type="button" class="sb" id="csend">전송</button></div></div></div>
-<div class="mut" style="text-align:center;font-size:11px;padding:8px">앱 버전 57 <button data-th="1" data-thl="1" class="sec" style="padding:3px 10px;font-size:11px;margin-left:6px">화면 모드: 자동</button> <button id="dg" class="sec" style="padding:3px 10px;font-size:11px;margin-left:6px">연결 점검</button></div>
+<div class="mut" style="text-align:center;font-size:11px;padding:8px">앱 버전 58 <button data-th="1" data-thl="1" class="sec" style="padding:3px 10px;font-size:11px;margin-left:6px">화면 모드: 자동</button> <button id="dg" class="sec" style="padding:3px 10px;font-size:11px;margin-left:6px">연결 점검</button></div>
 <div id="toast" hidden></div>
 <div id="lgm" hidden><form id="lgf" autocomplete="on"><b>관리자 로그인</b><div class="row" style="margin:8px 0"><button type="button" data-lm="mail" class="sec" style="flex:1">총괄 관리자<br>(이메일)</button><button type="button" data-lm="id" class="sec" style="flex:1"><span data-club="staffRole"></span><br>(아이디)</button></div><input id="le" name="username" type="text" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="이메일" required><div style="position:relative"><input id="lp" name="password" type="password" autocomplete="current-password" placeholder="비밀번호" required style="padding-right:70px"><button type="button" id="lv" class="sec" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);padding:4px 10px;font-size:12px">보기</button></div><div id="lerr" style="color:var(--red);font-size:13px;min-height:18px;margin:4px 0"></div><div class="row"><button type="submit">로그인</button><button type="button" id="lx" class="sec">취소</button></div><div id="lhint" class="mut" style="font-size:12px;line-height:1.5;margin-top:8px"></div><button type="button" id="lr" class="sec" style="width:100%;margin-top:10px;font-size:13px">처음이거나 비밀번호를 잊었어요 (재설정 메일 받기)</button></form></div>
+<div id="idm" hidden><div id="idf"></div></div>
 <div id="ov" hidden><div id="obar"><button type="button" id="ob1">← 돌아가기</button><button type="button" id="ob2">✕ 닫기</button></div><img alt=""><div id="oc"></div></div>
 <div id="inst" class="sheet" hidden></div>
 
@@ -297,7 +299,7 @@ const albumView=()=>{const a=S.albums.find(x=>x.id===S.album)||{},ph=S.ap,cv=ph.
  const addHtml=S.admin?`<div class="card" style="margin-top:16px"><b>사진 추가</b> <span class="mut">(현재 ${ph.length}장 · 최대 20장)</span>${room>0?'<input id="af" type="file" accept="image/*" multiple><button id="au" style="width:100%">추가하기</button>':'<p class="mut" style="margin:6px 0 0">20장이 가득 찼어요. 먼저 사진을 삭제해 주세요.</p>'}<div class="mut" id="as" style="margin-top:6px">${H(S.as||'')}</div></div><div style="margin-top:12px"><button class="sec" data-da="${S.album}">이 앨범 삭제</button></div>`:'';
  return bar+title+coverHtml+restHtml+addHtml};
 const byName=()=>[...S.members].sort((a,b)=>a.name.localeCompare(b.name,'ko'));
-const idCard=()=>`<div class="card" style="border:2px solid #ffc400"><b>처음 한 번 본인 확인</b><p class="mut" style="margin:4px 0">내 이름을 고르고 전화번호 뒷 4자리를 입력해 주세요.</p>${S.names.length?`<select id="mn"><option value="">이름 선택</option>${[...S.names].sort((a,b)=>a.name.localeCompare(b.name,'ko')).map(m=>`<option value="${m.id}">${H(m.name)}</option>`).join('')}</select><input id="m4" inputmode="numeric" maxlength="4" placeholder="전화번호 뒷 4자리"><button id="mb">확인</button><div class="mut" id="ms"></div>`:'<p class="mut">등록된 회원 명단이 없습니다. '+H(CLUB.staffRole)+'에게 문의해 주세요.</p>'}</div>`;
+const idCard=(p='')=>`<div class="card" style="border:2px solid #ffc400"><b>${p?'본인 확인':'처음 한 번 본인 확인'}</b><p class="mut" style="margin:4px 0">내 이름을 고르고 전화번호 뒷 4자리를 입력해 주세요.</p>${S.names.length?`<select id="${p}mn"><option value="">이름 선택</option>${[...S.names].sort((a,b)=>a.name.localeCompare(b.name,'ko')).map(m=>`<option value="${m.id}">${H(m.name)}</option>`).join('')}</select><input id="${p}m4" inputmode="numeric" maxlength="4" placeholder="전화번호 뒷 4자리"><button id="${p}mb">확인</button><div class="mut" id="${p}ms"></div>`:'<p class="mut">등록된 회원 명단이 없습니다. '+H(CLUB.staffRole)+'에게 문의해 주세요.</p>'}</div>`;
 const phHtml=m=>{const kk=S.admin?(S.keys[m.id]||{}):{},ph=kk.phone||((S.admin||meOk())?S.contacts[m.id]:'')||'';return ph?`<a href="tel:${H(String(ph).replace(/\D/g,''))}" style="color:var(--tx);text-decoration:none;white-space:nowrap">${H(fmtPh(ph))}</a>`:(S.admin&&kk.last4?`<span class="mut">····${H(kk.last4)}</span>`:'')};
 const subMenu=L=>`<div class="row" style="margin:10px 0 2px;gap:6px">${[['','전체',L.length],...AG.map(d=>[d,d+'대',L.filter(m=>ageGroupOf(m)===d).length])].map(([k,l,n])=>`<button class="${S.mf===k?'':'sec'}" data-mf="${k}" style="flex:1;padding:8px 4px;line-height:1.3">${l}<br><span style="font-size:11px;font-weight:400">${n}명</span></button>`).join('')}</div>`;
 const memberRow=m=>{const k=S.keys[m.id],num=String(m.number||'').trim(),by=Number(m.by);
@@ -359,11 +361,11 @@ const chatView=()=>{if(!chatOk())return lockView('채팅방');
 const sendChat=async()=>{const ta=$('#ct'),tx=ta.value.trim();if(!tx)return;
  const name=chatCanPost()?myChatName():'';
  if(!name){alert('먼저 본인 확인(이름 선택 + 전화번호 뒷 4자리)을 해 주세요');return}
- if(S.admin&&S.chatLinked!==S.me.id){if(!(await ensureLink(true))){alert('본인 확인 정보를 연결하지 못했어요. 채팅방 위쪽에서 이름과 뒷 4자리로 다시 본인 확인을 해 주세요.');return}S.chatLinked=S.me.id}
+ if(S.admin&&S.chatLinked!==S.me.id){if((await ensureLink(true))!==true){alert('본인 확인 정보를 연결하지 못했어요. 채팅방 위쪽에서 이름과 뒷 4자리로 다시 본인 확인을 해 주세요.');return}S.chatLinked=S.me.id}
  const data={text:tx.slice(0,500),uid:S.uid,memberId:S.me.id,name,createdAt:Date.now()};
  ta.value='';ta.style.height='';S.chatJump=true;$('#emj').hidden=true;padC();
  try{await setDoc(doc(db,'chat',uid()),data)}catch(e){S.chatJump=false;ta.value=tx;alert(e.code==='permission-denied'?'메시지를 보낼 수 없어요. 본인 확인이 풀렸을 수 있으니 다시 확인해 주세요.':'보내지 못했어요: '+(e.message||e))}};
-const openChat=()=>{if(S.tab!=='k'){S.tab='k';S.album=null;history.pushState({tab:'k',album:null},'');sync()}render();scrollChatEnd();markSeen();chatUI()};
+const openChat=()=>{if(S.tab!=='k'){S.tab='k';S.album=null;history.pushState({tab:'k',album:null},'');sync()}render();scrollChatEnd();markSeen();chatUI();if(needId('k'))openIdm(MT.k)};
 document.addEventListener('keydown',e=>{if(e.target.id!=='ct'||e.key!=='Enter'||e.shiftKey||e.isComposing||e.keyCode===229)return;if(matchMedia('(pointer:coarse)').matches)return;e.preventDefault();sendChat()});
 document.addEventListener('input',e=>{if(e.target.id==='ct'){const t=e.target;t.style.height='42px';t.style.height=Math.min(120,t.scrollHeight)+'px';padC()}});
 function render(){
@@ -379,6 +381,8 @@ function render(){
   if(S.perm==='default')h+='<div class="card"><button id="np">알림 켜기</button> <span class="mut">공지 알림을 받으려면 허용해 주세요</span></div>';
   if(S.admin)h+=noticeForm();
   h+=sortedNotices().map((n,i,a)=>grpH(n,i,a)+`<div class="card${n._g==='p'?' past':''}"${nbar(n)}><h3>${H(n.title)}${S.read.has(rk(n))?'':'<span class="badge">NEW</span>'}</h3>${n.date?`<div style="font-size:16px">📅 ${fmt(n.date)}${slotText(n)}${n.place?' · 📍 '+H(n.place):''}</div>`:''}<p style="white-space:pre-wrap">${H(n.body)}</p>${n.rsvp===false?'':rsvpBox(n)}<div class="row"><span class="mut">${new Date(n.createdAt).toLocaleDateString('ko-KR')}${n.updatedAt?' · 수정됨':''}</span>${S.read.has(rk(n))?'':`<button class="ok" data-r="${rk(n)}">확인했어요</button>`}${S.admin?`<button class="sec x" data-en="${n.id}">✏️</button><button class="sec x" data-d="notices/${n.id}">🗑</button>`:''}</div></div>`).join('')||'<p class="mut">등록된 친선경기가 없습니다.</p>';
+ }else if(S.tab==='l'&&!S.admin&&!S.vis){
+  h+=lockView('회비');
  }else if(S.tab==='l'&&!S.admin&&!S.vis){
   h+=lockView('회비');
  }else if(S.tab==='l'){
@@ -414,12 +418,14 @@ document.addEventListener('click',async e=>{
  if(e.target.closest('#ov')){history.back();return}
  const t=e.target.closest('button');if(!t)return;
  if(t.id==='chb'){openChat();return}
+ if(t.dataset.idm){openIdm(t.dataset.idm);return}
+ if(t.id==='idx'){closeIdm();return}
  if(t.id==='ceb'){const p=$('#emj'),end=nearEnd();p.hidden=!p.hidden;padC();if(end)scrollChatEnd();return}
  if(t.dataset.em){const ta=$('#ct'),em=t.dataset.em,s=ta.selectionStart??ta.value.length,en=ta.selectionEnd??s;if(ta.value.length+em.length>500)return;ta.value=ta.value.slice(0,s)+em+ta.value.slice(en);ta.selectionStart=ta.selectionEnd=s+em.length;if(!matchMedia('(pointer:coarse)').matches)ta.focus();return}
  if(t.id==='csend'){sendChat();return}
  if(t.id==='cmore'){S.chatN+=200;S.chatKeep=document.documentElement.scrollHeight-scrollY;subChat();return}
  if(t.dataset.cdel){if(t.dataset.c!=='1'){t.dataset.c='1';t.textContent='정말 삭제?';return}try{await deleteDoc(doc(db,'chat',t.dataset.cdel))}catch(err){alert('삭제하지 못했어요: '+(err.code||err.message))}return}
- if(t.dataset.t){S.tab=t.dataset.t;S.album=null;history.replaceState({tab:S.tab,album:null},'');sync();return render()}
+ if(t.dataset.t){S.tab=t.dataset.t;S.album=null;history.replaceState({tab:S.tab,album:null},'');sync();render();if(needId(S.tab))openIdm(MT[S.tab]);return}
  try{
  if(t.id==='lg'){if(S.admin){S.switching=true;await signOut(auth)}else{openLogin()}}
  else if(t.id==='ea'){const es=$('#es'),date=$('#ed').value,end=$('#ee').value,name=$('#en').value.trim(),host=$('#eh').value.trim(),place=$('#ep').value.trim(),f=$('#ef').files[0];let link=$('#el').value.trim();if(!date||!name){es.textContent='대회명과 기간(시작일)을 입력해 주세요';return}if(end&&end<date){es.textContent='종료일이 시작일보다 빨라요';return}
@@ -506,13 +512,13 @@ document.addEventListener('click',async e=>{
  else if(t.dataset.hi){ls.s('hideInst',Date.now());render()}
  else if(t.dataset.ia){if(S.dp){S.dp.prompt();S.dp=null}render()}
  else if(t.id==='dg'){await diag()}
- else if(t.id==='mb'){const id=$('#mn').value,l4=$('#m4').value.trim(),ms=$('#ms');if(!id||!/^\d{4}$/.test(l4)){ms.textContent='이름과 뒷 4자리 숫자를 입력해 주세요';return}
-  try{await setDoc(doc(db,'links',S.uid),{memberId:id,last4:l4});const mm=S.names.find(x=>x.id===id)||{name:''};S.me={id,name:mm.name,l4};ls.s('me',JSON.stringify(S.me));S.gFail=false;ensureGated();render()}catch(e){ms.textContent='뒷 4자리가 맞지 않아요. 다시 확인해 주세요'}}
+ else if((t.id==='mb'||t.id==='xmb')){const p=t.id==='xmb'?'x':'',id=$('#'+p+'mn').value,l4=$('#'+p+'m4').value.trim(),ms=$('#'+p+'ms');if(!id||!/^\d{4}$/.test(l4)){ms.textContent='이름과 뒷 4자리 숫자를 입력해 주세요';return}
+  try{await setDoc(doc(db,'links',S.uid),{memberId:id,last4:l4});const mm=S.names.find(x=>x.id===id)||{name:''};S.me={id,name:mm.name,l4};ls.s('me',JSON.stringify(S.me));S.gFail=false;S.lost=false;closeIdm();ensureGated();render()}catch(e){ms.textContent='뒷 4자리가 맞지 않아요. 다시 확인해 주세요'}}
  else if(t.id==='ri'){let n=0;for(const line of $('#rt').value.split('\n')){let p=line.split(/[\t,]/);if(p.length<2)p=line.trim().split(/\s+/);const name=(p[0]||'').trim(),d=(p[1]||'').replace(/\D/g,'');if(!name||d.length<4)continue;const ex=S.members.find(m=>m.name===name),id=ex?ex.id:uid(),ag=((p[2]||'').match(/[4567]0/)||[])[0]||(ex&&ex.age)||$('#rg').value||'';await setDoc(doc(db,'members',id),{name,age:ag,createdAt:ex?ex.createdAt:Date.now()},{merge:true});await setDoc(doc(db,'memberKeys',id),{last4:d.slice(-4),phone:d},{merge:true});await setDoc(doc(db,'contacts',id),{phone:d});n++}$('#rt').value='';alert(n+'명 등록/갱신했어요')}
- else if(t.dataset.v){if(!meOk()){alert('먼저 위쪽에서 본인 확인(이름 선택 + 뒷 4자리)을 해 주세요');scrollTo(0,0);return}const[nid,st]=t.dataset.v.split('|'),id=nid+'_'+S.me.id,me=S.rsvp.find(x=>x.id===id),go=()=>(me&&me.status===st)?deleteDoc(doc(db,'rsvp',id)):setDoc(doc(db,'rsvp',id),{noticeId:nid,memberId:S.me.id,status:st,createdAt:Date.now()});
+ else if(t.dataset.v){if(!meOk()){if(S.me&&!S.gFail){toast('본인 확인 중이에요. 잠시 후 다시 눌러 주세요');return}openIdm('친선경기 참석 응답');return}const[nid,st]=t.dataset.v.split('|'),id=nid+'_'+S.me.id,me=S.rsvp.find(x=>x.id===id),go=()=>(me&&me.status===st)?deleteDoc(doc(db,'rsvp',id)):setDoc(doc(db,'rsvp',id),{noticeId:nid,memberId:S.me.id,status:st,createdAt:Date.now()});
   try{await go()}catch(e){if(e.code!=='permission-denied')throw e;
    if(!S.me.l4){ls.s('me','null');S.me=null;render();alert('본인 확인이 풀렸어요. 위쪽에서 이름과 뒷 4자리를 다시 확인해 주세요.');return}
-   if(await ensureLink(true)){try{await go();return}catch(e2){}}
+   if((await ensureLink(true))===true){try{await go();return}catch(e2){}}
    let lk='확인불가';try{lk=(await getDoc(doc(db,'links',S.uid))).exists()?'있음':'없음'}catch(x){lk='읽기 거부'}
    alert('참석 응답이 거부됐어요.\n진단: '+CLUB.staffRole+' 로그인='+(S.admin?'예':'아니오')+', 본인연결기록='+lk+'\n이 내용을 알려 주세요.');return}}
  else if(t.dataset.r){S.read.add(t.dataset.r);ls.s('reads',JSON.stringify([...S.read]));render()}
@@ -553,17 +559,26 @@ let gOn=false,gUn=[];
 const syncNames=async()=>{try{const want={};S.members.forEach(m=>{want[m.id]=m.name});const sig=JSON.stringify(Object.entries(want).sort())+'|'+S.names.map(n=>n.id+n.name).sort().join(',');if(!S.nready||S.nsig===sig)return;S.nsig=sig;const ops=[];for(const id in want){const c=S.names.find(n=>n.id===id);if(!c||c.name!==want[id])ops.push(['s',id])}S.names.forEach(n=>{if(!(n.id in want))ops.push(['d',n.id])});for(let k=0;k<ops.length;k+=400){const b=writeBatch(db);ops.slice(k,k+400).forEach(([t,id])=>t==='s'?b.set(doc(db,'names',id),{name:want[id]}):b.delete(doc(db,'names',id)));await b.commit()}}catch(e){}};
 const ensureGated=()=>{if(gOn||!S.uid)return;gOn=true;S.gFail=false;
  const off=()=>{gUn.splice(0).forEach(f=>f());gOn=false};
- const err=()=>{if(S.switching||!auth.currentUser)return;off();if(!S.admin){S.vis=false;S.gFail=true;if(S.me){S.me=null;ls.s('me','null')}}render()};
- const sg=(c,k,o,n)=>gUn.push(onSnapshot(query(collection(db,c),orderBy(o,'desc'),...(n?[limit(n)]:[])),sn=>{S[k]=sn.docs.map(d=>({id:d.id,...d.data()}));if(k==='members'){S.vis=true;S.gFail=false;if(S.admin)syncNames()}render()},err));
+ const err=()=>{if(S.switching||!auth.currentUser)return;off();let was=false;if(!S.admin){S.vis=false;S.gFail=true;if(S.me){was=true;S.lost=true;S.me=null;ls.s('me','null')}}render();if(was&&needId(S.tab))openIdm(MT[S.tab])};
+ const sg=(c,k,o,n)=>gUn.push(onSnapshot(query(collection(db,c),orderBy(o,'desc'),...(n?[limit(n)]:[])),sn=>{S[k]=sn.docs.map(d=>({id:d.id,...d.data()}));if(k==='members'){if(!S.admin&&S.me&&!sn.metadata.fromCache&&!sn.docs.some(d=>d.id===S.me.id)){err();return}S.vis=true;S.gFail=false;if(S.admin)syncNames()}render()},err));
  sg('members','members','createdAt');sg('ledger','ledger','createdAt');sg('photos','photos','createdAt',60);sg('albums','albums','createdAt',60);sg('rsvp','rsvp','createdAt');subChat();gUn.push(()=>{if(chatUn){chatUn();chatUn=null}S.chat=[]});
  if(!S.admin)gUn.push(onSnapshot(collection(db,'contacts'),sn=>{S.contacts={};sn.docs.forEach(d=>{S.contacts[d.id]=d.data().phone||''});render()},()=>{}));
  subs.push(()=>off())};
-const lockView=t=>{if(S.me&&!S.gFail)return '<div class="card">불러오는 중…</div>';return `<div class="card" style="text-align:center"><div style="font-size:34px">🔒</div><b style="font-size:17px">${t}은(는) 회원 전용이에요</b><p class="mut" style="margin:6px 0;line-height:1.6">아래에서 이름을 고르고 전화번호 뒷 4자리로 본인 확인을 하면 볼 수 있어요.<br>탈퇴하셨거나 명단에서 삭제된 경우에는 볼 수 없습니다.</p></div>${idCard()}`};
-const ensureLink=async force=>{if(!S.me||!S.me.l4||!S.uid)return false;try{if(!force){const s=await getDoc(doc(db,'links',S.uid));if(s.exists())return true}await setDoc(doc(db,'links',S.uid),{memberId:S.me.id,last4:S.me.l4});return true}catch(e){return false}};
+const MT={m:'회원 명단',p:'사진',l:'회비',k:'채팅방'};
+// 회원 전용 메뉴인데 본인 확인이 안 된 상태(확인 중은 제외)
+const needId=t=>!!MT[t]&&!S.admin&&!meOk()&&!(S.me&&!S.gFail)&&S.nready;
+const openIdm=w=>{if(S.admin)return;const f=$('#idf');if(!f)return;
+ f.innerHTML=`<div style="text-align:center"><div style="font-size:30px">${S.lost?'⚠️':'🔐'}</div><b style="font-size:17px">${S.lost?'회원 확인이 풀렸어요':'회원 인증이 필요해요'}</b><p class="mut" style="margin:6px 0 10px;line-height:1.6">${S.lost?'명단에서 빠졌거나 등록된 전화번호가 바뀌었을 수 있어요. 다시 본인 확인을 해 주세요.<br>계속 안 되면 '+H(CLUB.staffRole)+'에게 문의해 주세요.':H(jo(w||'이 메뉴','은','는'))+' 회원만 쓸 수 있어요.<br>이름을 고르고 전화번호 뒷 4자리를 입력해 주세요.'}</p></div>${idCard('x')}<button type="button" id="idx" class="sec" style="width:100%;margin-top:4px">닫기</button>`;
+ if($('#idm').hidden){$('#idm').hidden=false;history.pushState({tab:S.tab,album:S.album||null,idm:1},'')}};
+// 저장된 본인 확인이 더 이상 통하지 않음(명단에서 빠짐 등)
+const lostMe=()=>{if(S.admin||!S.me)return;S.vis=false;S.gFail=true;S.lost=true;S.me=null;ls.s('me','null');render();if(needId(S.tab))openIdm(MT[S.tab])};
+const closeIdm=()=>{if(!$('#idm').hidden)history.back()};
+const lockView=t=>{if(S.me&&!S.gFail)return '<div class="card">불러오는 중…</div>';return `<div class="card" style="text-align:center"><div style="font-size:34px">🔒</div><b style="font-size:17px">${jo(t,'은','는')} 회원 전용이에요</b><p class="mut" style="margin:6px 0;line-height:1.6">${S.lost?'회원 확인이 풀렸어요. 명단에서 빠졌거나 전화번호가 바뀌었을 수 있어요.':'이름을 고르고 전화번호 뒷 4자리로 본인 확인을 하면 볼 수 있어요.'}<br>탈퇴하셨거나 명단에서 삭제된 경우에는 볼 수 없습니다.</p><button data-idm="${H(t)}" style="width:100%;margin-top:6px;padding:12px">🔐 회원 인증하기</button></div>`};
+const ensureLink=async force=>{if(!S.me||!S.me.l4||!S.uid)return false;try{if(!force){const s=await getDoc(doc(db,'links',S.uid));if(s.exists())return true}await setDoc(doc(db,'links',S.uid),{memberId:S.me.id,last4:S.me.l4});return true}catch(e){return e&&e.code==='permission-denied'?'denied':false}};
 const sub=(c,k,o,n)=>subs.push(onSnapshot(query(collection(db,c),orderBy(o,'desc'),...(n?[limit(n)]:[])),s=>{S[k]=s.docs.map(d=>({id:d.id,...d.data()}));S.ready=true;render();if(k==='notices')ping(false)},err=>{if(S.switching||!auth.currentUser)return;$('#m').innerHTML='<div class="card">데이터를 불러오지 못했어요: '+H(err.message)+'</div>'}));
 onAuthStateChanged(auth,u=>{
  if(!u){gOn=false;gUn=[];if(chatUn){chatUn();chatUn=null}S.chat=[];S.vis=false;cOn=false;dOn=false;fOn=false;S.sheet=null;S.sheetPrev=null;S.contacts={};S.switching=true;subs.splice(0).forEach(f=>f());subbed=false;if(keyUnsub){keyUnsub();keyUnsub=null}S.keys={};signInAnonymously(auth).catch(e=>{$('#m').innerHTML='<div class="card">접속 실패: '+H(e.message)+'</div>'});return}
- S.switching=false;S.uid=u.uid;recordVisit(u);S.admin=!u.isAnonymous;if(S.admin){S.vis=true;ensureGated()}else ensureLink(false).then(ok=>{if(ok)ensureGated()});if(S.admin&&!keyUnsub)keyUnsub=onSnapshot(collection(db,'memberKeys'),s=>{S.keys={};s.docs.forEach(d=>{S.keys[d.id]=d.data()});render()},()=>{});if(!S.admin){if(keyUnsub){keyUnsub();keyUnsub=null}S.keys={};}$('#who').textContent=S.admin?(isIdUser(u)?CLUB.staffRole+' · 아이디 '+idOf(u):'총괄 관리자 · '+(u.email||'')):'회원';if(S.admin){ensureDays();ensureFiles()}$('#lg').textContent=S.admin?'로그아웃':'관리자';
+ S.switching=false;S.uid=u.uid;recordVisit(u);S.admin=!u.isAnonymous;if(S.admin){S.vis=true;ensureGated()}else ensureLink(false).then(ok=>{if(ok==='denied')lostMe();else if(ok)ensureGated()});if(S.admin&&!keyUnsub)keyUnsub=onSnapshot(collection(db,'memberKeys'),s=>{S.keys={};s.docs.forEach(d=>{S.keys[d.id]=d.data()});render()},()=>{});if(!S.admin){if(keyUnsub){keyUnsub();keyUnsub=null}S.keys={};}$('#who').textContent=S.admin?(isIdUser(u)?CLUB.staffRole+' · 아이디 '+idOf(u):'총괄 관리자 · '+(u.email||'')):'회원';if(S.admin){ensureDays();ensureFiles()}$('#lg').textContent=S.admin?'로그아웃':'관리자';
  if(!subbed){subbed=true;sub('notices','notices','createdAt');sub('board','board','createdAt');subs.push(onSnapshot(doc(db,'stats','total'),s=>{S.stats=s.exists()?s.data():null;render()},()=>{}));subs.push(onSnapshot(doc(db,'visitDays',ymd()),s=>{S.today=s.exists()?s.data():null;render()},()=>{}));subs.push(onSnapshot(doc(db,'settings','main'),s=>{const sv=s.exists()&&s.data().method;S.method=S.admin?(sv||ls.g('method')||'cb'):(ls.g('method')||sv||'cb');render()},()=>{}));subs.push(onSnapshot(collection(db,'names'),sn=>{S.names=sn.docs.map(d=>({id:d.id,name:d.data().name||''}));S.nready=true;if(S.admin)syncNames();render()},()=>{}));sub('events','events','createdAt')}
  render();
 });
@@ -572,6 +587,7 @@ let lastBack=0;
 addEventListener('popstate',e=>{const s=e.state||{};
  if(!$('#ov').hidden){$('#ov').hidden=true;return}
  if(!$('#lgm').hidden){$('#lgm').hidden=true;return}
+ if(!$('#idm').hidden){$('#idm').hidden=true;return}
  if(s.root||s.tab===undefined){
   if(S.tab!=='b'||S.album){S.tab='b';S.album=null;history.pushState({tab:'b',album:null},'');sync();render();return}
   if(Date.now()-lastBack<2000){history.back();return}
