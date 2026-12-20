@@ -90,10 +90,14 @@ service cloud.firestore {
     match /chat/{id} {
       allow read: if canSee();
       allow create: if isMember()
-        && request.resource.data.keys().hasOnly(['text', 'uid', 'memberId', 'name', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['text', 'uid', 'memberId', 'name', 'createdAt', 'img'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.text is string
-        && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500
+        && request.resource.data.text.size() <= 500
+        // 글이 있거나, 먼저 올린 사진(chatimg)을 가리키는 사진 글
+        && (request.resource.data.text.size() > 0 || 'img' in request.resource.data)
+        && (!('img' in request.resource.data) || (request.resource.data.img is string
+            && exists(/databases/$(database)/documents/chatimg/$(request.resource.data.img))))
         && request.resource.data.createdAt is number
         && request.resource.data.memberId == myMember()
         && request.resource.data.name == get(/databases/$(database)/documents/names/$(myMember())).data.name;
@@ -103,6 +107,17 @@ service cloud.firestore {
         && request.resource.data.text is string
         && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500
         && request.resource.data.editedAt is number;
+      allow delete: if isAdmin() || (isMember() && (resource.data.uid == request.auth.uid || resource.data.memberId == myMember()));
+    }
+    // 채팅 사진: 본인 확인된 회원이 올리고, 읽기는 채팅방과 같음. 지우기는 관리자나 올린 본인
+    match /chatimg/{id} {
+      allow read: if canSee();
+      allow create: if isMember()
+        && request.resource.data.keys().hasOnly(['img', 'uid', 'memberId', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.memberId == myMember()
+        && request.resource.data.img is string && request.resource.data.img.size() < 950000
+        && request.resource.data.createdAt is number;
       allow delete: if isAdmin() || (isMember() && (resource.data.uid == request.auth.uid || resource.data.memberId == myMember()));
     }
     match /rsvp/{id} {

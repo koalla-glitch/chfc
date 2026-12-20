@@ -58,6 +58,19 @@ body.chat{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .cm .ed{opacity:.85}
 #cmenu{position:fixed;inset:0;background:#0008;z-index:42;display:flex;align-items:flex-end;justify-content:center}
 #cmenu[hidden]{display:none}
+.cm .bb.ph{padding:3px;overflow:hidden;line-height:0}
+.cm .bb.ph img{display:block;width:220px;max-width:62vw;min-height:150px;border-radius:11px;background:var(--bd);object-fit:cover}
+.cm .bb.ph img.ok{min-height:0;height:auto}
+.cm .bb.ph img.gone{min-height:0;height:auto;padding:10px;width:auto;font-size:13px;line-height:1.4}
+.cm .bb.ph .pt{line-height:1.45;padding:6px 8px 4px}
+#cpm{display:flex;gap:10px;margin-bottom:8px}
+#cpm button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px;padding:12px 6px;border-radius:12px}
+#cpm button b{font-size:28px;line-height:1}
+#civ{position:fixed;inset:0;z-index:43;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#civ[hidden]{display:none}
+#civ img{max-width:100%;max-height:calc(100% - 70px);object-fit:contain}
+#civ .bar{position:absolute;left:0;right:0;bottom:0;display:flex;gap:10px;justify-content:center;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px))}
+#civ .bar a,#civ .bar button{color:#fff!important;background:#ffffff26!important;border:0;border-radius:10px;padding:10px 18px;font-size:15px;text-decoration:none}
 #cmenu,#cmenu *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #cmenu .in{background:var(--card);color:var(--tx);border-radius:16px 16px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px));width:100%;max-width:480px}
 #cmenu .pv{font-size:13px;color:var(--mut);margin:0 2px 8px;white-space:pre-wrap;word-break:break-word;max-height:4.5em;overflow:hidden;line-height:1.5}
@@ -71,11 +84,11 @@ body.chat{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 </style>
 <header><img src="icon-192.png" alt="" data-club="short"><div><h1 data-club="name"></h1><small id="who">연결 중…</small></div><button data-th="1" class="sec" title="화면 모드" style="margin-left:auto;color:#ffc400;border-color:#ffc400;padding:6px 10px">🌓</button><a id="tacb" class="pcOnly" href="tactics.html" target="cjfc-tactics" title="테스트용 작전판 (PC 전용, 새 창)">⚽ 테스트용작전판</a><button id="chb" class="sec chb" style="color:#ffc400;border-color:#ffc400">채팅방<i id="chn" hidden></i></button><button id="lg" class="sec" style="color:#ffc400;border-color:#ffc400">관리자</button><nav><button data-t="b" class="on">공지</button><button data-t="c" data-club="tab"></button><button data-t="n">친선</button><button data-t="e">대회</button><button data-t="p">사진</button><button data-t="m" id="tm">회원</button><button data-t="l">회비</button><button data-t="s" id="smsb" hidden title="회원에게 문자 보내기 (관리자만 보임)" style="white-space:nowrap">📱 문자</button></nav></header>
 <main id="m"></main>
-<div id="cbar" hidden><div class="in"><div id="emj" hidden><button type="button" data-em="😀">😀</button><button type="button" data-em="😂">😂</button><button type="button" data-em="🥰">🥰</button><button type="button" data-em="😍">😍</button><button type="button" data-em="😊">😊</button><button type="button" data-em="😉">😉</button><button type="button" data-em="😎">😎</button><button type="button" data-em="🤔">🤔</button><button type="button" data-em="😮">😮</button><button type="button" data-em="😢">😢</button><button type="button" data-em="😭">😭</button><button type="button" data-em="😡">😡</button><button type="button" data-em="👍">👍</button><button type="button" data-em="👏">👏</button><button type="button" data-em="🙏">🙏</button><button type="button" data-em="💪">💪</button><button type="button" data-em="❤️">❤️</button><button type="button" data-em="💙">💙</button><button type="button" data-em="🔥">🔥</button><button type="button" data-em="🎉">🎉</button><button type="button" data-em="⚽">⚽</button><button type="button" data-em="🏆">🏆</button><button type="button" data-em="🥇">🥇</button><button type="button" data-em="🍺">🍺</button></div><div id="cedit" hidden><span>✏️ 메시지 수정 중</span><button type="button" class="sec" id="cedx">취소</button></div><div class="row"><button type="button" class="eb" id="ceb" title="이모티콘">😊</button><textarea id="ct" maxlength="500" rows="1" placeholder="메시지를 입력하세요"></textarea><button type="button" class="sb" id="csend">전송</button></div></div></div>
-<div class="mut" style="text-align:center;font-size:11px;padding:8px">앱 버전 61 <button data-th="1" data-thl="1" class="sec" style="padding:3px 10px;font-size:11px;margin-left:6px">화면 모드: 자동</button> <button id="dg" class="sec" style="padding:3px 10px;font-size:11px;margin-left:6px">연결 점검</button></div>
+<div id="cbar" hidden><div class="in"><div id="emj" hidden><button type="button" data-em="😀">😀</button><button type="button" data-em="😂">😂</button><button type="button" data-em="🥰">🥰</button><button type="button" data-em="😍">😍</button><button type="button" data-em="😊">😊</button><button type="button" data-em="😉">😉</button><button type="button" data-em="😎">😎</button><button type="button" data-em="🤔">🤔</button><button type="button" data-em="😮">😮</button><button type="button" data-em="😢">😢</button><button type="button" data-em="😭">😭</button><button type="button" data-em="😡">😡</button><button type="button" data-em="👍">👍</button><button type="button" data-em="👏">👏</button><button type="button" data-em="🙏">🙏</button><button type="button" data-em="💪">💪</button><button type="button" data-em="❤️">❤️</button><button type="button" data-em="💙">💙</button><button type="button" data-em="🔥">🔥</button><button type="button" data-em="🎉">🎉</button><button type="button" data-em="⚽">⚽</button><button type="button" data-em="🏆">🏆</button><button type="button" data-em="🥇">🥇</button><button type="button" data-em="🍺">🍺</button></div><div id="cedit" hidden><span>✏️ 메시지 수정 중</span><button type="button" class="sec" id="cedx">취소</button></div><div id="cpm" hidden><button type="button" class="sec" id="cpcam"><b>📷</b>사진 촬영</button><button type="button" class="sec" id="cpgal"><b>🖼️</b>앨범에서 선택</button><input type="file" id="ccam" accept="image/*" capture="environment" hidden><input type="file" id="cgal" accept="image/*" multiple hidden></div><div class="row"><button type="button" class="eb" id="cplus" title="사진 보내기" aria-label="사진 보내기">➕</button><button type="button" class="eb" id="ceb" title="이모티콘">😊</button><textarea id="ct" maxlength="500" rows="1" placeholder="메시지를 입력하세요"></textarea><button type="button" class="sb" id="csend">전송</button></div></div></div>
+<div class="mut" style="text-align:center;font-size:11px;padding:8px">앱 버전 62 <button data-th="1" data-thl="1" class="sec" style="padding:3px 10px;font-size:11px;margin-left:6px">화면 모드: 자동</button> <button id="dg" class="sec" style="padding:3px 10px;font-size:11px;margin-left:6px">연결 점검</button></div>
 <div id="toast" hidden></div>
 <div id="lgm" hidden><form id="lgf" autocomplete="on"><b>관리자 로그인</b><div class="row" style="margin:8px 0"><button type="button" data-lm="mail" class="sec" style="flex:1">총괄 관리자<br>(이메일)</button><button type="button" data-lm="id" class="sec" style="flex:1"><span data-club="staffRole"></span><br>(아이디)</button></div><input id="le" name="username" type="text" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="이메일" required><div style="position:relative"><input id="lp" name="password" type="password" autocomplete="current-password" placeholder="비밀번호" required style="padding-right:70px"><button type="button" id="lv" class="sec" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);padding:4px 10px;font-size:12px">보기</button></div><div id="lerr" style="color:var(--red);font-size:13px;min-height:18px;margin:4px 0"></div><div class="row"><button type="submit">로그인</button><button type="button" id="lx" class="sec">취소</button></div><div id="lhint" class="mut" style="font-size:12px;line-height:1.5;margin-top:8px"></div><button type="button" id="lr" class="sec" style="width:100%;margin-top:10px;font-size:13px">처음이거나 비밀번호를 잊었어요 (재설정 메일 받기)</button></form></div>
-<div id="cmenu" hidden><div class="in"></div></div><div id="idm" hidden><div id="idf"></div></div>
+<div id="civ" hidden><img alt="채팅 사진"><div class="bar"><a href="#" download>💾 저장</a><button type="button" id="civx">닫기</button></div></div><div id="cmenu" hidden><div class="in"></div></div><div id="idm" hidden><div id="idf"></div></div>
 <div id="ov" hidden><div id="obar"><button type="button" id="ob1">← 돌아가기</button><button type="button" id="ob2">✕ 닫기</button></div><img alt=""><div id="oc"></div></div>
 <div id="inst" class="sheet" hidden></div>
 
@@ -361,21 +374,41 @@ const chatView=()=>{if(!chatOk())return lockView('채팅방');
  let h=`<div class="card" style="padding:10px 13px;display:flex;align-items:center;gap:8px;margin-bottom:6px"><b style="font-size:16px">💬 ${H(CLUB.short)} 채팅방</b><span class="mut" style="font-size:12px;margin-left:auto">본인 확인된 회원만 참여</span></div>`;
  if(S.chatErr)h+=`<div class="card" style="color:var(--red)">${H(S.chatErr)}</div>`;
  if(!chatCanPost())h+=`<div class="mut" style="font-size:13px;margin:4px 2px 6px;line-height:1.5">✍️ 채팅방 글은 본인 확인된 실명으로 올라가요. 글을 쓰려면 아래에서 내 이름을 고르고 전화번호 뒷 4자리로 본인 확인을 해 주세요.</div>${idCard()}`;
- if(chatCanPost())h+=`<div class="mut" style="font-size:12px;text-align:center;margin:0 0 6px">💡 내 글을 길게 누르면 수정·삭제할 수 있어요</div>`;
+ if(chatCanPost())h+=`<div class="mut" style="font-size:12px;text-align:center;margin:0 0 6px">💡 ➕ 사진 보내기 · 내 글 길게 누르면 수정·삭제</div>`;
  if(S.chatMore)h+=`<div style="text-align:center;margin:8px 0"><button class="sec" id="cmore" style="font-size:13px;padding:6px 14px">이전 대화 더 보기</button></div>`;
  if(!S.chat.length&&!S.chatErr)h+='<p class="mut" style="text-align:center;margin:40px 0">아직 대화가 없어요. 첫 인사를 남겨 보세요 👋</p>';
  let day='',prev=null;
  for(const c of S.chat){const d=new Date(c.createdAt||0),dk=ymd(d);if(dk!==day){day=dk;h+=`<div class="cday"><span>${chatDay(d)}</span></div>`;prev=null}
   const mine=isMine(c),cont=prev&&prev.uid===c.uid&&prev.name===c.name&&(c.createdAt-prev.createdAt)<180000;
-  h+=`<div class="cm${mine?' me':''}${cont?' cont':''}">${!mine&&!cont?`<div class="nmc">${H(c.name||'회원')}</div>`:''}<div class="bw"><div class="bb${bigEm(c.text)?' big':''}" data-cid="${H(c.id)}">${H(c.text)}</div><span class="tm">${c.editedAt?'<span class="ed">수정됨</span><br>':''}${chatTm(d)}</span></div></div>`;prev=c}
+  h+=`<div class="cm${mine?' me':''}${cont?' cont':''}">${!mine&&!cont?`<div class="nmc">${H(c.name||'회원')}</div>`:''}<div class="bw"><div class="bb${c.img?' ph':bigEm(c.text)?' big':''}" data-cid="${H(c.id)}">${c.img?`<img data-cimg="${H(c.img)}" alt="사진"${cimg[c.img]?` src="${cimg[c.img]}" class="ok"`:''}>`:''}${c.text?(c.img?'<div class="pt">':'')+H(c.text)+(c.img?'</div>':''):''}</div><span class="tm">${c.editedAt?'<span class="ed">수정됨</span><br>':''}${chatTm(d)}</span></div></div>`;prev=c}
  return h};
 // 내 글: 이 기기에서 쓴 글이거나, 본인 확인된 같은 회원이 다른 기기·예전 접속에서 쓴 글
 const isMine=c=>c.uid===S.uid||(meOk()&&!!c.memberId&&c.memberId===S.me.id);
 let cmAt=0,lpT=null,lpX=0,lpY=0;
+// 채팅 사진: 사진은 chatimg/{id}에 따로 두고(대화 목록이 가볍게), 화면에 보일 때 한 장씩 불러옴
+const cimg={},cimgWait={};
+const loadCimg=()=>{if(S.tab!=='k')return;document.querySelectorAll('img[data-cimg]').forEach(async el=>{const id=el.dataset.cimg;if(cimg[id]){if(el.src!==cimg[id])el.src=cimg[id];return}if(cimgWait[id])return;cimgWait[id]=1;
+ try{const s=await getDoc(doc(db,'chatimg',id));if(s.exists()){const end=nearEnd();cimg[id]=s.data().img;document.querySelectorAll(`img[data-cimg="${id}"]`).forEach(x=>{x.src=cimg[id];x.classList.add('ok')});if(end)scrollChatEnd()}else{el.alt='사진이 지워졌어요';el.classList.add('gone')}}catch(e){delete cimgWait[id]}})};
+const sendPhotos=async fl=>{const fs=[...fl].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|heic|heif|webp|gif)$/i.test(f.name)).slice(0,5);if(!fs.length)return;
+ const name=chatCanPost()?myChatName():'';
+ if(!name){alert('먼저 본인 확인(이름 선택 + 전화번호 뒷 4자리)을 해 주세요');return}
+ if(S.admin&&S.chatLinked!==S.me.id){if((await ensureLink(true))!==true){alert('본인 확인 정보를 연결하지 못했어요. 채팅방 위쪽에서 이름과 뒷 4자리로 다시 본인 확인을 해 주세요.');return}S.chatLinked=S.me.id}
+ if(fl.length>5)toast('사진은 한 번에 5장까지 보내요');
+ for(let i=0;i<fs.length;i++){toast(fs.length>1?`사진 보내는 중 ${i+1}/${fs.length}…`:'사진 보내는 중…');
+  try{let img=await shrink(fs[i],1280,.72);if(img.length>900000)img=await shrink(fs[i],960,.6);if(img.length>900000)throw new Error('사진이 너무 커요');
+   const id=uid(),now=Date.now();cimg[id]=img;
+   await setDoc(doc(db,'chatimg',id),{img,uid:S.uid,memberId:S.me.id,createdAt:now});
+   S.chatJump=true;await setDoc(doc(db,'chat',id),{text:'',img:id,uid:S.uid,memberId:S.me.id,name,createdAt:now})}
+  catch(e){S.chatJump=false;alert(e.code==='permission-denied'?'사진을 보낼 수 없어요. 본인 확인이 풀렸을 수 있으니 다시 확인해 주세요.':'사진을 보내지 못했어요: '+(e.message||e));return}}
+ toast(fs.length>1?`사진 ${fs.length}장을 보냈어요`:'사진을 보냈어요')};
+document.addEventListener('change',e=>{const t=e.target;if(t.id!=='ccam'&&t.id!=='cgal')return;const fl=[...(t.files||[])];t.value='';$('#cpm').hidden=true;padC();sendPhotos(fl)});
+const openCiv=id=>{const v=$('#civ');if(!v||!cimg[id])return;v.querySelector('img').src=cimg[id];v.querySelector('a').href=cimg[id];v.querySelector('a').download='청호FC-채팅사진-'+id+'.jpg';if(v.hidden){v.hidden=false;history.pushState({tab:S.tab,album:S.album||null,civ:1},'')}};
+document.addEventListener('click',e=>{const im=e.target.closest&&e.target.closest('img[data-cimg]');if(!im||Date.now()-cmAt<900)return;openCiv(im.dataset.cimg)});
 const closeCm=()=>{if(!$('#cmenu').hidden)history.back()};
 const chatMenu=id=>{const c=S.chat.find(x=>x.id===id);if(!c)return;const mine=isMine(c),m=$('#cmenu');
- let b=`<div class="pv">${H(c.name||'회원')}: ${H(c.text)}</div><button type="button" class="sec" data-cmc="${H(c.id)}">📋 복사</button>`;
- if(mine&&chatCanPost())b+=`<button type="button" class="sec" data-cme="${H(c.id)}">✏️ 수정</button>`;
+ let b=`<div class="pv">${H(c.name||'회원')}: ${c.img?'📷 사진 ':''}${H(c.text)}</div>`;
+ if(c.img)b+=cimg[c.img]?`<button type="button" class="sec" data-cmv="${H(c.img)}">🔍 크게 보기 · 저장</button>`:'';else b+=`<button type="button" class="sec" data-cmc="${H(c.id)}">📋 복사</button>`;
+ if(mine&&chatCanPost()&&!c.img)b+=`<button type="button" class="sec" data-cme="${H(c.id)}">✏️ 수정</button>`;
  if(mine||S.admin)b+=`<button type="button" class="dz" data-cmd="${H(c.id)}">🗑 삭제</button>`;
  b+=`<button type="button" class="sec" id="cmx">닫기</button>`;
  m.firstElementChild.innerHTML=b;cmAt=Date.now();try{getSelection().removeAllRanges()}catch(x){}
@@ -441,7 +474,7 @@ function render(){
  m.innerHTML=h;
  m.querySelectorAll('details').forEach((d,i)=>{if(op[i])d.open=true});for(const k in keep){const el=document.getElementById(k);if(el){if(el.type==='checkbox')el.checked=keep[k];else el.value=keep[k]}}
  ['ef','pf','lf','xf','af','vf'].forEach((i,k)=>{const nf=document.getElementById(i),f=fis[k];if(f&&nf&&f.files.length)nf.replaceWith(f)});
- chatUI();
+ chatUI();loadCimg();
 }
 document.addEventListener('click',async e=>{
  const bt=e.target.closest('[data-bt]');if(bt){const id=bt.dataset.bt,p=S.board.find(x=>x.id===id);S.openB[id]=!S.openB[id];if(S.openB[id]&&p&&!S.read.has(bk(p))){if(!S.admin)setDoc(doc(db,'board',id),{views:increment(1)},{merge:true}).catch(()=>{});S.read.add(bk(p));ls.s('reads',JSON.stringify([...S.read]))}render();return}
@@ -453,15 +486,20 @@ document.addEventListener('click',async e=>{
  if(t.id==='chb'){openChat();return}
  if(t.dataset.idm){openIdm(t.dataset.idm);return}
  if(t.id==='idx'){closeIdm();return}
- if(t.id==='ceb'){const p=$('#emj'),end=nearEnd();p.hidden=!p.hidden;padC();if(end)scrollChatEnd();return}
+ if(t.id==='ceb'){const p=$('#emj'),end=nearEnd();p.hidden=!p.hidden;$('#cpm').hidden=true;padC();if(end)scrollChatEnd();return}
  if(t.dataset.em){const ta=$('#ct'),em=t.dataset.em,s=ta.selectionStart??ta.value.length,en=ta.selectionEnd??s;if(ta.value.length+em.length>500)return;ta.value=ta.value.slice(0,s)+em+ta.value.slice(en);ta.selectionStart=ta.selectionEnd=s+em.length;if(!matchMedia('(pointer:coarse)').matches)ta.focus();return}
  if(t.id==='csend'){sendChat();return}
  if(t.id==='cmore'){S.chatN+=200;S.chatKeep=document.documentElement.scrollHeight-scrollY;subChat();return}
+ if(t.dataset.cmv){const v=t.dataset.cmv;closeCm();setTimeout(()=>openCiv(v),80);return}
+ if(t.id==='cplus'){const p=$('#cpm'),end=nearEnd();p.hidden=!p.hidden;$('#emj').hidden=true;padC();if(end)scrollChatEnd();return}
+ if(t.id==='cpcam'){$('#ccam').click();return}
+ if(t.id==='cpgal'){$('#cgal').click();return}
+ if(t.id==='civx'){if(!$('#civ').hidden)history.back();return}
  if(t.dataset.cmc){const c=S.chat.find(x=>x.id===t.dataset.cmc);closeCm();if(c)copyText(c.text,'복사했어요');return}
  if(t.dataset.cme){const c=S.chat.find(x=>x.id===t.dataset.cme);closeCm();if(c)startEdit(c);return}
  if(t.id==='cmx'){closeCm();return}
  if(t.id==='cedx'){endEdit();return}
- if(t.dataset.cmd){if(Date.now()-cmAt<400)return;if(t.dataset.c!=='1'){t.dataset.c='1';t.textContent='🗑 정말 삭제할까요? 한 번 더 누르세요';return}const id=t.dataset.cmd;closeCm();if(S.chatEdit===id)endEdit();try{await deleteDoc(doc(db,'chat',id))}catch(err){alert('삭제하지 못했어요: '+(err.code||err.message))}return}
+ if(t.dataset.cmd){if(Date.now()-cmAt<400)return;if(t.dataset.c!=='1'){t.dataset.c='1';t.textContent='🗑 정말 삭제할까요? 한 번 더 누르세요';return}const id=t.dataset.cmd,cm=S.chat.find(x=>x.id===id);closeCm();if(S.chatEdit===id)endEdit();try{await deleteDoc(doc(db,'chat',id));if(cm&&cm.img){try{await deleteDoc(doc(db,'chatimg',cm.img))}catch(x){}}}catch(err){alert('삭제하지 못했어요: '+(err.code||err.message))}return}
  if(t.dataset.t){S.tab=t.dataset.t;S.album=null;history.replaceState({tab:S.tab,album:null},'');sync();render();if(needId(S.tab))openIdm(MT[S.tab]);return}
  try{
  if(t.id==='lg'){if(S.admin){S.switching=true;await signOut(auth)}else{openLogin()}}
@@ -622,6 +660,7 @@ onAuthStateChanged(auth,u=>{
 (()=>{const hs=history.state;if(hs&&hs.tab!==undefined){S.tab=hs.tab||'b';history.replaceState({tab:S.tab,album:null},'')}else{history.replaceState({root:1},'');history.pushState({tab:'b',album:null},'')}})();
 let lastBack=0;
 addEventListener('popstate',e=>{const s=e.state||{};
+ if(!$('#civ').hidden){$('#civ').hidden=true;return}
  if(!$('#cmenu').hidden){$('#cmenu').hidden=true;return}
  if(!$('#ov').hidden){$('#ov').hidden=true;return}
  if(!$('#lgm').hidden){$('#lgm').hidden=true;return}
