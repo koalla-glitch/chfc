@@ -97,13 +97,13 @@ service cloud.firestore {
         && request.resource.data.createdAt is number
         && request.resource.data.memberId == myMember()
         && request.resource.data.name == get(/databases/$(database)/documents/names/$(myMember())).data.name;
-      // 수정: 본인이 쓴 글의 내용(text)과 수정 시각(editedAt)만
-      allow update: if isMember() && resource.data.uid == request.auth.uid
+      // 수정·삭제의 본인: 같은 기기(uid)이거나 본인 확인된 같은 회원(memberId). 수정은 내용(text)과 수정 시각(editedAt)만
+      allow update: if isMember() && (resource.data.uid == request.auth.uid || resource.data.memberId == myMember())
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'editedAt'])
         && request.resource.data.text is string
         && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500
         && request.resource.data.editedAt is number;
-      allow delete: if isAdmin() || (isMember() && resource.data.uid == request.auth.uid);
+      allow delete: if isAdmin() || (isMember() && (resource.data.uid == request.auth.uid || resource.data.memberId == myMember()));
     }
     match /rsvp/{id} {
       allow read: if canSee();
