@@ -1976,7 +1976,18 @@ if (location.protocol.startsWith('http')) (async () => {
     // 누가 열었는지 확인: 관리자(이메일 로그인) / 감독(settings/tactics 의 coaches 에 있는 본인 확인 회원) / 그 밖은 보기 전용
     const checkRole = async u => {
       if (!u) return setEditMode(false);
-      if (!u.isAnonymous) return setEditMode(true, '관리자');
+      if (!u.isAnonymous) {
+        // 운영진 아이디(…@id.…): 총괄이거나, 총괄이 '작전판' 권한을 준 역할(settings/staff)만 저장. 이메일 로그인은 총괄 관리자
+        const em = u.email || '', at = em.indexOf('@id.');
+        if (at < 0) return setEditMode(true, '총괄 관리자');
+        try {
+          const ss = await getDoc(doc(db, 'settings', 'staff')), sd = ss.exists() ? ss.data() : {};
+          const r = (sd.accounts || {})[em.slice(0, at)] || '';
+          const nm = { chief: '총괄', coach: '감독', treasurer: '회계' }[r] || '';
+          if (r === 'chief' || ((sd.perms || {})[r] || []).includes('t')) return setEditMode(true, nm);
+        } catch (e) {}
+        return setEditMode(false);
+      }
       try {
         const [l, st] = await Promise.all([getDoc(doc(db, 'links', u.uid)), getDoc(doc(db, 'settings', 'tactics'))]);
         const mid = l.exists() ? l.data().memberId : null;

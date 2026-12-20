@@ -1,44 +1,59 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function isAdmin() { return request.auth != null && request.auth.token.get('email', '') in ['koalla1207@gmail.com', 'moneyone@id.cheongho.invalid']; }
+    // 운영진: 총괄 관리자 이메일(isOwner) + settings/staff 의 accounts 에 역할이 있는 아이디(…@id.cheongho.invalid)
+    //   역할: chief(총괄, 모든 메뉴) · coach(감독) · treasurer(회계). 감독·회계가 고칠 수 있는 메뉴는 perms 에서 총괄이 앱으로 정함
+    //   메뉴: b 공지·경조사, n 친선, e 대회, p 사진, m 회원, l 회비, s 문자, t 작전판, k 채팅 글 삭제
+    function isOwner() { return request.auth != null && request.auth.token.get('email', '') in ['koalla1207@gmail.com']; }
+    function isIdAcct() { return request.auth != null && request.auth.token.get('email', '').matches('[a-z0-9._-]+@id[.]cheongho[.]invalid'); }
+    function staffDoc() { return get(/databases/$(database)/documents/settings/staff).data; }
+    function role() { return staffDoc().get('accounts', {}).get(request.auth.token.email.split('@')[0], ''); }
+    function isStaff() { return isOwner() || (isIdAcct() && role() in ['chief', 'coach', 'treasurer']); }
+    function isChief() { return isOwner() || (isIdAcct() && role() == 'chief'); }
+    function can(a) { return isOwner() || (isIdAcct() && (role() == 'chief'
+      || (role() in ['coach', 'treasurer'] && a in staffDoc().get('perms', {}).get(role(), [])))); }
     // 현재 명단에 있는 회원인가: 본인 확인 기록(links)이 있고, 그 회원의 확인 정보(memberKeys)가 아직 남아 있어야 함 (탈퇴·삭제되면 false)
     function isMember() { return request.auth != null
       && exists(/databases/$(database)/documents/links/$(request.auth.uid))
       && exists(/databases/$(database)/documents/memberKeys/$(get(/databases/$(database)/documents/links/$(request.auth.uid)).data.memberId)); }
-    function canSee() { return isAdmin() || isMember(); }
+    function canSee() { return isStaff() || isMember(); }
     function myMember() { return get(/databases/$(database)/documents/links/$(request.auth.uid)).data.memberId; }
-    match /notices/{id} { allow read: if request.auth != null; allow write: if isAdmin(); }
-    match /ledger/{id}  { allow read: if canSee(); allow write: if isAdmin(); }
+    match /notices/{id} { allow read: if request.auth != null; allow write: if can('n'); }
+    match /ledger/{id}  { allow read: if canSee(); allow write: if can('l'); }
     match /photos/{id}  {
       allow read: if canSee();
       allow create: if request.auth != null && request.resource.data.img.size() < 950000;
-      allow delete: if isAdmin();
+      allow delete: if can('p');
     }
-    match /members/{id}    { allow read: if canSee(); allow write: if isAdmin(); }
+    match /members/{id}    { allow read: if canSee(); allow write: if can('m'); }
     // 본인 확인 화면에서 이름을 고르기 위한 이름 목록 (이름만 저장, 사무국장 화면이 자동으로 맞춤)
-    match /names/{id}      { allow read: if request.auth != null; allow write: if isAdmin(); }
-    match /memberKeys/{id} { allow read, write: if isAdmin(); }
+    match /names/{id}      { allow read: if request.auth != null; allow write: if can('m'); }
+    // 회원 전화번호: 회원 권한과 문자 권한이 있는 운영진만 읽기
+    match /memberKeys/{id} { allow read: if can('m') || can('s'); allow write: if can('m'); }
     match /files/{id} {
-      allow read: if isAdmin();
-      allow create, update: if isAdmin() && request.resource.data.data.size() < 990000;
-      allow delete: if isAdmin();
+      allow read: if can('m');
+      allow create, update: if can('m') && request.resource.data.data.size() < 990000;
+      allow delete: if can('m');
     }
     match /contacts/{id} {
       allow read: if canSee();
-      allow write: if isAdmin();
+      allow write: if can('m');
     }
-    match /settings/{id}   { allow read: if request.auth != null; allow write: if isAdmin(); }
+    // settings/staff(운영진·권한)는 운영진만 읽고 총괄만 바꿈. main(연령대 방식)은 회원 권한, tactics(감독 목록)는 작전판 권한
+    match /settings/{id}   {
+      allow read: if (id != 'staff' && request.auth != null) || isStaff();
+      allow write: if isChief() || (id == 'main' && can('m')) || (id == 'tactics' && can('t'));
+    }
     match /board/{id} {
       allow read: if request.auth != null;
-      allow write: if isAdmin();
+      allow write: if can('b');
       allow update: if request.auth != null
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views'])
         && request.resource.data.views == resource.data.get('views', 0) + 1;
     }
     match /stats/{id} {
       allow read: if request.auth != null;
-      allow write: if isAdmin();
+      allow write: if isChief();
       allow create: if request.auth != null && request.resource.data.visits <= 1 && request.resource.data.visitors <= 1;
       allow update: if request.auth != null
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['visits', 'visitors', 'updatedAt'])
@@ -48,7 +63,7 @@ service cloud.firestore {
     }
     match /visitDays/{day} {
       allow read: if request.auth != null;
-      allow write: if isAdmin();
+      allow write: if isChief();
       allow create: if request.auth != null && request.resource.data.visits <= 1 && request.resource.data.visitors <= 1;
       allow update: if request.auth != null
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['visits', 'visitors', 'day'])
@@ -56,23 +71,23 @@ service cloud.firestore {
         && request.resource.data.visitors >= resource.data.visitors && request.resource.data.visitors <= resource.data.visitors + 1;
     }
     match /visitors/{uid} {
-      allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow read: if request.auth != null && (request.auth.uid == uid || isChief());
       allow create, update: if request.auth != null && request.auth.uid == uid;
     }
     match /receipts/{id} {
       allow read: if canSee();
-      allow create: if isAdmin() && request.resource.data.img.size() < 950000;
-      allow delete: if isAdmin();
+      allow create: if can('l') && request.resource.data.img.size() < 950000;
+      allow delete: if can('l');
     }
     match /albums/{id} {
       allow read: if canSee();
       allow create: if request.auth != null && request.resource.data.thumb.size() < 200000;
       // '💬 단톡방 사진'(chat) 앨범: 회원은 사진 수(count)와 갱신 시각만 바꿀 수 있음
-      allow update: if (isAdmin() && request.resource.data.thumb.size() < 200000)
-        || (id == 'chat' && isMember()
+      allow update: if (can('p') && request.resource.data.thumb.size() < 200000)
+        || (id == 'chat' && (isMember() || can('k'))
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['count', 'updatedAt'])
             && request.resource.data.count is int);
-      allow delete: if isAdmin();
+      allow delete: if can('p');
     }
     match /albumPhotos/{id} {
       allow read: if canSee();
@@ -81,17 +96,17 @@ service cloud.firestore {
         && (!id.matches('chat_.*') || (isMember() && request.resource.data.albumId == 'chat'
             && request.resource.data.uid == request.auth.uid
             && request.resource.data.memberId == myMember()));
-      allow delete: if isAdmin() || (id.matches('chat_.*') && isMember()
-        && (resource.data.uid == request.auth.uid || resource.data.memberId == myMember()));
+      allow delete: if can('p') || (id.matches('chat_.*') && (can('k') || isMember())
+        && (can('k') || resource.data.uid == request.auth.uid || resource.data.memberId == myMember()));
     }
-    match /events/{id}     { allow read: if request.auth != null; allow write: if isAdmin(); }
+    match /events/{id}     { allow read: if request.auth != null; allow write: if can('e'); }
     match /eventFiles/{id} {
       allow read: if request.auth != null;
-      allow create, update: if isAdmin() && request.resource.data.data.size() < 990000;
-      allow delete: if isAdmin();
+      allow create, update: if can('e') && request.resource.data.data.size() < 990000;
+      allow delete: if can('e');
     }
     match /links/{uid} {
-      allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow read: if request.auth != null && (request.auth.uid == uid || isStaff());
       allow create, update: if request.auth != null && request.auth.uid == uid
         && get(/databases/$(database)/documents/memberKeys/$(request.resource.data.memberId)).data.last4 == request.resource.data.last4;
     }
@@ -116,27 +131,27 @@ service cloud.firestore {
         && request.resource.data.text is string
         && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500
         && request.resource.data.editedAt is number;
-      allow delete: if isAdmin() || (isMember() && (resource.data.uid == request.auth.uid || resource.data.memberId == myMember()));
+      allow delete: if can('k') || (isMember() && (resource.data.uid == request.auth.uid || resource.data.memberId == myMember()));
     }
     // 예전 채팅 사진(앱 버전 62): 이제 새로 올리지 않음(단톡방 사진 앨범으로 옮김). 읽기·지우기만
     match /chatimg/{id} {
       allow read: if canSee();
-      allow delete: if isAdmin() || (isMember() && (resource.data.uid == request.auth.uid || resource.data.memberId == myMember()));
+      allow delete: if can('k') || (isMember() && (resource.data.uid == request.auth.uid || resource.data.memberId == myMember()));
     }
     match /rsvp/{id} {
       allow read: if canSee();
       allow create, update: if request.auth != null
         && id == request.resource.data.noticeId + '_' + request.resource.data.memberId
-        && (isAdmin() || request.resource.data.memberId == myMember());
-      allow delete: if request.auth != null && (isAdmin() || resource.data.memberId == myMember());
+        && (can('n') || request.resource.data.memberId == myMember());
+      allow delete: if request.auth != null && (can('n') || resource.data.memberId == myMember());
     }
     // 작전판 감독: settings/tactics 의 coaches(회원 id 목록)에 있는 본인 확인 회원
     function isCoach() { return isMember()
       && myMember() in get(/databases/$(database)/documents/settings/tactics).data.get('coaches', []); }
-    // 작전판 (tactics/main). 작전판 전체를 JSON 글 한 덩어리(json)로 저장. 회원·관리자는 보기, 관리자·감독만 저장
+    // 작전판 (tactics/main). 작전판 전체를 JSON 글 한 덩어리(json)로 저장. 회원·운영진은 보기, 작전판 권한 운영진과 감독(coaches)만 저장
     match /tactics/{id} {
       allow read: if canSee();
-      allow write: if (isAdmin() || isCoach()) && request.resource.data.json is string && request.resource.data.json.size() < 900000;
+      allow write: if (can('t') || isCoach()) && request.resource.data.json is string && request.resource.data.json.size() < 900000;
     }
   }
 }
