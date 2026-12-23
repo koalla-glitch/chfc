@@ -145,6 +145,20 @@ service cloud.firestore {
         && (can('n') || request.resource.data.memberId == myMember());
       allow delete: if request.auth != null && (can('n') || resource.data.memberId == myMember());
     }
+    // 투표 공지의 표 (votes/{글id_회원id}): 본인 확인된 회원이 자기 이름으로 한 표. 있는 항목만, 마감 전까지만 넣기·바꾸기·취소
+    function pollOf(post) { return get(/databases/$(database)/documents/board/$(post)).data.poll; }
+    function pollOpen(post) { return pollOf(post).end == 0 || request.time.toMillis() < pollOf(post).end; }
+    match /votes/{id} {
+      allow read: if canSee();
+      allow create, update: if isMember()
+        && request.resource.data.keys().hasOnly(['postId', 'memberId', 'opt', 'createdAt'])
+        && id == request.resource.data.postId + '_' + request.resource.data.memberId
+        && request.resource.data.memberId == myMember()
+        && request.resource.data.createdAt is number
+        && request.resource.data.opt in pollOf(request.resource.data.postId).opts
+        && pollOpen(request.resource.data.postId);
+      allow delete: if can('b') || (isMember() && resource.data.memberId == myMember() && pollOpen(resource.data.postId));
+    }
     // 작전판 감독: settings/tactics 의 coaches(회원 id 목록)에 있는 본인 확인 회원
     function isCoach() { return isMember()
       && myMember() in get(/databases/$(database)/documents/settings/tactics).data.get('coaches', []); }
