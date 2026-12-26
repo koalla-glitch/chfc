@@ -198,9 +198,59 @@ body.ro #tab-register, body.ro #go-edit-selected { display: none !important; }
 #back-app:hover { background: #123a91; transform: translateY(-1px); }
 #back-app .arrow { font-size: 20px; line-height: 1; }
 #role-badge.ro { background: #fff4e5; color: #8a4b00; }
+/* 공격 움직임 보기: 원래 배치는 숨기기만 하고 그 위에 재생용 선수를 그림 */
+.pitch.sim > .player,.pitch.sim > .ghost{display:none}
+#sim-layer,#sim-layer svg{position:absolute;inset:0;width:100%;height:100%}
+#sim-layer{z-index:3}
+.sim-p{position:absolute;transform:translate(-50%,-14px) scale(var(--ps,1));transform-origin:50% 14px;width:56px;text-align:center;color:#fff;z-index:2;pointer-events:none}
+.sim-p.has{z-index:3}
+.sim-p.hl .avatar{border-color:#ffe066;box-shadow:0 0 0 4px #ffe06699}
+.sim-opp{position:absolute;transform:translate(-50%,-50%) scale(var(--ps,1));width:17px;height:17px;border-radius:50%;background:#d9303a;border:2px solid #fff;z-index:1;pointer-events:none}
+.sim-ball{position:absolute;transform:translate(-50%,-50%) scale(calc(var(--ps,1) * var(--up,1)));width:12px;height:12px;border-radius:50%;background:radial-gradient(circle,#111 0 26%,#fff 30%);border:1.5px solid #111;z-index:4;pointer-events:none}
+.sim-runs line{stroke:#ffe066;stroke-width:.35;stroke-dasharray:1.2 1;opacity:.45}
+.sim-runs line.hl{stroke-width:.6;opacity:1}
+.sim-pass{stroke:#fff;stroke-width:.6}
+.sim-pass.high{stroke-dasharray:2 1.2}
+.sim-pass.shot{stroke:#ff9f43;stroke-width:.9}
+.sim-tri{fill:#ffe06633;stroke:#ffe066;stroke-width:.3}
+.pitch-wrap.simon{flex-direction:column;align-items:center;gap:10px}
+.pitch-wrap.simon:not(.full) .pitch{max-width:clamp(300px,calc((100dvh - 290px) * 0.74),500px)}   /* 설명까지 한 화면에 보이게 */
+.sim-panel{width:100%;max-width:500px;background:#f1f5f2;border-radius:14px;padding:12px 14px}
+.sim-panel[hidden]{display:none}
+.sim-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.sim-panel h3{margin:0 0 4px;font-size:16px;color:#1d2b24}
+.sim-panel p{margin:0;font-size:14px;line-height:1.6;color:#38493f;min-height:67px;word-break:keep-all}
+.sim-track{height:4px;border-radius:4px;background:#d3ddd6;margin:10px 0;overflow:hidden}
+.sim-track i{display:block;height:100%;width:0;background:#1d4939}
+.sim-ctl{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.sim-ctl .btn-sm{min-height:36px;font-size:13px}
+.sim-legend{font-size:11px;color:#5c6d63;margin-top:8px}
+#cloud-dlg{border:0;border-radius:18px;padding:18px;width:min(460px,calc(100vw - 28px));max-height:calc(100dvh - 40px);overflow-y:auto;color:#1d2b24;box-shadow:0 18px 50px #0006}
+#cloud-dlg::backdrop{background:#0d2219b0}
+.cloud-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.cloud-head h2{margin:0;font-size:18px}
+.cloud-group{border:1px solid #dce5de;border-radius:14px;padding:12px;margin-bottom:12px}
+.cloud-group h3{margin:0;font-size:16px;color:#1d4939}
+.cloud-group h4{margin:12px 0 6px;font-size:13px;color:#5c6d63}
+.cloud-item{display:block;width:100%;text-align:left;border:1px solid #dce5de;background:#f7f9f7;color:#1d2b24;border-radius:10px;padding:10px 12px;margin-bottom:6px;cursor:pointer;font-family:inherit}
+.cloud-item:hover{background:#eaf2ec;border-color:#9fbcaa}
+.cloud-item b{display:block;font-size:14px}
+.cloud-item small{display:block;margin-top:3px;font-size:12px;line-height:1.5;color:#5c6d63;word-break:keep-all}
+#sim-btn{background:#1d4939;color:#fff}
+.pitch-wrap.full.simon .full-rule{display:none}
+.pitch-wrap.full.simon .pitch{width:min(calc(100vw - 24px),calc((100dvh - 300px) * 0.74))}
+@media(min-aspect-ratio:1/1){
+  .pitch-wrap.full.simon{flex-direction:row;gap:20px}
+  .pitch-wrap.full.simon .pitch{width:min(55vw,calc((100dvh - 24px) * 0.74))}
+  .pitch-wrap.full.simon .sim-panel{max-width:360px}
+}
 </style>
 </head>
 <body>
+<dialog id="cloud-dlg" aria-labelledby="cloud-dlg-title">
+  <div class="cloud-head"><h2 id="cloud-dlg-title">☁ 서버에서 불러오기</h2><button class="btn-sm" id="cloud-dlg-close" type="button">✕ 닫기</button></div>
+  <div id="cloud-list"></div>
+</dialog>
 <main class="app">
   <header class="head">
     <div class="head-left">
@@ -228,7 +278,7 @@ body.ro #tab-register, body.ro #go-edit-selected { display: none !important; }
       <button class="button secondary" id="reset-btn" type="button">초기화</button>
       <span id="cloud-actions" class="head-actions" hidden>
         <button class="button outline" id="roster-sync-btn" type="button" title="클럽 앱 회원명부에서 새 회원을 선수로 추가합니다. 이미 있는 선수의 포지션·능력치·등번호는 바꾸지 않습니다">👥 회원명부에서 가져오기</button>
-        <button class="button outline" id="cloud-load-btn" type="button" title="서버에 저장된 작전판을 불러옵니다">☁ 서버에서 불러오기</button>
+        <button class="button outline" id="cloud-load-btn" type="button" title="서버에 저장된 작전판과 공격 움직임을 포메이션별로 골라 불러옵니다">☁ 서버에서 불러오기</button>
         <button class="button" id="cloud-save-btn" type="button" title="감독·관리자만: 지금 작전판을 서버에 저장합니다">☁ 서버에 저장</button>
       </span>
     </div>
@@ -255,6 +305,7 @@ body.ro #tab-register, body.ro #go-edit-selected { display: none !important; }
               <option value="5-3-2">5-3-2</option>
             </select>
             <button class="formation" id="auto-btn" type="button" title="이 연령부 선수를 먼저, 모자라면 윗연령 선수로 선발을 다시 짭니다">⚡ 자동 배치</button>
+            <button class="formation" id="sim-btn" type="button" title="3-1-3-3 포메이션의 공격 움직임 3가지를 그림으로 봅니다">▶ 공격 움직임 보기</button>
             <button class="formation" id="fullscreen-btn" type="button" title="경기장만 화면 가득 보기">⛶ 전체화면</button>
             <select class="formation" id="division-select" title="이번 경기의 연령부. 그 연령대 선수를 먼저, 모자라면 윗연령 선수로 배치합니다"></select>
           </div>
@@ -279,6 +330,20 @@ body.ro #tab-register, body.ro #go-edit-selected { display: none !important; }
             <i class="line box bb"></i>
             <i class="line six st"></i>
             <i class="line six sb"></i>
+          </div>
+          <div class="sim-panel" id="sim-panel" hidden>
+            <div class="sim-tabs" id="sim-tabs"></div>
+            <h3 id="sim-title"></h3>
+            <p id="sim-say"></p>
+            <div class="sim-track"><i id="sim-bar"></i></div>
+            <div class="sim-ctl">
+              <button class="btn-sm" id="sim-prev" type="button">◀ 앞 장면</button>
+              <button class="btn-sm edit" id="sim-play" type="button">▶ 재생</button>
+              <button class="btn-sm" id="sim-next" type="button">다음 장면 ▶</button>
+              <select class="btn-sm" id="sim-rate" aria-label="빠르기"><option value="0.6">느리게</option><option value="1" selected>보통</option><option value="1.6">빠르게</option></select>
+              <button class="btn-sm" id="sim-close" type="button">✕ 그만 보기</button>
+            </div>
+            <div class="sim-legend">빨간 점은 상대 선수, 노란 점선은 뛰는 길, 흰 선은 패스, 주황 선은 슛입니다.</div>
           </div>
         </div>
 
@@ -747,6 +812,7 @@ const formationLayouts = {
 };
 
 const WARN_COST = 24;      // 이 값보다 어긋나면 "포지션 어긋남" 표시
+let SIM = null;            // 공격 움직임 재생 상태 (꺼져 있으면 null)
 let pendingSub = null;     // 교체 투입 대기 중인 벤치 선수
 // 선수 정보 수정·서버 저장 권한: 바탕화면 파일로 열면 누구나, 클럽 사이트에서 열면 감독·관리자만 (선발·배치는 누구나)
 let CAN_EDIT = !location.protocol.startsWith('http');
@@ -1479,6 +1545,7 @@ function refreshSquadManageList() {
 }
 
 function refreshPitch() {
+  simClose();             // 배치가 바뀌면 재생을 끄고 바뀐 배치를 보여 줌
   document.querySelectorAll('.player, .ghost').forEach(el => el.remove());
   const layout = currentLayout();
   const used = new Set(slots.map(s => s[3]));
@@ -1851,6 +1918,341 @@ function refreshAll() {
   }
 }
 
+// ── 움직임 보기 (3-1-3-3 공격) ──────────────────────────
+// 자리는 formationLayouts['3-1-3-3'] 순서(fi)로 부른다. 좌표는 작전판과 같은 %(x 0~100 왼→오, y 0=상대 골문, 100=우리 골문)
+// 단계: d 초, us/op 도착 위치 'CM 40 44 @2-6'(@은 움직이는 시간), ball [시작초, 걸리는초, 받는 자리 또는 [x,y], 종류]
+//   종류: 'pass' 땅볼 패스 · 'high' 띄운 공 · 'shot' 슛. hl 노란 고리, tri 세모꼴로 이을 자리
+const SIM_ROLES = ['GK', 'LCB', 'CB', 'RCB', 'CDM', 'LM', 'CM', 'RM', 'LW', 'ST', 'RW'];
+const SIM_OPP = { oGK: 0, D1: 18, D2: 39, D3: 61, D4: 82, M1: 18, M2: 39, M3: 61, M4: 82, F1: 40, F2: 60 };
+const SIM_SAFE = '공을 뺏겨도 괜찮게';
+// 처음 들어 있는 움직임. 서버(tactics/moves)에 저장된 것이 있으면 그것으로 바뀜(simUseMoves)
+let SIM_CASES = [
+  { name: '① 왼쪽 세모꼴 돌파', short: '측면 돌파', holder: 'GK', steps: [
+    { t: '넓게 벌려 시작', say: '골키퍼가 공을 잡으면 양쪽 윙은 옆줄까지 벌리고, 수비 3명도 넓게 섭니다. 상대가 넓게 퍼져야 패스 길이 생깁니다.', d: 9,
+      us: 'GK 50 89, LCB 22 74, CB 50 79, RCB 78 74, CDM 50 65, LM 26 49, CM 50 46, RM 74 49, LW 8 32, ST 50 31, RW 92 32', ball: [[4, 1.2, 'CB']], hl: ['LW', 'RW'] },
+    { t: '왼쪽 센터백에게', say: '센터백이 왼쪽 센터백에게 줍니다. 수비형 미드필더와 왼쪽 미드필더가 다가와 세모꼴을 만듭니다. 공 가진 사람에게는 늘 줄 곳이 두 군데 있어야 합니다.', d: 9,
+      us: 'LCB 20 71, CB 46 79, RCB 74 74, CDM 40 61, LM 19 49, CM 42 45, RM 66 47', op: 'F1 28 59, F2 51 60', ball: [[2.2, 1.2, 'LCB']], tri: ['LCB', 'CDM', 'LM'] },
+    { t: '돌아서 연결하기', say: '왼쪽 미드필더로 바로 가는 길은 상대 공격수가 막았습니다. 수비형 미드필더를 거쳐서 왼쪽 미드필더에게 줍니다. 두 번 모두 한두 번 만에 차 주세요.', d: 9,
+      us: 'CDM 39 61, LM 18 46, CM 38 44, LW 8 30, ST 48 28', op: 'F1 28 59, F2 50 59', ball: [[1.8, 1.1, 'CDM'], [4.4, 1.2, 'LM']], tri: ['LCB', 'CDM', 'LM'] },
+    { t: '윙에게 주고 앞으로', say: '왼쪽 미드필더가 옆줄의 왼쪽 윙에게 주고, 서 있지 말고 바로 안쪽 앞으로 나갈 준비를 합니다. 중앙 미드필더가 가까이 와서 새 세모꼴이 생깁니다.', d: 9,
+      us: 'LM 20 38 @3-7.5, CM 31 42, CDM 36 58, LW 8 31, ST 47 26, RM 62 44, RW 88 30, LCB 22 66, CB 48 74, RCB 70 70', op: 'D1 14 26.5, M1 15 40, M2 33 36', ball: [[2, 1.1, 'LW']], tri: ['LM', 'LW', 'CM'] },
+    { t: '안쪽 빈 길로 침투', say: '상대 측면 수비가 윙에게 끌려 나오면 그 뒤가 빕니다. 왼쪽 미드필더가 그 길로 뛰고, 윙은 수비 뒤로 공을 밀어 줍니다. 공보다 먼저 수비 뒤로 나가면 오프사이드입니다.', d: 9,
+      us: 'LM 22 15 @1.2-6.5, LW 9 30, CM 31 34, ST 45 20, RM 58 36, RW 76 24, CDM 38 52', op: 'D1 7 25.5 @0.2-2.8, D2 33 19, D3 48 18, D4 64 19, M1 16 37, M2 34 28', ball: [[3, 1.6, 'LM']], hl: ['LM'] },
+    { t: '끝줄까지 가고 세 명이 골문으로', say: '왼쪽 미드필더가 끝줄 가까이 몰고 갑니다. 그동안 스트라이커는 가까운 골대, 오른쪽 윙은 먼 골대, 중앙 미드필더는 뒤쪽 빈 곳으로 나눠서 들어갑니다.', d: 9,
+      us: 'LM 19 9, ST 42 13, RW 68 13, CM 47 24, RM 62 28, LW 13 24, CDM 42 44, LCB 26 60, CB 50 68, RCB 70 64', op: 'D1 14 17, D2 31 7.5, D3 42 8.5, D4 60 10, M1 22 26, M2 35 21, M3 57 20, M4 70 25', hl: ['ST', 'RW', 'CM'] },
+    { t: '뒤로 내주기', say: '수비는 모두 골문을 보며 물러납니다. 그래서 골문 쪽으로 띄우지 말고, 뒤에서 들어오는 중앙 미드필더에게 땅볼로 내줍니다.', d: 9,
+      us: 'CM 48 18 @1.5-4, ST 44 11.5, RW 66 12, RM 62 25', op: 'D1 15 16, D2 32 7, D3 39 8.5, D4 61 9, M2 36 24, M3 58 21, oGK 46 5', ball: [[2.6, 1.4, 'CM']], hl: ['CM'] },
+    { t: '슛', say: '한 번에 정확하게 찹니다. 세게 차기보다 골문 안으로 넣는 것이 먼저입니다. 튀어나온 공은 스트라이커와 오른쪽 윙이 노립니다.', d: 7,
+      us: 'ST 46 10, RW 60 10', op: 'oGK 48 4.5', ball: [[2.2, 0.8, [55.5, 1.6], 'shot']], hl: ['CM'] },
+    { t: SIM_SAFE, say: '공격하는 동안 센터백 3명과 수비형 미드필더는 뒤에 남습니다. 이 네 명이 자리를 지켜야 앞의 여섯 명이 마음 놓고 올라갑니다.', d: 9,
+      us: 'LCB 28 58, CB 50 66, RCB 70 60, CDM 46 46', hl: ['LCB', 'CB', 'RCB', 'CDM'] }
+  ], again: [2, 7] },
+  { name: '② 중앙 세 번째 선수 침투', short: '중앙 침투', holder: 'CB', steps: [
+    { t: '윙은 넓게, 가운데를 비우기', say: '양쪽 윙이 옆줄에 붙어 상대 수비를 넓게 벌려 놓습니다. 가운데에 틈이 생기는 것이 이 움직임의 시작입니다.', d: 9,
+      us: 'GK 50 90, LCB 24 73, CB 50 78, RCB 76 73, CDM 50 65, LM 28 50, CM 38 45, RM 70 48, LW 7 29, ST 51 29, RW 93 29', op: 'F1 40 60, F2 60 60', hl: ['LW', 'RW'] },
+    { t: '수비형 미드필더가 받아 돌아서기', say: '수비형 미드필더가 상대 공격수 둘 사이에 섭니다. 센터백이 주면 받아서 앞을 봅니다. 받기 전에 뒤를 한 번 살펴 주세요.', d: 9,
+      us: 'CDM 50 62, LM 29 49, CB 50 77', op: 'F1 40 60, F2 60 60, M2 41 44, M3 61 44', ball: [[2.4, 1.1, 'CDM']], hl: ['CDM'], tri: ['LCB', 'CDM', 'RCB'] },
+    { t: '스트라이커가 내려온다', say: '수비형 미드필더가 조금 몰고 나가면 상대 미드필더가 막으러 옵니다. 이때 스트라이커가 앞에서 내려옵니다. 상대 센터백 한 명이 따라 나옵니다.', d: 9,
+      us: 'CDM 50 56, ST 53 39 @2.5-7, CM 34 43, RM 69 45, LCB 26 70, CB 50 74, RCB 74 70', op: 'M2 41 48, M3 61 49, D3 55 34 @3-7.5, D2 40 27, F1 38 59, F2 62 59', hl: ['ST'] },
+    { t: '스트라이커 발밑으로', say: '수비형 미드필더가 스트라이커 발밑으로 줍니다. 센터백이 나온 자리에 큰 구멍이 생겼습니다. 스트라이커는 돌아서지 말고 등을 지고 받습니다.', d: 9,
+      us: 'ST 53 40, RM 67 43, CM 34 41', op: 'M2 41 47, M3 60 49, D3 55 34.5, D2 40 26', ball: [[2.2, 1.2, 'ST']], hl: ['ST'], tri: ['ST', 'RM', 'CM'] },
+    { t: '한 번에 옆으로 내주기', say: '스트라이커는 한 번에 오른쪽 미드필더에게 내줍니다. 오른쪽 미드필더는 앞을 보고 받는 것이 중요합니다. 등진 사람 대신 앞을 보는 사람이 다음 패스를 합니다.', d: 9,
+      us: 'RM 67 42, ST 52 40, CM 36 37 @4-8', op: 'M3 60 48, M2 43 47, D3 55 34.5, D2 40 25, D4 78 26', ball: [[2.2, 1, 'RM']], hl: ['RM'], tri: ['ST', 'RM', 'CM'] },
+    { t: '구멍으로 뛰는 세 번째 선수', say: '중앙 미드필더가 상대 센터백이 비운 자리로 비스듬히 뜁니다. 오른쪽 미드필더가 그 앞 공간으로 공을 넣어 줍니다. 공이 떠나기 전에 수비보다 앞서 나가면 오프사이드이니, 뛰는 때를 맞춰 주세요.', d: 9,
+      us: 'CM 54 17 @1-6.3, LW 22 22, RW 80 22, ST 54 36, LM 32 42, CDM 50 50', op: 'D2 42 21, D3 52 27, D1 24 23, D4 74 24, M3 61 42, M2 45 40', ball: [[3.1, 1.7, 'CM']], hl: ['CM'] },
+    { t: '골키퍼가 나오면 옆으로', say: '골키퍼가 막으러 나옵니다. 혼자 하지 말고 옆에서 따라 들어온 왼쪽 윙을 봅니다. 왼쪽 윙은 공보다 뒤에서 들어와야 합니다.', d: 9,
+      us: 'CM 56 12.5 @0.8-4.5, LW 38 15 @0.8-6, RW 72 15, ST 55 25, LM 34 34, RM 64 34', op: 'oGK 54 7.5 @1-4.5, D2 47 19, D3 58 20, D1 29 19, D4 70 21', ball: [[4.8, 1.3, 'LW']], hl: ['CM', 'LW'] },
+    { t: '빈 골문에 밀어 넣기', say: '왼쪽 윙이 빈 골문에 밀어 넣습니다. 가까운 거리에서는 세게 차지 말고 발 안쪽으로 정확하게 넣습니다.', d: 7,
+      us: 'LW 40 12.5 @0.3-2', op: 'oGK 50 5.5', ball: [[2.3, 0.8, [46.5, 1.6], 'shot']], hl: ['LW'] },
+    { t: SIM_SAFE, say: '센터백 3명과 수비형 미드필더가 뒤를 지킵니다. 왼쪽 미드필더도 너무 앞으로 가지 않고, 가운데에서 튀어나온 공을 기다립니다.', d: 9,
+      us: 'LCB 28 62, CB 50 68, RCB 72 62, CDM 50 48, LM 36 38', hl: ['LCB', 'CB', 'RCB', 'CDM', 'LM'] }
+  ], again: [2, 7] },
+  { name: '③ 왼쪽에 모아 오른쪽으로 전환', short: '반대 전환', holder: 'LCB', steps: [
+    { t: '왼쪽에 사람 모으기', say: '일부러 왼쪽에 모입니다. 왼쪽 센터백, 미드필더, 윙, 스트라이커까지 왼쪽으로 가면 상대도 따라옵니다. 오른쪽 윙만 반대편 옆줄에서 기다립니다.', d: 9,
+      us: 'GK 48 90, LCB 21 70, CB 46 77, RCB 72 73, CDM 39 60, LM 16 49, CM 32 45, RM 63 49, LW 8 31, ST 40 28, RW 93 31', op: 'F1 27 60, F2 49 64', hl: ['RW'], tri: ['LCB', 'CDM', 'LM'] },
+    { t: '왼쪽에서 한 번 더 끌기', say: '왼쪽 미드필더에게 줍니다. 상대가 두세 명 몰려오면 성공입니다. 여기서 억지로 뚫지 않습니다.', d: 9,
+      us: 'LM 13 48, CM 30 43, CDM 38 59, LW 8 30', op: 'F1 27 61, F2 48 65, M1 17 39, M2 24 45, D1 12 25', ball: [[2.2, 1.2, 'LM']], tri: ['LM', 'LW', 'CM'] },
+    { t: '뒤로 빼기', say: '몰렸으면 뒤의 수비형 미드필더에게 뺍니다. 뒤로 주는 패스는 실수가 아니라 방향을 바꾸는 준비입니다.', d: 9,
+      us: 'CDM 38 60, RCB 74 66, CB 50 76, RM 66 47, RW 93 30', op: 'F1 25 60, F2 48 67, M2 28 43, M3 45 43, M4 62 42', ball: [[2.2, 1.4, 'CDM']], hl: ['CDM', 'RCB'] },
+    { t: '반대쪽으로 빠르게', say: '수비형 미드필더가 오른쪽 센터백에게 줍니다. 한 번에 길게 차기 어려우면 이렇게 두 번에 나눠 옮깁니다. 공은 사람보다 빠르기 때문에 상대가 늦게 따라옵니다.', d: 9,
+      us: 'RCB 74 63, RM 67 45, RW 93 31, ST 46 26, CM 38 42, LM 18 47', op: 'F2 50 68, F1 36 60, M2 38 43, M3 53 43, M4 69 42, D4 73 27, D3 56 26, D2 40 26, D1 25 27', ball: [[2, 1.8, 'RCB']], hl: ['RCB', 'RW'] },
+    { t: '기다리던 오른쪽 윙에게', say: '오른쪽 센터백이 옆줄의 오른쪽 윙에게 줍니다. 상대 수비는 아직 왼쪽에서 오는 중이라, 오른쪽 윙 앞에는 한 명뿐입니다.', d: 9,
+      us: 'RW 92 31, RM 76 43 @4-8, ST 50 25, CM 46 39, LW 16 27', op: 'M4 74 41, D4 81 26 @3-7.5, D3 62 24, D2 46 24, D1 30 24, M3 60 40', ball: [[2.2, 1.6, 'RW']], hl: ['RW'], tri: ['RCB', 'RM', 'RW'] },
+    { t: '안으로 몰고, 바깥으로 돌아 뛰기', say: '오른쪽 윙이 안쪽으로 몰면 수비가 따라갑니다. 비워진 바깥 길로 오른쪽 미드필더가 돌아 뛰고, 오른쪽 윙이 그쪽으로 내줍니다.', d: 9,
+      us: 'RW 81 25 @0.8-4.5, RM 94 18 @0.8-7, ST 54 18, LW 30 20, CM 48 30, CDM 48 50', op: 'D4 80 20 @1-5, D3 62 17, D2 48 17, D1 34 18, M4 75 31, M3 61 28, M2 45 30', ball: [[4.2, 1.5, 'RM']], hl: ['RM', 'RW'] },
+    { t: '먼 골대로 올리기', say: '스트라이커는 가까운 골대로 뛰어 수비 둘을 끌고 갑니다. 그 뒤 먼 골대로 왼쪽 윙이 들어옵니다. 오른쪽 미드필더는 수비 머리 위로 띄워 줍니다.', d: 9,
+      us: 'RM 92 11 @0.5-3, ST 58 12 @1-4.5, LW 38 12.5 @2-6, CM 49 22, RW 80 20, LM 26 38', op: 'D4 84 13, D3 60 8.5, D2 52 9.5, D1 31 17, oGK 53 5, M3 58 20, M2 42 24', ball: [[3.6, 2, 'LW', 'high']], hl: ['ST', 'LW'] },
+    { t: '먼 골대에서 마무리', say: '왼쪽 윙이 편하게 마무리합니다. 올라온 공이 길면 머리로 가운데에 다시 떨궈서, 들어오는 중앙 미드필더에게 줍니다.', d: 7,
+      us: 'LW 40 10 @0.3-2, CM 49 18', op: 'oGK 47 4.5', ball: [[2.3, 0.8, [44.8, 1.6], 'shot']], hl: ['LW'] },
+    { t: SIM_SAFE, say: '왼쪽 미드필더는 끝까지 올라가지 않고 남습니다. 센터백 3명, 수비형 미드필더와 함께 다섯 명이 뒤를 지켜 역습을 막습니다.', d: 9,
+      us: 'LCB 28 62, CB 50 68, RCB 71 61, CDM 50 47, LM 28 42', hl: ['LCB', 'CB', 'RCB', 'CDM', 'LM'] }
+  ], again: [3, 7] }
+];
+const SIM_AGAIN = 0.36;   // 끝에 '이어서 다시 보기'는 이 비율로 빠르게
+const simClamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function simMoves(str) {
+  const o = {};
+  String(str || '').split(',').map(x => x.trim()).filter(Boolean).forEach(x => {
+    const m = x.match(/^(\w+) ([\d.]+) ([\d.]+)(?: @([\d.]+)-([\d.]+))?$/);
+    o[m[1]] = { xy: [+m[2], +m[3]], w: m[4] ? [+m[4], +m[5]] : null };
+  });
+  return o;
+}
+// 상대(4-4-2)는 공 위치를 따라 저절로 움직이고, 필요한 단계만 op로 따로 정함
+function simOpp(b) {
+  const line = simClamp(b[1] * 0.5 + 5, 10, 30), o = {};
+  for (const k in SIM_OPP) {
+    const x = 50 + (SIM_OPP[k] - 50) * 0.8 + (b[0] - 50) * 0.3;
+    o[k] = k === 'oGK' ? [50 + (b[0] - 50) * 0.08, 5] : [simClamp(x, 6, 94), k[0] === 'D' ? line : k[0] === 'M' ? line + 14 : Math.min(62, line + 32)];
+  }
+  return o;
+}
+function simPos(seg, k, t) {
+  const m = seg.mv[k], a = seg.from[k], b = seg.to[k];
+  const u = simClamp((t - m[0]) / (m[1] - m[0]), 0, 1), e = u * u * (3 - 2 * u);
+  return [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e];
+}
+const simHeld = (seg, k, t) => { const p = simPos(seg, k, t); return [p[0] + 1.8, p[1] - 1.6]; };
+function simBall(seg, t) {
+  let h = seg.hold;
+  for (const [t0, dur, to, kind] of seg.ball) {
+    if (t < t0) break;
+    const a = typeof h === 'string' ? simHeld(seg, h, t0) : h;
+    const b = typeof to === 'string' ? simHeld(seg, to, t0 + dur) : to;
+    if (t < t0 + dur) {
+      const u = (t - t0) / dur;
+      return { p: [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u], fly: { a, b, kind: kind || 'pass' }, up: kind === 'high' ? Math.sin(Math.PI * u) : 0 };
+    }
+    h = to;
+  }
+  return { p: typeof h === 'string' ? simHeld(seg, h, t) : h, holder: typeof h === 'string' ? h : null, up: 0 };
+}
+// 한 가지 움직임을 시간표로. base: 작전판에 놓인 실제 자리 {코드:[x,y]}
+function simBuild(c, base) {
+  const segs = [];
+  let from = {}, hold = c.holder, at = 0;
+  SIM_ROLES.forEach(k => { from[k] = base[k].slice(); });
+  Object.assign(from, simOpp(from[hold]));
+  c.steps.forEach((s, i) => {
+    const us = simMoves(s.us), op = simMoves(s.op), to = {}, mv = {}, std = [0.8, s.d - 2];
+    SIM_ROLES.forEach(k => { to[k] = us[k] ? us[k].xy : from[k]; mv[k] = us[k] && us[k].w || std; });
+    const ev = s.ball || [], last = ev.length ? ev[ev.length - 1][2] : hold;
+    const auto = simOpp(typeof last === 'string' ? to[last] : last);
+    const freeze = s.t === SIM_SAFE || typeof last !== 'string';   // 슛 뒤에는 상대가 그 자리에
+    for (const k in SIM_OPP) { to[k] = op[k] ? op[k].xy : freeze ? from[k] : auto[k]; mv[k] = op[k] && op[k].w || [1.2, s.d - 1.5]; }
+    segs.push({ i, t: s.t, say: s.say, d: s.d, len: s.d, rate: 1, at, from, to, mv, ball: ev, hold, hl: s.hl || [], tri: s.tri || null });
+    at += s.d; from = to; hold = last;
+  });
+  const a = c.again;
+  segs.slice(a[0], a[1] + 1).forEach((g, n) => {
+    const len = g.d * SIM_AGAIN;
+    segs.push({ ...g, i: c.steps.length, t: '이어서 다시 보기', say: '이번에는 멈추지 않고 이어서 봅니다. 공이 움직일 때 누가 같이 움직이는지 보세요.', len, rate: 1 / SIM_AGAIN, at, first: n === 0, hl: [], tri: null });
+    at += len;
+  });
+  return { segs, total: at };
+}
+// t초의 모든 선수 자리. 상대는 우리 선수와 4m 안으로 겹치면 살짝 비켜 세움(경기장 68×92m로 계산)
+function simFrame(seg, t) {
+  const o = {};
+  for (const k in seg.from) o[k] = simPos(seg, k, t);
+  const ks = Object.keys(SIM_OPP);
+  const apart = () => ks.forEach((a, i) => ks.slice(i + 1).forEach(b => {      // 상대끼리도 겹치지 않게
+    const dx = (o[a][0] - o[b][0]) * 0.68, dy = (o[a][1] - o[b][1]) * 0.92, d = Math.hypot(dx, dy);
+    if (d >= 4.5 || d < 0.01) return;
+    const g = (4.5 - d) * 0.45 / d;
+    o[a] = [o[a][0] + dx * g / 0.68, o[a][1] + dy * g / 0.92];
+    o[b] = [o[b][0] - dx * g / 0.68, o[b][1] - dy * g / 0.92];
+  }));
+  for (let n = 0; n < 4; n++) { apart(); for (const k in SIM_OPP) SIM_ROLES.forEach(u => {
+    const dx = (o[k][0] - o[u][0]) * 0.68, dy = (o[k][1] - o[u][1]) * 0.92, d = Math.hypot(dx, dy);
+    if (d >= 4) return;
+    const f = d < 0.01 ? 0 : (2.8 + 0.3 * d) / d;
+    o[k] = d < 0.01 ? [o[u][0], o[u][1] - 3] : [o[u][0] + dx * f / 0.68, o[u][1] + dy * f / 0.92];
+  }); }
+  return o;
+}
+// 재생 화면. SIM이 있으면 재생 중(선수 배치는 건드리지 않고 겹쳐서 그림)
+const SIM_NAMES = { GK: '골키퍼', LCB: '왼쪽 센터백', CB: '센터백', RCB: '오른쪽 센터백', CDM: '수비형 미드필더', LM: '왼쪽 미드필더', CM: '중앙 미드필더', RM: '오른쪽 미드필더', LW: '왼쪽 윙', ST: '스트라이커', RW: '오른쪽 윙' };
+const SIM_FORMATION = '3-1-3-3';
+const SIM_NS = 'http://www.w3.org/2000/svg';
+function simOpen(only) {      // only: 이 번호의 움직임 하나만 (없으면 처음부터 이어서)
+  const now = document.getElementById('formation-select').value;
+  if (now !== SIM_FORMATION) {
+    alert(`공격 움직임은 ${SIM_FORMATION} 포메이션에 맞춰 만들었어요.\n지금은 ${now} 이라서 볼 수 없어요. 포메이션을 ${SIM_FORMATION}으로 바꾼 뒤 눌러 주세요.`);
+    return;
+  }
+  if (SIM) return;
+  if (pendingSub !== null) cancelSubstitution();
+  const layer = document.createElement('div');
+  layer.id = 'sim-layer';
+  layer.innerHTML = '<svg viewBox="0 0 74 100" preserveAspectRatio="none"><defs><marker id="sim-ah" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L6 3L0 6z" fill="#ffe066"/></marker></defs><polygon class="sim-tri"/><g class="sim-runs"></g><line class="sim-pass"/></svg>';
+  const els = {}, base = {}, who = {};
+  slots.forEach((s, i) => { if (ps[xi[i]]) who[s[3]] = [ps[xi[i]], s]; });
+  Object.keys(SIM_OPP).forEach(k => {
+    const el = els[k] = document.createElement('div');
+    el.className = 'sim-opp';
+    layer.appendChild(el);
+  });
+  SIM_ROLES.forEach((k, fi) => {
+    const a = who[fi], l = formationLayouts[SIM_FORMATION][fi], p = a && a[0];
+    base[k] = a ? [a[1][1], a[1][2]] : [l[1], l[2]];
+    const second = p && AgeRules.of(p).half === 'second';
+    const el = els[k] = document.createElement('div');
+    el.className = 'sim-p';
+    el.innerHTML = `<div class="avatar-wrap"><div class="avatar">${p ? H(p.e) : '?'}</div>${p ? `<span class="num"${second ? ' style="background:#c92a2a;color:#fff;border-color:#7f1d1d"' : ''}>${Number(p.number) || ''}</span>` : ''}</div><span class="pname">${p ? H(p.n) : SIM_NAMES[k]}</span><div class="pos">${p ? SIM_NAMES[k] : '빈자리'}</div>`;
+    layer.appendChild(el);
+  });
+  const ball = els.ball = document.createElement('div');
+  ball.className = 'sim-ball';
+  layer.appendChild(ball);
+  pitch.appendChild(layer);
+  pitch.classList.add('sim');
+  document.querySelector('.pitch-wrap').classList.add('simon');
+  document.getElementById('sim-panel').hidden = false;
+  document.getElementById('sim-btn').textContent = '■ 움직임 그만 보기';
+  SIM = { layer, els, base, only: only !== undefined, rate: Number(document.getElementById('sim-rate').value) || 1, c: 0, t: 0, seg: null, play: false, last: 0 };
+  simCase(only || 0, true);
+  pitch.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function simClose() {
+  if (!SIM) return;
+  cancelAnimationFrame(SIM.raf);
+  SIM.layer.remove();
+  SIM = null;
+  pitch.classList.remove('sim');
+  document.querySelector('.pitch-wrap').classList.remove('simon');
+  document.getElementById('sim-panel').hidden = true;
+  document.getElementById('sim-btn').textContent = '▶ 공격 움직임 보기';
+}
+function simCase(n, play) {
+  SIM.c = n; SIM.t = 0; SIM.seg = null;
+  Object.assign(SIM, simBuild(SIM_CASES[n], SIM.base));
+  document.getElementById('sim-tabs').innerHTML = SIM_CASES.map((c, i) => `<button type="button" class="age-tab ${i === n ? 'on' : ''}" data-sim-case="${i}" aria-pressed="${i === n}">${'①②③④⑤⑥⑦⑧⑨'[i] || i + 1} ${H(c.short)}</button>`).join('');
+  simDraw();
+  simPlay(play);
+}
+function simPlay(on) {
+  cancelAnimationFrame(SIM.raf);
+  SIM.play = on;
+  SIM.last = 0;
+  document.getElementById('sim-play').textContent = on ? '❚❚ 멈춤' : SIM.t >= SIM.total ? '↻ 처음부터' : '▶ 재생';
+  if (on) SIM.raf = requestAnimationFrame(simTick);
+}
+function simTick(now) {
+  if (!SIM || !SIM.play) return;
+  if (SIM.last) SIM.t += Math.min(0.1, (now - SIM.last) / 1000) * SIM.rate;   // 다른 탭에 다녀와도 건너뛰지 않게
+  SIM.last = now;
+  if (SIM.t >= SIM.total) {
+    if (!SIM.only && SIM.c < SIM_CASES.length - 1) { simCase(SIM.c + 1, true); return; }     // 다음 움직임으로 이어서
+    SIM.t = SIM.total;
+    simDraw();
+    simPlay(false);
+    return;
+  }
+  simDraw();
+  SIM.raf = requestAnimationFrame(simTick);
+}
+// 앞뒤 장면으로. '이어서 다시 보기'는 한 장면으로 친다
+function simStep(d) {
+  const list = SIM.segs.filter(g => !('first' in g) || g.first), cur = SIM.seg.i;
+  const back = d < 0 && SIM.t - list[cur].at > 1.5 ? 0 : d;      // 장면 중간이면 그 장면 처음으로
+  SIM.t = list[simClamp(cur + back, 0, list.length - 1)].at;
+  simDraw();
+  simPlay(SIM.play);
+}
+function simDraw() {
+  const S = SIM, g = S.segs.find(x => S.t < x.at + x.len) || S.segs[S.segs.length - 1];
+  const t = Math.min(g.d, (S.t - g.at) * g.rate), at = simFrame(g, t), b = simBall(g, t), q = s => S.layer.querySelector(s);
+  if (g !== S.seg) {
+    const newText = !S.seg || S.seg.i !== g.i;
+    S.seg = g;
+    const n = SIM_CASES[S.c].steps.length + 1;
+    if (newText) {
+      document.getElementById('sim-title').textContent = `${g.i + 1}/${n} ${g.t}`;
+      document.getElementById('sim-say').textContent = g.say;
+    }
+    q('.sim-runs').innerHTML = '';
+    if (g.rate === 1) SIM_ROLES.forEach(k => {           // 이번 장면에서 뛸 길
+      const a = g.from[k], z = g.to[k];
+      if (Math.hypot((a[0] - z[0]) * 0.68, (a[1] - z[1]) * 0.92) < 4) return;
+      const l = document.createElementNS(SIM_NS, 'line');
+      [['x1', a[0] * 0.74], ['y1', a[1]], ['x2', z[0] * 0.74], ['y2', z[1]]].forEach(v => l.setAttribute(v[0], v[1]));
+      if (g.hl.includes(k)) l.setAttribute('class', 'hl');
+      l.setAttribute('marker-end', 'url(#sim-ah)');
+      q('.sim-runs').appendChild(l);
+    });
+    SIM_ROLES.forEach(k => S.els[k].classList.toggle('hl', g.hl.includes(k)));
+  }
+  for (const k in at) { S.els[k].style.left = at[k][0] + '%'; S.els[k].style.top = at[k][1] + '%'; }
+  const el = S.els.ball;
+  el.style.left = b.p[0] + '%';
+  el.style.top = b.p[1] - b.up * 4 + '%';
+  el.style.setProperty('--up', (1 + b.up * 0.7).toFixed(2));
+  SIM_ROLES.forEach(k => S.els[k].classList.toggle('has', b.holder === k));
+  q('.sim-tri').setAttribute('points', g.tri ? g.tri.map(k => at[k][0] * 0.74 + ',' + at[k][1]).join(' ') : '');
+  const pl = q('.sim-pass'), f = b.fly;
+  pl.style.display = f ? '' : 'none';
+  if (f) {
+    [['x1', f.a[0] * 0.74], ['y1', f.a[1]], ['x2', f.b[0] * 0.74], ['y2', f.b[1]]].forEach(v => pl.setAttribute(v[0], v[1]));
+    pl.setAttribute('class', 'sim-pass ' + f.kind);
+  }
+  document.getElementById('sim-bar').style.width = S.t / S.total * 100 + '%';
+}
+document.getElementById('sim-btn').onclick = () => SIM ? simClose() : simOpen();
+// 서버에서 받은 움직임 목록을 씀. 모양이 틀린 것은 빼고, 쓸 것이 없으면 들어 있는 것을 그대로 둠
+function simUseMoves(d) {
+  const good = (d && Array.isArray(d.moves) ? d.moves : []).filter(c => {
+    try {
+      if (c.formation !== SIM_FORMATION || !c.name || !c.short) return false;
+      const base = {};
+      formationLayouts[SIM_FORMATION].forEach((l, i) => { base[SIM_ROLES[i]] = [l[1], l[2]]; });
+      const b = simBuild(c, base);
+      return b.total > 0 && b.segs.every(g => [0, g.d / 2, g.d].every(t => {
+        const f = simFrame(g, t);
+        return Object.values(f).concat([simBall(g, t).p]).every(p => p.every(Number.isFinite)) && g.hl.concat(g.tri || []).every(k => f[k]);
+      }));
+    } catch (e) { return false; }
+  });
+  if (!good.length) return false;
+  simClose();
+  SIM_CASES = good;
+  return true;
+}
+// 서버 불러오기 창: 포메이션별로 묶어 저장된 배치와 움직임을 제목으로 고름
+// main: { d, when } 서버 작전판(없으면 null), moves: 서버에 움직임이 있는지
+function openCloudPicker(main, moves, loadMain) {
+  const dlg = document.getElementById('cloud-dlg'), groups = {};
+  const add = (f, h) => { groups[f] = (groups[f] || '') + h; };
+  if (main) {
+    const b = main.d.board || {};
+    add(b.formation || '포메이션 없음', `<h4>선수 배치</h4><button type="button" class="cloud-item" data-cloud="main"><b>저장된 작전판${b.division ? ' · ' + H(b.division) + '대부' : ''}</b><small>${H(main.when)} 저장 · 지금 화면의 배치가 이것으로 바뀝니다</small></button>`);
+  }
+  if (moves) add(SIM_FORMATION, '<h4>공격 움직임</h4>' + SIM_CASES.map((c, i) => `<button type="button" class="cloud-item" data-cloud="${i}"><b>${H(c.name)}</b><small>${c.steps.length}장면 · ${H(c.steps.map(x => x.t).slice(0, 3).join(' → '))} …</small></button>`).join('') +
+    `<button type="button" class="cloud-item" data-cloud="all"><b>▶ ${SIM_CASES.length}가지 이어서 보기</b></button>`);
+  const order = Object.keys(groups).sort((a, b) => (b === SIM_FORMATION) - (a === SIM_FORMATION));
+  document.getElementById('cloud-list').innerHTML = order.map(f => `<section class="cloud-group"><h3>${H(f)} 포메이션</h3>${groups[f]}</section>`).join('') || '<p>서버에 저장된 것이 아직 없습니다.</p>';
+  document.getElementById('cloud-list').onclick = e => {
+    const b = e.target.closest('[data-cloud]');
+    if (!b) return;
+    const k = b.dataset.cloud;
+    dlg.close();
+    if (k === 'main') { loadMain(); return; }
+    switchView('board');
+    const sel = document.getElementById('formation-select');
+    if (sel.value !== SIM_FORMATION) { sel.value = SIM_FORMATION; sel.onchange(); }   // 같은 선발 선수로 자리만 바꿈
+    simClose();
+    simOpen(k === 'all' ? undefined : Number(k)); cloudStatus('☁ 공격 움직임 불러옴: ' + (k === 'all' ? SIM_CASES.length + '가지 이어서' : SIM_CASES[k].name));
+  };
+  if (!dlg.open) dlg.showModal();
+}
+document.getElementById('cloud-dlg-close').onclick = () => document.getElementById('cloud-dlg').close();
+document.getElementById('sim-close').onclick = simClose;
+document.getElementById('sim-prev').onclick = () => simStep(-1);
+document.getElementById('sim-next').onclick = () => simStep(1);
+document.getElementById('sim-play').onclick = () => { if (!SIM.play && SIM.t >= SIM.total) { simCase(SIM.only ? SIM.c : 0, true); return; } simPlay(!SIM.play); };
+document.getElementById('sim-rate').onchange = e => { if (SIM) SIM.rate = Number(e.target.value) || 1; };
+document.getElementById('sim-tabs').onclick = e => { const b = e.target.closest('[data-sim-case]'); if (b) simCase(Number(b.dataset.simCase), true); };
+
 if (!slots || slots.length !== xi.length) alignSlotsToPlayerPositionCodes();
 document.getElementById('division-select').dataset.cur = document.getElementById('division-select').value;
 enforceDivision();
@@ -1932,7 +2334,12 @@ if (location.protocol.startsWith('http')) (async () => {
     const { getAuth, onAuthStateChanged } = await import(V + 'firebase-auth.js');
     const { getFirestore, doc, getDoc, setDoc, collection, getDocs } = await import(V + 'firebase-firestore.js');
     const app = initializeApp(cfg), auth = getAuth(app), db = getFirestore(app);
-    const ref = doc(db, 'tactics', 'main');
+    const ref = doc(db, 'tactics', 'main'), movesRef = doc(db, 'tactics', 'moves');
+    // 공격 움직임(tactics/moves)을 읽어 씀. 쓸 수 있는 것이 있으면 true
+    const loadMoves = async () => {
+      const s = await getDoc(movesRef);
+      return s.exists() && simUseMoves(JSON.parse(s.data().json));
+    };
     box.hidden = false;
     const load = async manual => {
       if (!auth.currentUser) { cloudStatus('☁ 클럽 앱에서 본인 확인(또는 관리자 로그인)을 하면 서버 작전판을 불러옵니다', true); return; }
@@ -1945,6 +2352,7 @@ if (location.protocol.startsWith('http')) (async () => {
         cloudStatus(e.code === 'permission-denied' ? '☁ 본인 확인한 회원과 관리자만 서버 작전판을 볼 수 있어요' : '☁ 서버 작전판을 불러오지 못했어요: ' + (e.code || e.message), true);
         return;
       }
+      if (!manual) loadMoves().catch(() => {});   // 못 읽으면 들어 있는 움직임을 씀
       try { await syncRoster(false); } catch (e) { /* 명단을 못 읽어도 작전판은 그대로 씀 */ }
     };
     // 클럽 앱 회원명부(members)를 작전판 선수 명단과 맞춤. 이름·출생연도·포지션·등번호만 읽고 전화번호는 읽지 않음
@@ -1959,7 +2367,18 @@ if (location.protocol.startsWith('http')) (async () => {
       try { await syncRoster(true); }
       catch (e) { alert(e.code === 'permission-denied' ? '본인 확인한 회원과 관리자만 회원명부를 읽을 수 있어요.' : '회원명부를 읽지 못했어요: ' + (e.code || e.message)); }
     };
-    document.getElementById('cloud-load-btn').onclick = () => load(true);
+    document.getElementById('cloud-load-btn').onclick = async () => {
+      if (!auth.currentUser) { load(true); return; }
+      cloudStatus('☁ 서버에 저장된 것 확인 중…');
+      try {
+        const [s, moves] = await Promise.all([getDoc(ref), loadMoves()]);
+        const at = s.exists() && s.data().updatedAt;
+        openCloudPicker(s.exists() ? { d: JSON.parse(s.data().json), when: at ? new Date(at).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' }) : '' } : null, moves, () => load(true));
+        cloudStatus('☁ 서버에 저장된 목록을 열었어요');
+      } catch (e) {
+        cloudStatus(e.code === 'permission-denied' ? '☁ 본인 확인한 회원과 관리자만 서버 작전판을 볼 수 있어요' : '☁ 서버에서 불러오지 못했어요: ' + (e.code || e.message), true);
+      }
+    };
     document.getElementById('cloud-save-btn').onclick = async () => {
       if (!auth.currentUser || denyEdit()) { if (!auth.currentUser) alert('클럽 앱에서 감독(본인 확인) 또는 관리자로 로그인한 뒤 저장할 수 있어요.'); return; }
       if (!confirm('지금 작전판(선수 명단·작전 목록 포함)을 서버에 저장할까요?\n다른 사람이 열면 이 작전판이 보입니다.')) return;
